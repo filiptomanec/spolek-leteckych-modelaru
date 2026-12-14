@@ -42,7 +42,8 @@ const posledni = zastavky.length - 1;
     </g>
     <!-- Letadlo je kreslené nosem doleva, proto auto-reverse: letí po trase nosem napřed. -->
     <g class="plane">
-      <path d="M-18 0C-18-1.4-16.5-2.2-14-2.2H-5L1-16H5L3.5-2.2 11-1.6 14-7H17L16-1.2V1.2L17 7H14L11 1.6 3.5 2.2 5 16H1L-5 2.2H-14C-16.5 2.2-18 1.4-18 0Z" fill="#1F2B24"></path>
+      <!-- RC model shora: vrtule, trup, rovné křídlo se zaoblenými konci, výškovka. -->
+      <path d="M-16.8 0C-16.8-1.2-16-1.9-14.5-1.9L-4-2.1 13-0.9H15V0.9H13L-4 2.1-14.5 1.9C-16 1.9-16.8 1.2-16.8 0Z M-7-15.5Q-7-17-5.5-17H-2.5Q-1-17-1-15.5V15.5Q-1 17-2.5 17H-5.5Q-7 17-7 15.5Z M10-5.5Q10-6.5 11-6.5H13.5Q14.5-6.5 14.5-5.5V5.5Q14.5 6.5 13.5 6.5H11Q10 6.5 10 5.5Z M-17.8-6.6Q-17.8-7.2-17.2-7.2T-16.6-6.6V6.6Q-16.6 7.2-17.2 7.2T-17.8 6.6Z" fill="#1F2B24"></path>
       <animateMotion dur="16s" repeatCount="indefinite" rotate="auto-reverse"><mpath href="#trasa"></mpath></animateMotion>
     </g>
   </svg>
