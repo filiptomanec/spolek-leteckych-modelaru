@@ -5,9 +5,10 @@ import Prijezd from '../components/Prijezd.astro';
 import web from '../data/web.json';
 
 const k = web.kontakt;
+import { spolek } from '../lib/jsonld';
 ---
 
-<Layout title="Kontakt" description={`${k.name}, ${k.address}. E-mail ${k.email}, tel. ${k.phone}.`}>
+<Layout jsonLd={spolek(Astro.site!)} title="Kontakt" description={`${k.name}, ${k.address}. E-mail ${k.email}, tel. ${k.phone}.`}>
   <PageHead label="Kontakt" title={k.name} />
 
   <section class="wrap cards">

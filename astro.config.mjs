@@ -4,6 +4,7 @@ import { readdir, stat, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join, extname } from 'node:path';
 import sharp from 'sharp';
+import sitemap from '@astrojs/sitemap';
 
 /**
  * Fotky nahrané členy přes správu webu (public/media/uploads) bývají přímo z telefonu (5–10 MB).
@@ -47,7 +48,9 @@ function zmensitFotky() {
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://spolekleteckychmodelaru.cz',
+  // Dočasná adresa na Vercelu. Po připojení domény změň na https://spolekleteckychmodelaru.cz
+  // (a stejně tak public/robots.txt a site_url v public/admin/config.yml).
+  site: 'https://spolek-leteckych-modelaru.vercel.app',
   trailingSlash: 'ignore',
-  integrations: [zmensitFotky()],
+  integrations: [sitemap(), zmensitFotky()],
 });

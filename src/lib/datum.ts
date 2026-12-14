@@ -40,3 +40,15 @@ export function datumKratce(d: Date) {
 
 /** Datum aktuality do atributu <time datetime> */
 export const isoDen = (d: Date) => d.toISOString().slice(0, 10);
+
+/** Pražský čas „RRRR-MM-DDTHH:mm“ → ISO 8601 s posunem, např. „2027-01-01T12:00:00+01:00“ (pro JSON-LD). */
+export function isoPraha(start: string, plusHodin = 0) {
+  const c = rozlozCas(start);
+  const naivni = Date.UTC(c.y, c.m - 1, c.day, c.hh + plusHodin, c.mm);
+  const f = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Prague', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
+  const p = Object.fromEntries(f.formatToParts(new Date(naivni)).map((x) => [x.type, Number(x.value)]));
+  const posun = Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - naivni) / 60000);
+  const d = new Date(naivni);
+  const znak = posun >= 0 ? '+' : '-';
+  return `${d.getUTCFullYear()}-${dvoj(d.getUTCMonth() + 1)}-${dvoj(d.getUTCDate())}T${dvoj(d.getUTCHours())}:${dvoj(d.getUTCMinutes())}:00${znak}${dvoj(Math.floor(Math.abs(posun) / 60))}:${dvoj(Math.abs(posun) % 60)}`;
+}

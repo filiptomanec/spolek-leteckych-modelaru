@@ -5,9 +5,10 @@ import AkceTimeline from '../../components/AkceTimeline.astro';
 import { akce } from '../../lib/obsah';
 
 const { nadchazejici, probehle } = await akce();
+import { akceLd } from '../../lib/jsonld';
 ---
 
-<Layout title="Plán letu" description="Kalendář akcí a událostí Spolku leteckých modelářů.">
+<Layout jsonLd={akceLd(nadchazejici, Astro.site!)} title="Plán letu" description="Kalendář akcí a událostí Spolku leteckých modelářů.">
   <PageHead label="01 — Plán letu" title="Kalendář akcí a událostí">
     <p class="sub"><a href="/akce.ics">Přidat celý plán letu do kalendáře v telefonu</a></p>
   </PageHead>

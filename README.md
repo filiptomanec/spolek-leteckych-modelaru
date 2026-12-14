@@ -25,10 +25,15 @@ npm run dev      # http://localhost:4321, administrace na /admin/index.html
 npm run build    # výstup v dist/
 ```
 
+## Logo, ikony a obrázek pro sdílení
+
+Logo je v `src/components/Logo.astro` a `public/favicon.svg`. Po změně loga přegeneruj PNG ikony,
+`favicon.ico` a `og.jpg` (1200×630, předloha `scripts/og.html`): `node scripts/ikony.mjs`.
+
 ## Před spuštěním naostro
 
 1. ✓ Repozitář `filiptomanec/spolek-leteckych-modelaru` (soukromý) napojený na Vercel – push do `main` = nasazení.
 2. ✓ DecapBridge (PKCE) – web založen, `backend` v configu. Členy zvát v DecapBridge → Manage collaborators.
-3. Připojit doménu spolekleteckychmodelaru.cz ve Vercelu a změnit `site_url`/`display_url` v configu.
+3. Připojit doménu spolekleteckychmodelaru.cz ve Vercelu a změnit `site` v `astro.config.mjs`, Sitemap v `public/robots.txt` a `site_url`/`display_url` v `public/admin/config.yml`.
 4. Jednou denně přestavět web, aby se proběhlé akce přesunuly mezi „Proběhlé“ (prohlížeč je skrývá i bez toho).
 5. Přesměrovat staré adresy modelklub-orlova.cz (/akce/, /o-klubu/, /pravidla/, /kontakt/, /archiv) na nové.

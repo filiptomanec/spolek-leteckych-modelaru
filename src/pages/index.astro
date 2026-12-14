@@ -10,9 +10,10 @@ import { akce, aktuality } from '../lib/obsah';
 
 const { nadchazejici } = await akce();
 const posty = (await aktuality()).slice(0, 3);
+import { spolek, akceLd } from '../lib/jsonld';
 ---
 
-<Layout>
+<Layout jsonLd={[spolek(Astro.site!), ...akceLd(nadchazejici, Astro.site!)]}>
   <Hero />
 
   <section class="wrap section split">

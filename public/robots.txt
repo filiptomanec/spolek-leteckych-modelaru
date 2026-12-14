@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /admin/
+
+Sitemap: https://spolek-leteckych-modelaru.vercel.app/sitemap-index.xml

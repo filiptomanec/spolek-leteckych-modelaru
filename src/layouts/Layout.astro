@@ -2,18 +2,24 @@
 import '@fontsource-variable/figtree';
 import '../styles/global.css';
 import web from '../data/web.json';
+import Logo from '../components/Logo.astro';
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
+  /** Strukturovaná data schema.org pro tuto stránku (objekt nebo pole objektů). */
+  jsonLd?: object | object[];
 }
 
-const { title, description = web.hero.text, image } = Astro.props;
+const { title, description = web.hero.text, image, jsonLd } = Astro.props;
 const fullTitle = title ? `${title} · ${web.kontakt.name}` : web.kontakt.name;
 const path = Astro.url.pathname;
 const canonical = new URL(path, Astro.site);
-const ogImage = image ? new URL(image, Astro.site) : undefined;
+// Bez vlastního obrázku se sdílí výchozí public/og.jpg (generuje scripts/ikony.mjs).
+const ogImage = new URL(image ?? '/og.jpg', Astro.site);
+const ogAlt = image ? fullTitle : `${web.kontakt.name} – RC letiště Bohumín – Nová Ves`;
+const ldData = [].concat((jsonLd ?? []) as never);
 
 const nav = [
   { href: '/aktuality/', label: 'Aktuality' },
@@ -34,7 +40,11 @@ const year = new Date().getFullYear();
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#F4F4F1" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="cs_CZ" />
@@ -42,14 +52,22 @@ const year = new Date().getFullYear();
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={ogAlt} />
+    {!image && <meta property="og:image:width" content="1200" />}
+    {!image && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    {ldData.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
     <link rel="alternate" type="text/calendar" title="Plán letu (kalendář)" href="/akce.ics" />
   </head>
   <body>
     <a class="skip" href="#obsah">Přeskočit na obsah</a>
     <header class="wrap site-header">
       <a href="/" class="brand" aria-label={`${web.kontakt.name} – úvod`}>
-        <svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#1F2B24" stroke-width="2"><circle cx="22" cy="22" r="19"></circle><path d="M10 30L34 14" stroke-width="5"></path><path d="M10 30L34 14" stroke="#F4F4F1" stroke-width="1" stroke-dasharray="3 3"></path></svg>
+        <Logo size={44} id="hlavicka" />
         <span>SPOLEK LETECKÝCH MODELÁŘŮ</span>
       </a>
       <details class="menu" open>
