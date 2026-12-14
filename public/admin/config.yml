@@ -1,13 +1,15 @@
 # Správa webu pro členy spolku (Decap CMS). Pole musí odpovídat schématu v src/content.config.ts.
 
 # Přihlášení členů zajišťuje DecapBridge (pozvánka e-mailem, heslo nebo Google/Microsoft, bez GitHub účtu).
-# TODO: celý blok `backend` nahraď tím, který vygeneruje DecapBridge po „Create site“
-#       (název `git-gateway` a adresy auth/gateway.decapbridge.com s ID webu). Řádky commit_messages ponech.
+# Blok vygenerovaný v DecapBridge po „Create site“; členy zve vlastník webu v DecapBridge → Manage collaborators.
 backend:
   name: git-gateway
   repo: filiptomanec/spolek-leteckych-modelaru
   branch: main
-  identity_url: https://auth.decapbridge.com/sites/DOPLNIT-ID-WEBU
+  auth_type: pkce
+  base_url: https://auth.decapbridge.com
+  auth_endpoint: /sites/a05780d3-de61-4e89-b5aa-64070edec1b7/pkce
+  auth_token_endpoint: /sites/a05780d3-de61-4e89-b5aa-64070edec1b7/token
   gateway_url: https://gateway.decapbridge.com
   commit_messages:
     create: 'Nový obsah: {{collection}} „{{slug}}“ ({{author-name}})'
@@ -19,6 +21,13 @@ backend:
 site_url: https://spolek-leteckych-modelaru.vercel.app # po připojení domény: https://spolekleteckychmodelaru.cz
 display_url: https://spolek-leteckych-modelaru.vercel.app
 logo_url: /favicon.svg
+
+# Jméno a e-mail přihlášeného člena (pro záznam, kdo co upravil).
+auth:
+  email_claim: email
+  first_name_claim: first_name
+  last_name_claim: last_name
+  avatar_url_claim: avatar_url
 
 media_folder: public/media/uploads
 public_folder: /media/uploads
