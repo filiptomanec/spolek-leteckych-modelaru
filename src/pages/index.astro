@@ -1,0 +1,91 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import AkceTimeline from '../components/AkceTimeline.astro';
+import AktualitaCard from '../components/AktualitaCard.astro';
+import PlanLetiste from '../components/PlanLetiste.astro';
+import Prijezd from '../components/Prijezd.astro';
+import web from '../data/web.json';
+import { akce, aktuality } from '../lib/obsah';
+
+const { nadchazejici } = await akce();
+const posty = (await aktuality()).slice(0, 3);
+---
+
+<Layout>
+  <Hero />
+
+  <section class="wrap section split">
+    <div class="intro">
+      <p class="label">01 — Plán letu</p>
+      <h2 class="h2">Následující události</h2>
+      <a class="more" href="/akce/">Celý plán letu →</a>
+    </div>
+    {nadchazejici.length > 0 ? (
+      <AkceTimeline items={nadchazejici.slice(0, 12)} limit={4} />
+    ) : (
+      <p class="lead">Termíny na další sezónu zatím nejsou zveřejněné.</p>
+    )}
+  </section>
+
+  <section class="wrap section">
+    <p class="label">02 — Hlášení</p>
+    <h2 class="h2">Aktuality</h2>
+    <div class="cards">
+      {posty.map((p) => <AktualitaCard post={p} />)}
+    </div>
+    <a class="more" href="/aktuality/">Všechny aktuality a archiv →</a>
+  </section>
+
+  <section class="wrap section split letiste">
+    <div class="intro">
+      <p class="label">03 — Letiště</p>
+      <h2 class="h2">{web.letiste.title}</h2>
+      <p class="lead">{web.letiste.text}</p>
+      <a class="more" href="/letiste/">Historie klubu →</a>
+    </div>
+    <PlanLetiste />
+  </section>
+
+  <section class="wrap section">
+    <div class="dark">
+      <div class="dark-head">
+        <p class="label">04 — Před vzletem</p>
+        <h2 class="h2">{web.pilot.title}</h2>
+        <a class="more" href="/pravidla/">Celá pravidla provozu →</a>
+      </div>
+      <ul>
+        {web.pilot.items.map((t) => <li><span aria-hidden="true">☐</span>{t}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <p class="label">05 — Příletová trasa</p>
+    <h2 class="h2">Jak se k nám dostat</h2>
+    <Prijezd />
+  </section>
+</Layout>
+
+<style>
+  .split { display: flex; flex-wrap: wrap; gap: clamp(32px, 5vw, 64px); }
+  .split > .intro { flex: 1 1 300px; }
+  .split > :global(ol), .split > .lead { flex: 999 1 560px; }
+  .letiste { align-items: center; }
+  .letiste > .intro { flex-basis: 380px; }
+  .letiste > :global(figure) { flex: 1 1 520px; max-width: 620px; margin-left: auto; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 24px; margin-top: 36px; }
+
+  .dark {
+    background: var(--ink); color: #fff; border-radius: var(--r);
+    padding: clamp(28px, 5vw, 56px); display: flex; flex-wrap: wrap; gap: 48px;
+  }
+  .dark-head { flex: 1 1 300px; }
+  .dark .label { color: var(--dark-label); }
+  .dark .h2 { font-size: clamp(32px, 4vw, 48px); line-height: 1; }
+  .dark .more { color: #fff; }
+  .dark ul { flex: 2 1 480px; list-style: none; margin: 0; padding: 0; font-size: 17px; line-height: 1.5; }
+  .dark li { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--dark-line); }
+  .dark li:last-child { border-bottom: 0; }
+  .dark li span { color: var(--dark-label); }
+</style>

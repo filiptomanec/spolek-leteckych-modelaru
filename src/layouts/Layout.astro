@@ -1,0 +1,148 @@
+---
+import '@fontsource-variable/figtree';
+import '../styles/global.css';
+import web from '../data/web.json';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+const { title, description = web.hero.text, image } = Astro.props;
+const fullTitle = title ? `${title} · ${web.kontakt.name}` : web.kontakt.name;
+const path = Astro.url.pathname;
+const canonical = new URL(path, Astro.site);
+const ogImage = image ? new URL(image, Astro.site) : undefined;
+
+const nav = [
+  { href: '/aktuality/', label: 'Aktuality' },
+  { href: '/akce/', label: 'Plán letu' },
+  { href: '/galerie/', label: 'Galerie' },
+  { href: '/letiste/', label: 'Letiště' },
+  { href: '/pravidla/', label: 'Pravidla' },
+  { href: '/kontakt/', label: 'Kontakt' },
+];
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#F4F4F1" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="cs_CZ" />
+    <meta property="og:site_name" content={web.kontakt.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <link rel="alternate" type="text/calendar" title="Plán letu (kalendář)" href="/akce.ics" />
+  </head>
+  <body>
+    <a class="skip" href="#obsah">Přeskočit na obsah</a>
+    <header class="wrap site-header">
+      <a href="/" class="brand" aria-label={`${web.kontakt.name} – úvod`}>
+        <svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#1F2B24" stroke-width="2"><circle cx="22" cy="22" r="19"></circle><path d="M10 30L34 14" stroke-width="5"></path><path d="M10 30L34 14" stroke="#F4F4F1" stroke-width="1" stroke-dasharray="3 3"></path></svg>
+        <span>SPOLEK LETECKÝCH MODELÁŘŮ</span>
+      </a>
+      <details class="menu" open>
+        <summary aria-label="Menu">Menu</summary>
+        <nav aria-label="Hlavní menu">
+          {nav.map((n) => (
+            <a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
+          ))}
+        </nav>
+      </details>
+    </header>
+
+    <main id="obsah">
+      <slot />
+    </main>
+
+    <footer class="wrap site-footer">
+      <div class="foot-top">
+        <div>
+          <p class="foot-name">{web.kontakt.name}</p>
+          <p class="foot-muted">{web.kontakt.address} · IČO {web.kontakt.ico} · účet {web.kontakt.account}</p>
+        </div>
+        <div class="foot-contact">
+          <a href={`mailto:${web.kontakt.email}`}>{web.kontakt.email}</a>
+          <p><a href={`tel:${web.kontakt.phone.replace(/\s/g, '')}`}>{web.kontakt.phone}</a></p>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>SPOLEKLETECKYCHMODELARU.CZ · 1997–{year}</span>
+        <a href="/admin/">PŘIHLÁŠENÍ PRO ČLENY →</a>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    padding-top: 24px; padding-bottom: 24px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+  .brand span { font-weight: 700; font-size: 20px; letter-spacing: .01em; }
+  .menu summary { display: none; }
+  .menu nav { display: flex; flex-wrap: wrap; gap: 24px; font-size: 15px; font-weight: 500; }
+  .menu nav a { text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
+  .menu nav a[aria-current='page'] { border-bottom-color: var(--accent); }
+
+  /* Na desktopu je <details> vždy otevřené (řeší skript níže), na mobilu je to rozbalovací menu. */
+  @media (max-width: 860px) {
+    .site-header { flex-wrap: nowrap; }
+    .brand span { font-size: 15px; line-height: 1.15; max-width: 13ch; }
+    .menu { position: relative; }
+    .menu summary {
+      display: block; list-style: none; cursor: pointer; padding: 10px 16px;
+      border: 1px solid var(--ink); border-radius: var(--r-btn); font-weight: 600; font-size: 15px;
+    }
+    .menu summary::-webkit-details-marker { display: none; }
+    .menu nav {
+      position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; min-width: 220px;
+      flex-direction: column; gap: 0; padding: 8px; background: #fff;
+      border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 24px 60px rgba(31, 43, 36, .14);
+    }
+    .menu nav a { padding: 12px 14px; border-radius: 10px; border: 0; font-size: 17px; }
+    .menu nav a[aria-current='page'] { background: var(--bg-hero); }
+  }
+
+  .site-footer { padding-top: clamp(64px, 9vw, 96px); padding-bottom: 40px; }
+  .foot-top {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px;
+    padding-top: 24px; border-top: 1px solid var(--ink); font-size: 15px; line-height: 1.6;
+  }
+  .foot-name { margin: 0; font-weight: 700; font-size: 18px; }
+  .foot-muted { margin: 4px 0 0; color: var(--muted); }
+  .foot-contact { text-align: right; }
+  .foot-contact a:first-child { font-weight: 600; }
+  .foot-contact p { margin: 0; }
+  .foot-bottom {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px;
+    margin-top: 32px; font-size: 12px; color: var(--muted);
+  }
+  .foot-bottom a { text-decoration: none; color: var(--muted); }
+  .foot-bottom a:hover { color: var(--accent); }
+  @media (max-width: 600px) { .foot-contact { text-align: left; } }
+</style>
+
+<script>
+  // Na širokém displeji je menu vždy rozbalené, na mobilu se zavře po kliknutí mimo.
+  const menu = document.querySelector<HTMLDetailsElement>('.menu');
+  const mq = window.matchMedia('(min-width: 861px)');
+  const sync = () => { if (menu) menu.open = mq.matches; };
+  sync();
+  mq.addEventListener('change', sync);
+  document.addEventListener('click', (e) => {
+    if (menu && !mq.matches && menu.open && !menu.contains(e.target as Node)) menu.open = false;
+  });
+</script>

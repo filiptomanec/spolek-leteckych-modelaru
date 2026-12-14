@@ -1,0 +1,52 @@
+{
+  "hero": {
+    "label": "LKGROB · RC LETIŠTĚ · BOHUMÍN – NOVÁ VES",
+    "title": "Sezóna 2027 začíná. Poletíte s námi?",
+    "text": "Letadla, vrtulníky a vše, co létá. Od května do října (včetně) pořádáme každý měsíc akci pro modeláře a snažíme se k tomuto tech. sportu přitáhnout mládež.",
+    "waypoints": [
+      "OTVÍRÁNÍ NEBE · IV",
+      "MÁJOVÉ LÉTÁNÍ · V",
+      "LÉTÁNÍ BEZ HRANIC · VI",
+      "GROBLE OPEN · VIII",
+      "ZAVÍRÁNÍ NEBE · X"
+    ]
+  },
+  "letiste": {
+    "title": "Současný stav",
+    "text": "V současné době máme vybudované parkoviště pro osobní auta, odvodňovací příkop, stožár s kamerama a větrným rukávem. Plochu si udržujeme svépomocně vlastním traktorem. Plocha letiště činí 50 x 252 m (1,25 Ha). Počet členů ke konci roku 2024 činí 40."
+  },
+  "pilot": {
+    "title": "Pravidla pro létání",
+    "items": [
+      "Létající člen starší 16 let má absolvovaný online test pro podkategorie A1 a A3 a vytištěný doklad (platný 5 let) má na letišti u sebe.",
+      "Létající členové absolvují každoroční předsezónní bezpečnostní školení (duben).",
+      "Osoba mladší 16 let létá se souhlasem zákonného zástupce a pod dohledem osoby starší 16 let s platným dokladem o výcviku.",
+      "Pilot má uzavřené pojištění odpovědnosti za škodu způsobenou provozováním leteckého modelu."
+    ]
+  },
+  "prijezd": [
+    {
+      "title": "Z Ostravy",
+      "text": "Jeďte po dálnici D1 směrem na Polsko, Bohumín. Sjeďte z dálnice posledním exitem před Polskem na Nový Bohumín (za KFC, stanicí Shell). Na kruhovém objezdu pokračujte třetím sjezdem na Rychvald a Karvinou. Pokračujte rovně až na další kruhový objezd. Zde opět použijte třetí výjezd na Bohumín - Nová Ves."
+    },
+    {
+      "title": "Z Karviné, Orlové",
+      "text": "Z Karviné i Orlové se dejte hlavním tahem na Bohumín. Jeďte po hlavní silnici přes Dolní Lutyni, Skřečoň. Najeďte na skřečoňský most přes železniční trať. Pokračujte rovně, nesjíždějte. Po levé straně minete aquacentrum a penzion ve věži. Stále pokračujte rovně. Dojedete na kruhový objezd. Zde použijte první výjezd na Bohumín - Nová Ves."
+    },
+    {
+      "title": "Přes Novou Ves",
+      "text": "Pokračujte přes Novou Ves. Po pravé straně budete mít hospodu, naproti autobusová zastávka. Pokračujte cca 50 m rovně. Silnice se bude stáčet mírně doprava a vy se dáte doleva do boční uličky mezi domy. Před statkem se dáte na polní cestu doleva. Pokračujte rovně na most (přejedete přes dálnici). Jste na místě."
+    }
+  ],
+  "kontakt": {
+    "name": "Spolek leteckých modelářů",
+    "address": "Těšínská 138, 735 14 Orlová – Poruba",
+    "ico": "08891761",
+    "registration": "CZE5a1bipfno6qrn",
+    "account": "2001827877 / 2010",
+    "email": "molinek.m@seznam.cz",
+    "phone": "+420 732 469 551",
+    "gps": "49°55'33.902\"N, 18°22'43.989\"E",
+    "mapUrl": "https://mapy.com/fnc/v1/showmap?mapset=outdoor&center=18.3788858,49.9260839&zoom=16&marker=true"
+  }
+}

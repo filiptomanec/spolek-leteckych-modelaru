@@ -1,0 +1,202 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+# Správa webu pro členy spolku. Pole musí odpovídat schématu v src/content.config.ts.
+
+backend:
+  name: github
+  repo: filiptomanec/spolek-leteckych-modelaru
+  branch: main
+  base_url: https://sveltia-cms-auth.example.workers.dev # TODO: adresa OAuth Workeru (sveltia-cms-auth)
+  commit_messages:
+    create: 'Nový obsah: {{collection}} „{{slug}}“ ({{author-name}})'
+    update: 'Úprava: {{collection}} „{{slug}}“ ({{author-name}})'
+    delete: 'Smazáno: {{collection}} „{{slug}}“ ({{author-name}})'
+    uploadMedia: 'Nahrán obrázek {{path}} ({{author-name}})'
+    deleteMedia: 'Smazán obrázek {{path}} ({{author-name}})'
+
+site_url: https://spolek-leteckych-modelaru.vercel.app # po připojení domény: https://spolekleteckychmodelaru.cz
+display_url: https://spolek-leteckych-modelaru.vercel.app
+logo_url: /favicon.svg
+
+media_folder: public/media/uploads
+public_folder: /media/uploads
+
+# Fotky z telefonu se při nahrání zmenší a převedou na WebP, aby web zůstal rychlý.
+media_libraries:
+  default:
+    config:
+      max_file_size: 15000000
+  all:
+    transformations:
+      raster_image:
+        format: webp
+        quality: 82
+        width: 2000
+        height: 2000
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  timezone: local
+
+collections:
+  - name: aktuality
+    label: Aktuality
+    label_singular: Aktualita
+    description: Pozvánky, termíny brigád a schůzí. Nejnovější tři se ukazují na úvodní stránce.
+    folder: src/content/aktuality
+    create: true
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    preview_path: /aktuality/{{slug}}/
+    sortable_fields: [date, title]
+    view_filters:
+      - { label: Pozvánky, field: category, pattern: Pozvánka }
+      - { label: Brigády, field: category, pattern: Brigáda }
+      - { label: Schůze, field: category, pattern: Schůze }
+    summary: '{{date | date("D. M. YYYY")}} · {{title}}'
+    fields:
+      - { name: title, label: Nadpis, widget: string }
+      - name: date
+        label: Datum vložení
+        widget: datetime
+        type: date
+        default: '{{now}}'
+      - name: category
+        label: Druh
+        widget: select
+        options: [Pozvánka, Brigáda, Schůze, Informace]
+        default: Pozvánka
+      - { name: author, label: Vložil(a), widget: string, required: false }
+      - name: image
+        label: Plakát nebo fotka
+        widget: image
+        required: false
+        hint: Ukáže se na kartě aktuality i pod textem.
+      - { name: draft, label: Koncept (zatím nezveřejňovat), widget: boolean, default: false, required: false }
+      - { name: body, label: Text, widget: markdown, required: false }
+
+  - name: akce
+    label: Plán letu
+    label_singular: Akce
+    description: Termíny akcí, schůzí a brigád. Proběhlé akce se z úvodní stránky skryjí samy.
+    folder: src/content/akce
+    create: true
+    slug: '{{fields.start | date("YYYY-MM-DD")}}-{{slug}}'
+    preview_path: /akce/
+    sortable_fields: [start, title]
+    summary: '{{start | date("D. M. YYYY HH:mm")}} · {{title}}'
+    fields:
+      - { name: title, label: Název akce, widget: string }
+      - name: start
+        label: Začátek
+        widget: datetime
+        format: YYYY-MM-DDTHH:mm
+        time_format: HH:mm
+        picker_utc: false
+      - name: place
+        label: Místo
+        widget: select
+        options:
+          - Klubové letiště - Nová Ves
+          - Restaurace Kuželna Bohumín
+          - Tělocvična Bohumín
+        default: Klubové letiště - Nová Ves
+      - { name: note, label: Poznámka, widget: string, required: false, hint: 'Např. „Příprava od pátku.“' }
+
+  - name: galerie
+    label: Galerie
+    label_singular: Album
+    folder: src/content/galerie
+    create: true
+    slug: '{{year}}-{{slug}}'
+    preview_path: /galerie/
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: Název alba, widget: string }
+      - { name: date, label: Datum, widget: datetime, type: date, default: '{{now}}' }
+      - name: images
+        label: Fotky
+        label_singular: Fotka
+        widget: list
+        add_to_top: true
+        fields:
+          - { name: src, label: Fotka, widget: image }
+          - { name: alt, label: Popisek, widget: string, required: false }
+
+  - name: stranky
+    label: Stránky
+    editor:
+      preview: false
+    files:
+      - name: o-spolku
+        label: Letiště a historie
+        file: src/content/stranky/o-spolku.md
+        preview_path: /letiste/
+        fields:
+          - { name: title, label: Název, widget: string }
+          - { name: body, label: Text, widget: markdown }
+      - name: pravidla
+        label: Pravidla
+        file: src/content/stranky/pravidla.md
+        preview_path: /pravidla/
+        fields:
+          - { name: title, label: Název, widget: string }
+          - { name: body, label: Text, widget: markdown }
+
+  - name: nastaveni
+    label: Nastavení webu
+    editor:
+      preview: false
+    files:
+      - name: web
+        label: Úvodní stránka a kontakty
+        file: src/data/web.json
+        format: json
+        fields:
+          - name: hero
+            label: Úvod (velký box s mapou)
+            widget: object
+            fields:
+              - { name: label, label: Malý nadpis nad titulkem, widget: string }
+              - { name: title, label: Titulek, widget: string }
+              - { name: text, label: Text pod titulkem, widget: text }
+              - name: waypoints
+                label: Zastávky na trase (přesně 5, zleva doprava)
+                widget: list
+                min: 5
+                max: 5
+                field: { name: text, label: Zastávka, widget: string }
+          - name: letiste
+            label: Blok Letiště
+            widget: object
+            fields:
+              - { name: title, label: Nadpis, widget: string }
+              - { name: text, label: Text, widget: text }
+          - name: pilot
+            label: Tmavý blok s pravidly
+            widget: object
+            fields:
+              - { name: title, label: Nadpis, widget: string }
+              - name: items
+                label: Body
+                widget: list
+                field: { name: text, label: Bod, widget: text }
+          - name: prijezd
+            label: Jak se k nám dostat
+            label_singular: Úsek cesty
+            widget: list
+            fields:
+              - { name: title, label: Odkud, widget: string }
+              - { name: text, label: Popis cesty, widget: text }
+          - name: kontakt
+            label: Kontakty
+            widget: object
+            fields:
+              - { name: name, label: Název spolku, widget: string }
+              - { name: address, label: Sídlo, widget: string }
+              - { name: ico, label: IČO, widget: string }
+              - { name: registration, label: Registrační číslo, widget: string }
+              - { name: account, label: Bankovní účet, widget: string }
+              - { name: email, label: E-mail, widget: string }
+              - { name: phone, label: Telefon, widget: string }
+              - { name: gps, label: GPS, widget: string }
+              - { name: mapUrl, label: Odkaz na mapu, widget: string }

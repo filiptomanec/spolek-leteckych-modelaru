@@ -1,0 +1,94 @@
+---
+import web from '../data/web.json';
+
+const { label, title, text, waypoints } = web.hero;
+// Pozice zastávek na trase jsou pevné (sedí na křivku #trasa), mění se jen popisky z CMS.
+const body = [
+  { cx: 180, cy: 560, tx: 150, ty: 600 },
+  { cx: 610, cy: 470, tx: 560, ty: 510 },
+  { cx: 830, cy: 300, tx: 760, ty: 275 },
+  { cx: 1080, cy: 420, tx: 1100, ty: 425 },
+  { cx: 1290, cy: 240, tx: 1190, ty: 210 },
+];
+const zastavky = body.map((b, i) => ({ ...b, text: waypoints[i] ?? '' }));
+const posledni = zastavky.length - 1;
+---
+
+<section class="hero">
+  <svg class="map" role="img" aria-label="Sezóna jako trasa letu přes akce spolku" viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice">
+    <g fill="none" stroke="#C9D3C4" stroke-width="1">
+      <path d="M-50 560C200 470 380 600 620 520S1000 380 1500 470"></path><path d="M-50 600C220 520 400 640 640 560S1010 420 1500 520"></path><path d="M-50 640C240 570 420 680 660 600S1020 470 1500 570"></path>
+      <path d="M900 120c120-60 300-40 380 40s-40 160-180 150-260-80-200-190z"></path><path d="M940 140c90-40 230-30 290 30s-30 120-140 112-200-60-150-142z"></path><path d="M985 160c60-25 150-20 190 20s-20 80-92 74-130-40-98-94z"></path>
+      <path d="M120 90c80-30 200 0 220 70s-90 100-170 80-120-120-50-150z"></path><path d="M150 110c55-20 140 0 154 48s-62 70-118 56-84-84-36-104z"></path>
+    </g>
+    <g stroke="#DCE2D8" stroke-width="1"><path d="M0 175H1440M0 350H1440M0 525H1440M360 0V700M720 0V700M1080 0V700"></path></g>
+    <g font-family="Figtree Variable, Figtree, sans-serif" font-size="11" fill="#7A857D"><text x="366" y="14">18°20′E</text><text x="726" y="14">18°22′E</text><text x="1086" y="14">18°24′E</text><text x="6" y="170">49°56′N</text><text x="6" y="345">49°55′N</text></g>
+    <path id="trasa" d="M180 560C320 420 460 610 610 470S860 250 980 330 1180 520 1290 240" fill="none" stroke="#3D7A4F" stroke-width="2.5" stroke-dasharray="10 10" class="route"></path>
+    <g font-family="Figtree Variable, Figtree, sans-serif" font-weight="600" font-size="15" fill="#1F2B24">
+      {zastavky.map((z, i) =>
+        i === posledni ? (
+          <>
+            <circle cx={z.cx} cy={z.cy} r="7" fill="#3D7A4F"></circle>
+            <circle cx={z.cx} cy={z.cy} r="6" fill="none" stroke="#3D7A4F" stroke-width="2" class="ping"></circle>
+            <text x={z.tx} y={z.ty}>{z.text}</text>
+          </>
+        ) : (
+          <>
+            <circle cx={z.cx} cy={z.cy} r="7" fill="#fff" stroke="#3D7A4F" stroke-width="3"></circle>
+            <text x={z.tx} y={z.ty}>{z.text}</text>
+          </>
+        ),
+      )}
+    </g>
+    <!-- Letadlo je kreslené nosem doleva, proto auto-reverse: letí po trase nosem napřed. -->
+    <g class="plane">
+      <path d="M-14-4L0-2 6-14h4L7-2l9 1 3-5h3l-2 6 2 6h-3l-3-5-9 1 3 12H6L0 2l-14 2z" fill="#1F2B24"></path>
+      <animateMotion dur="16s" repeatCount="indefinite" rotate="auto-reverse"><mpath href="#trasa"></mpath></animateMotion>
+    </g>
+  </svg>
+
+  <div class="box">
+    <p class="label">{label}</p>
+    <h1>{title}</h1>
+    <p class="text">{text}</p>
+    <div class="actions">
+      <a class="btn btn--solid" href="/akce/">Plán letu</a>
+      <a class="btn btn--line" href="/kontakt/">Chci začít létat</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative; overflow: hidden; background: var(--bg-hero);
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  }
+  .map { display: block; width: 100%; height: 700px; }
+  .route { animation: dash 3s linear infinite; }
+  .ping { animation: pulse 2.2s ease-out infinite; }
+  @keyframes dash { to { stroke-dashoffset: -60; } }
+  @keyframes pulse { 0% { r: 6; opacity: 1; } 100% { r: 22; opacity: 0; } }
+
+  .box {
+    position: absolute; left: max(40px, calc(50% - 620px)); top: 56px; max-width: 560px;
+    background: #fff; border: 1px solid var(--line); border-radius: var(--r);
+    padding: 32px 36px; box-shadow: 0 24px 60px rgba(31, 43, 36, .14);
+  }
+  h1 {
+    margin: 12px 0 0; font-weight: 700; font-size: clamp(34px, 3.8vw, 52px);
+    line-height: .98; letter-spacing: -.01em; text-wrap: balance;
+  }
+  .text { margin: 16px 0 0; font-size: 17px; line-height: 1.55; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+  /* Na mobilu box nad mapou, mapa pod ním ořezaná na střed trasy. */
+  @media (max-width: 760px) {
+    .hero { display: flex; flex-direction: column-reverse; }
+    .map { height: 360px; }
+    .box {
+      position: relative; left: auto; top: auto; max-width: none;
+      margin: 20px var(--pad) -40px; z-index: 1; padding: 24px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) { .plane { display: none; } }
+</style>

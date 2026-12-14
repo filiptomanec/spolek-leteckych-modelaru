@@ -1,0 +1,40 @@
+---
+import { getEntry, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import PageHead from '../components/PageHead.astro';
+import PlanLetiste from '../components/PlanLetiste.astro';
+import Prijezd from '../components/Prijezd.astro';
+
+const stranka = await getEntry('stranky', 'o-spolku');
+if (!stranka) throw new Error('Chybí src/content/stranky/o-spolku.md');
+const { Content } = await render(stranka);
+---
+
+<Layout title="Letiště a historie" description="Klubové letiště v Bohumíně – Nové Vsi: současný stav, historie klubu a jak se k nám dostat.">
+  <PageHead label="03 — Letiště" title="Klubové letiště – Nová Ves" />
+
+  <section class="wrap layout">
+    <div class="prose"><Content /></div>
+    <aside>
+      <PlanLetiste />
+      <a class="map" href="/media/stary-web/mapa-provozu.jpg">
+        <img src="/media/stary-web/mapa-provozu.jpg" alt="Mapa provozu letiště" loading="lazy" />
+        <span>Mapa provozu letiště ↗</span>
+      </a>
+    </aside>
+  </section>
+
+  <section class="wrap section">
+    <p class="label">05 — Příletová trasa</p>
+    <h2 class="h2">Jak se k nám dostat</h2>
+    <Prijezd />
+  </section>
+</Layout>
+
+<style>
+  .layout { padding-top: 48px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 56px; align-items: start; }
+  aside { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 20px; }
+  .map { display: block; text-decoration: none; font-weight: 600; font-size: 15px; }
+  .map img { border-radius: var(--r); border: 1px solid var(--line); margin-bottom: 8px; }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } aside { position: static; } }
+</style>

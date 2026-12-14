@@ -1,0 +1,81 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { casAkce } from '../lib/datum';
+
+interface Props {
+  items: CollectionEntry<'akce'>[];
+  /** Zvýraznit první akci (nejbližší). */
+  highlightFirst?: boolean;
+  past?: boolean;
+  /** Kolik nadcházejících akcí ukázat (zbytek se skryje); bez limitu všechny. */
+  limit?: number;
+}
+const { items, highlightFirst = true, past = false, limit = 0 } = Astro.props;
+---
+
+<ol class:list={['timeline', { past }]} data-upcoming={past ? undefined : String(limit)}>
+  {items.map((a, i) => (
+    <li class="wp card" id={a.id} data-day={a.data.start.slice(0, 10)} hidden={limit > 0 && i >= limit}>
+      <span class:list={['dot', { on: highlightFirst && i === 0 }]} aria-hidden="true"></span>
+      <span class="what">
+        <time class="when" datetime={a.data.start}>{casAkce(a.data.start)}</time>
+        <span class="title">{a.data.title}</span>
+        {a.data.note && <span class="note">{a.data.note}</span>}
+      </span>
+      <span class="side">
+        <span class="place">{a.data.place}</span>
+        {!past && (
+          <a class="ics" href={`/akce/${a.id}.ics`} download>Přidat do kalendáře</a>
+        )}
+      </span>
+    </li>
+  ))}
+</ol>
+
+<script>
+  // Statický web: akce, které od sestavení proběhly, skryjeme podle dnešního data v Praze.
+  const dnes = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague' }).format(new Date());
+  document.querySelectorAll<HTMLOListElement>('ol[data-upcoming]').forEach((ol) => {
+    const limit = Number(ol.dataset.upcoming) || Infinity;
+    let shown = 0;
+    ol.querySelectorAll<HTMLLIElement>('li[data-day]').forEach((li) => {
+      const ok = (li.dataset.day ?? '') >= dnes && shown < limit;
+      li.hidden = !ok;
+      li.querySelector('.dot')?.classList.toggle('on', ok && shown === 0);
+      if (ok) shown++;
+    });
+  });
+</script>
+
+<style>
+  .timeline {
+    list-style: none; margin: 0; padding: 0 0 0 28px; border-left: 2px dashed var(--accent);
+    display: flex; flex-direction: column; gap: 14px; min-width: 0;
+  }
+  .past { border-left-color: var(--line); }
+  .wp {
+    position: relative; padding: 22px 26px; display: flex; flex-wrap: wrap;
+    justify-content: space-between; gap: 12px; align-items: center;
+    transition: transform .3s var(--ease), box-shadow .3s; scroll-margin-top: 24px;
+  }
+  .wp:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(0, 0, 0, .08); }
+  .wp[hidden] { display: none; }
+  .wp:target { border-color: var(--accent); box-shadow: 0 0 0 3px var(--field); }
+  .dot {
+    position: absolute; left: -38px; top: 30px; width: 14px; height: 14px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--accent);
+  }
+  .dot.on { background: var(--accent); border-color: var(--bg); }
+  .past .dot { border-color: var(--line); }
+  .when { display: block; font-size: 13px; color: var(--accent); }
+  .title { display: block; margin-top: 4px; font-size: clamp(21px, 2.2vw, 26px); font-weight: 600; line-height: 1.2; }
+  .note { display: block; margin-top: 4px; font-size: 15px; color: var(--muted); }
+  .side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; }
+  .place { font-size: 15px; color: var(--muted); }
+  .ics { font-size: 13px; font-weight: 600; }
+  .past .title { font-size: 20px; }
+  @media (max-width: 600px) {
+    .wp { padding: 18px 20px; }
+    .side { align-items: flex-start; text-align: left; }
+  }
+</style>

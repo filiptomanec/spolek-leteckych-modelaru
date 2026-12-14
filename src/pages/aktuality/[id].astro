@@ -1,0 +1,49 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { aktuality } from '../../lib/obsah';
+import { datumKratce, isoDen } from '../../lib/datum';
+
+export async function getStaticPaths() {
+  const posty = await aktuality();
+  return posty.map((post, i) => ({ params: { id: post.id }, props: { post, novejsi: posty[i - 1], starsi: posty[i + 1] } }));
+}
+
+const { post, novejsi, starsi } = Astro.props;
+const { Content } = await render(post);
+const { title, date, category, author, image } = post.data;
+---
+
+<Layout title={title} image={image}>
+  <PageHead label={`${category} · ${datumKratce(date)}`} title={title} />
+  <article class="wrap post">
+    <p class="meta">
+      Vloženo <time datetime={isoDen(date)}>{datumKratce(date)}</time>{author && <> · {author}</>}
+    </p>
+    <div class="prose">
+      <Content />
+    </div>
+    {image && (
+      <a class="poster" href={image}>
+        <img src={image} alt={`Plakát: ${title}`} loading="lazy" decoding="async" />
+      </a>
+    )}
+    <nav class="pager" aria-label="Další aktuality">
+      {novejsi ? <a href={`/aktuality/${novejsi.id}/`}>← {novejsi.data.title}</a> : <span></span>}
+      {starsi && <a href={`/aktuality/${starsi.id}/`}>{starsi.data.title} →</a>}
+    </nav>
+  </article>
+</Layout>
+
+<style>
+  .post { padding-top: 40px; }
+  .meta { margin: 0 0 24px; font-size: 14px; color: var(--muted); }
+  .poster { display: block; max-width: 760px; margin-top: 24px; }
+  .poster img { border-radius: var(--r); border: 1px solid var(--line); }
+  .pager {
+    display: flex; justify-content: space-between; gap: 24px; margin-top: 56px; padding-top: 24px;
+    border-top: 1px solid var(--line); font-weight: 600; font-size: 15px;
+  }
+  .pager a:last-child { text-align: right; }
+</style>

@@ -1,0 +1,47 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHead from '../components/PageHead.astro';
+import Prijezd from '../components/Prijezd.astro';
+import web from '../data/web.json';
+
+const k = web.kontakt;
+---
+
+<Layout title="Kontakt" description={`${k.name}, ${k.address}. E-mail ${k.email}, tel. ${k.phone}.`}>
+  <PageHead label="Kontakt" title={k.name} />
+
+  <section class="wrap cards">
+    <div class="card box">
+      <p class="label">E-mail</p>
+      <a class="big" href={`mailto:${k.email}`}>{k.email}</a>
+    </div>
+    <div class="card box">
+      <p class="label">Telefon</p>
+      <a class="big" href={`tel:${k.phone.replace(/\s/g, '')}`}>{k.phone}</a>
+    </div>
+    <div class="card box">
+      <p class="label">Spolek</p>
+      <dl>
+        <dt>Sídlo</dt><dd>{k.address}</dd>
+        <dt>IČO</dt><dd>{k.ico}</dd>
+        <dt>Registrační číslo</dt><dd>{k.registration}</dd>
+        <dt>Bankovní spojení</dt><dd>{k.account}</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <p class="label">Kde nás najdete?</p>
+    <h2 class="h2">Jak se k nám dostat</h2>
+    <Prijezd />
+  </section>
+</Layout>
+
+<style>
+  .cards { padding-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .box { padding: 28px; }
+  .big { display: block; margin-top: 10px; font-size: clamp(20px, 2.2vw, 26px); font-weight: 600; word-break: break-word; }
+  dl { margin: 12px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 15px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; }
+</style>

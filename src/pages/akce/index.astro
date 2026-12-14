@@ -1,0 +1,32 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHead from '../../components/PageHead.astro';
+import AkceTimeline from '../../components/AkceTimeline.astro';
+import { akce } from '../../lib/obsah';
+
+const { nadchazejici, probehle } = await akce();
+---
+
+<Layout title="Plán letu" description="Kalendář akcí a událostí Spolku leteckých modelářů.">
+  <PageHead label="01 — Plán letu" title="Kalendář akcí a událostí">
+    <p class="sub"><a href="/akce.ics">Přidat celý plán letu do kalendáře v telefonu</a></p>
+  </PageHead>
+
+  <section class="wrap block">
+    <h2>Následující události</h2>
+    {nadchazejici.length > 0 ? <AkceTimeline items={nadchazejici} limit={0} /> : <p>Termíny zatím nejsou zveřejněné.</p>}
+  </section>
+
+  {probehle.length > 0 && (
+    <section class="wrap block">
+      <h2>Proběhlé události</h2>
+      <AkceTimeline items={probehle} past highlightFirst={false} />
+    </section>
+  )}
+</Layout>
+
+<style>
+  .sub { margin: 20px 0 0; font-weight: 600; }
+  .block { padding-top: 56px; max-width: 980px; margin-left: auto; margin-right: auto; }
+  .block h2 { margin: 0 0 24px; font-size: 28px; }
+</style>
