@@ -1,7 +1,7 @@
 # Spolek leteckých modelářů – web
 
 Statický web (Astro) pro spolekleteckychmodelaru.cz podle návrhu **B1 · Tráva**.
-Obsah je v Markdownu a JSON, členové ho upravují přes **/admin** (Sveltia CMS → commit do GitHubu → nové nasazení).
+Obsah je v Markdownu a JSON, členové ho upravují přes **/admin** (Decap CMS, přihlášení e-mailem přes DecapBridge → commit do GitHubu → Vercel web znovu nasadí). Velké fotky se zmenšují při buildu (`astro.config.mjs`).
 
 ## Kde je co
 
@@ -27,8 +27,9 @@ npm run build    # výstup v dist/
 
 ## Před spuštěním naostro
 
-1. Repozitář na GitHubu a doplnit `backend.repo` v `public/admin/config.yml`.
-2. OAuth pro přihlášení do administrace (Cloudflare Worker `sveltia-cms-auth`) a doplnit `backend.base_url`.
-3. Hosting (Cloudflare Workers static assets) s buildem po každém commitu.
+1. ✓ Repozitář `filiptomanec/spolek-leteckych-modelaru` (soukromý) napojený na Vercel – push do `main` = nasazení.
+2. DecapBridge: účet, „Create site“ (GitHub token jen pro toto repo s právy Contents read/write, login URL `…/admin/index.html`),
+   vygenerovaný blok `backend` vložit do `public/admin/config.yml`, pak pozvat členy e-mailem.
+3. Připojit doménu spolekleteckychmodelaru.cz ve Vercelu a změnit `site_url`/`display_url` v configu.
 4. Jednou denně přestavět web, aby se proběhlé akce přesunuly mezi „Proběhlé“ (prohlížeč je skrývá i bez toho).
 5. Přesměrovat staré adresy modelklub-orlova.cz (/akce/, /o-klubu/, /pravidla/, /kontakt/, /archiv) na nové.

@@ -1,11 +1,14 @@
-# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
-# Správa webu pro členy spolku. Pole musí odpovídat schématu v src/content.config.ts.
+# Správa webu pro členy spolku (Decap CMS). Pole musí odpovídat schématu v src/content.config.ts.
 
+# Přihlášení členů zajišťuje DecapBridge (pozvánka e-mailem, heslo nebo Google/Microsoft, bez GitHub účtu).
+# TODO: celý blok `backend` nahraď tím, který vygeneruje DecapBridge po „Create site“
+#       (název `git-gateway` a adresy auth/gateway.decapbridge.com s ID webu). Řádky commit_messages ponech.
 backend:
-  name: github
+  name: git-gateway
   repo: filiptomanec/spolek-leteckych-modelaru
   branch: main
-  base_url: https://sveltia-cms-auth.example.workers.dev # TODO: adresa OAuth Workeru (sveltia-cms-auth)
+  identity_url: https://auth.decapbridge.com/sites/DOPLNIT-ID-WEBU
+  gateway_url: https://gateway.decapbridge.com
   commit_messages:
     create: 'Nový obsah: {{collection}} „{{slug}}“ ({{author-name}})'
     update: 'Úprava: {{collection}} „{{slug}}“ ({{author-name}})'
@@ -20,23 +23,13 @@ logo_url: /favicon.svg
 media_folder: public/media/uploads
 public_folder: /media/uploads
 
-# Fotky z telefonu se při nahrání zmenší a převedou na WebP, aby web zůstal rychlý.
-media_libraries:
-  default:
-    config:
-      max_file_size: 15000000
-  all:
-    transformations:
-      raster_image:
-        format: webp
-        quality: 82
-        width: 2000
-        height: 2000
+# Velké fotky z telefonu se zmenší při sestavení webu (astro.config.mjs → zmensitFotky).
+
+locale: cs
 
 slug:
   encoding: ascii
   clean_accents: true
-  timezone: local
 
 collections:
   - name: aktuality
@@ -52,14 +45,15 @@ collections:
       - { label: Pozvánky, field: category, pattern: Pozvánka }
       - { label: Brigády, field: category, pattern: Brigáda }
       - { label: Schůze, field: category, pattern: Schůze }
-    summary: '{{date | date("D. M. YYYY")}} · {{title}}'
+    summary: "{{date | date('D. M. YYYY')}} · {{title}}"
     fields:
       - { name: title, label: Nadpis, widget: string }
       - name: date
         label: Datum vložení
         widget: datetime
-        type: date
-        default: '{{now}}'
+        format: YYYY-MM-DD
+        date_format: D. M. YYYY
+        time_format: false
       - name: category
         label: Druh
         widget: select
@@ -80,16 +74,17 @@ collections:
     description: Termíny akcí, schůzí a brigád. Proběhlé akce se z úvodní stránky skryjí samy.
     folder: src/content/akce
     create: true
-    slug: '{{fields.start | date("YYYY-MM-DD")}}-{{slug}}'
+    slug: "{{fields.start | date('YYYY-MM-DD')}}-{{slug}}"
     preview_path: /akce/
     sortable_fields: [start, title]
-    summary: '{{start | date("D. M. YYYY HH:mm")}} · {{title}}'
+    summary: "{{start | date('D. M. YYYY HH:mm')}} · {{title}}"
     fields:
       - { name: title, label: Název akce, widget: string }
       - name: start
         label: Začátek
         widget: datetime
         format: YYYY-MM-DDTHH:mm
+        date_format: D. M. YYYY
         time_format: HH:mm
         picker_utc: false
       - name: place
@@ -112,7 +107,7 @@ collections:
     sortable_fields: [date, title]
     fields:
       - { name: title, label: Název alba, widget: string }
-      - { name: date, label: Datum, widget: datetime, type: date, default: '{{now}}' }
+      - { name: date, label: Datum, widget: datetime, format: YYYY-MM-DD, date_format: D. M. YYYY, time_format: false }
       - name: images
         label: Fotky
         label_singular: Fotka
