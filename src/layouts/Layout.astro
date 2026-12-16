@@ -229,9 +229,9 @@ const year = new Date().getFullYear();
   a.jz:hover { color: var(--paper); }
   .jz[aria-current] { background: var(--paper); color: var(--deep); }
 
-  /* Menší monitory (1080–1440 px): užší mezery a menší písmo, ať se lišta i s tlačítkem Facebooku vejde na jeden řádek.
+  /* Počítač: užší mezery a menší písmo, ať se lišta i s tlačítkem Facebooku vejde do šířky obsahu (1400 px) na jeden řádek.
      Dlouhý polský název se tu láme na dva řádky. */
-  @media (min-width: 67.5625em) and (max-width: 90em) {
+  @media (min-width: 67.5625em) {
     .bar { column-gap: 20px; }
     .menu nav { column-gap: 16px; font-size: 1rem; }
     .brand span { font-size: 1.0625rem; }
