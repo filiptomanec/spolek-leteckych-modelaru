@@ -12,6 +12,7 @@ import { akce, aktuality, nazevAkce, nazevAktuality } from '../lib/obsah';
 import { datumKratce } from '../lib/datum';
 import { spolek, akceLd } from '../lib/jsonld';
 import FbIkona from '../components/FbIkona.astro';
+import Pocasi from '../components/Pocasi.astro';
 
 const { all, nadchazejici } = await akce();
 const posty = await aktuality();
@@ -64,6 +65,8 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
       )}
     </div>
   </section>
+
+  <Pocasi />
 
   <section class="photo">
     <img src="/media/stary-web/pilatus-porter.jpg" alt={t.porterAlt} loading="lazy" decoding="async" />
