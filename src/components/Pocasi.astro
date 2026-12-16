@@ -1,0 +1,229 @@
+---
+// Počasí na letišti: teď a předpověď na 4 dny. Data načte skript v prohlížeči z /api/pocasi
+// (Vercel Function nad Open-Meteo, viz api/pocasi.js). Bez JavaScriptu se sekce nezobrazí.
+import { jazyk } from '../i18n';
+
+const lang = jazyk(Astro.url);
+const T = {
+  cs: {
+    nadpis: 'Počasí na letišti', misto: 'Klubové letiště Nová Ves', ted: 'Teď', vitr: 'Vítr', narazy: 'Nárazy',
+    vychod: 'Východ', zapad: 'Západ', pocitove: 'pocitově', vitrDo: 'vítr do', narazyDen: 'nárazy', srazky: 'srážky',
+    dnes: 'Dnes', aktualizace: 'aktualizováno', nacitam: 'Načítám počasí…', chyba: 'Počasí se teď nepodařilo načíst.',
+    smery: ['S', 'SV', 'V', 'JV', 'J', 'JZ', 'Z', 'SZ'],
+    kody: {
+      0: 'Jasno', 1: 'Skoro jasno', 2: 'Polojasno', 3: 'Zataženo', 45: 'Mlha', 48: 'Mlha s námrazou',
+      51: 'Slabé mrholení', 53: 'Mrholení', 55: 'Silné mrholení', 56: 'Mrznoucí mrholení', 57: 'Mrznoucí mrholení',
+      61: 'Slabý déšť', 63: 'Déšť', 65: 'Silný déšť', 66: 'Mrznoucí déšť', 67: 'Mrznoucí déšť',
+      71: 'Slabé sněžení', 73: 'Sněžení', 75: 'Silné sněžení', 77: 'Sněhová zrna',
+      80: 'Přeháňky', 81: 'Přeháňky', 82: 'Silné přeháňky', 85: 'Sněhové přeháňky', 86: 'Sněhové přeháňky',
+      95: 'Bouřka', 96: 'Bouřka s kroupami', 99: 'Bouřka s kroupami',
+    },
+  },
+  pl: {
+    nadpis: 'Pogoda na lotnisku', misto: 'Lotnisko klubowe Nová Ves', ted: 'Teraz', vitr: 'Wiatr', narazy: 'Porywy',
+    vychod: 'Wschód', zapad: 'Zachód', pocitove: 'odczuwalna', vitrDo: 'wiatr do', narazyDen: 'porywy', srazky: 'opady',
+    dnes: 'Dziś', aktualizace: 'aktualizacja', nacitam: 'Wczytywanie pogody…', chyba: 'Nie udało się teraz wczytać pogody.',
+    smery: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
+    kody: {
+      0: 'Bezchmurnie', 1: 'Przeważnie bezchmurnie', 2: 'Częściowe zachmurzenie', 3: 'Pochmurno', 45: 'Mgła', 48: 'Mgła osadzająca szadź',
+      51: 'Słaba mżawka', 53: 'Mżawka', 55: 'Gęsta mżawka', 56: 'Marznąca mżawka', 57: 'Marznąca mżawka',
+      61: 'Słaby deszcz', 63: 'Deszcz', 65: 'Ulewa', 66: 'Marznący deszcz', 67: 'Marznący deszcz',
+      71: 'Słaby śnieg', 73: 'Śnieg', 75: 'Intensywny śnieg', 77: 'Śnieg ziarnisty',
+      80: 'Przelotne opady', 81: 'Przelotne opady', 82: 'Silne przelotne opady', 85: 'Przelotny śnieg', 86: 'Przelotny śnieg',
+      95: 'Burza', 96: 'Burza z gradem', 99: 'Burza z gradem',
+    },
+  },
+}[lang];
+const dny = [0, 1, 2, 3];
+---
+
+<section class="section light pocasi" id="pocasi" aria-labelledby="pocasi-h" data-lang={lang} data-t={JSON.stringify(T)}>
+  <div class="wrap">
+    <div class="sec-head sv">
+      <div>
+        <span class="marker" aria-hidden="true"></span>
+        <h2 class="h2" id="pocasi-h">{T.nadpis}</h2>
+      </div>
+      <p class="mono src">{T.misto}<span data-f="cas"></span><br /><a href="https://open-meteo.com/" target="_blank" rel="noopener">Data: Open-Meteo.com</a></p>
+    </div>
+
+    <p class="stav" data-f="stav" role="status">{T.nacitam}</p>
+
+    <div class="grid" data-f="obsah" hidden>
+      <article class="ted">
+        <p class="mono kicker">{T.ted}</p>
+        <div class="ted-hl">
+          <span class="ico" data-f="ted-ico" aria-hidden="true"></span>
+          <span class="ted-t" data-f="ted-t"></span>
+        </div>
+        <p class="ted-popis" data-f="ted-popis"></p>
+        <dl class="ted-dl">
+          <div><dt>{T.vitr}</dt><dd><span class="sipka" data-f="ted-sipka" aria-hidden="true"></span><span data-f="ted-vitr"></span></dd></div>
+          <div><dt>{T.narazy}</dt><dd data-f="ted-narazy"></dd></div>
+          <div><dt>{T.vychod}</dt><dd data-f="vychod"></dd></div>
+          <div><dt>{T.zapad}</dt><dd data-f="zapad"></dd></div>
+        </dl>
+      </article>
+
+      <ol class="dny">
+        {dny.map((i) => (
+          <li class="den" data-den={i}>
+            <p class="den-n" data-f="n"></p>
+            <span class="ico" data-f="ico" aria-hidden="true"></span>
+            <p class="den-popis" data-f="popis"></p>
+            <p class="den-t"><span data-f="max"></span> <span class="min" data-f="min"></span></p>
+            <ul class="den-info">
+              <li><span class="sipka" data-f="sipka" aria-hidden="true"></span><span data-f="vitr"></span></li>
+              <li data-f="narazy"></li>
+              <li data-f="srazky"></li>
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pocasi { display: none; }
+  :global(.js) .pocasi { display: block; }
+  .sec-head { align-items: flex-end; }
+  .src { text-align: right; line-height: 1.7; letter-spacing: .04em; text-transform: none; font-size: 0.8125rem; }
+  .src a { color: inherit; }
+  .stav { margin: 0; font-size: 1.0625rem; color: var(--moss); }
+  .grid { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 24px; }
+  .grid[hidden] { display: none; }
+
+  .ted { background: var(--bg); color: var(--paper); border-radius: var(--r); padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+  .kicker { color: var(--yellow); font-size: 0.75rem; letter-spacing: .12em; }
+  .ted-hl { display: flex; align-items: center; gap: 16px; }
+  .ted-hl .ico { width: 56px; height: 56px; color: var(--paper); }
+  .ted-t { font-family: var(--cond); font-weight: 900; font-size: 4.5rem; line-height: 1; }
+  .ted-popis { margin: 0; color: var(--soft); font-size: 1rem; }
+  .ted-dl { margin: 6px 0 0; padding-top: 16px; border-top: 1px solid var(--line-dark); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .ted-dl div { display: flex; flex-direction: column; gap: 4px; }
+  .ted-dl dt { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mint); }
+  .ted-dl dd { margin: 0; display: flex; align-items: center; gap: 6px; font-family: var(--cond); font-weight: 800; font-size: 1.625rem; line-height: 1.1; }
+  .ted .sipka { color: var(--yellow); }
+
+  .dny { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .den { background: #fff; border: 1px solid var(--line-light); border-radius: var(--r); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+  .den-n { margin: 0; font-family: var(--cond); font-weight: 800; font-size: 1.375rem; text-transform: uppercase; }
+  .den .ico { width: 44px; height: 44px; color: var(--deep); }
+  .den-popis { margin: 0; color: var(--moss); font-size: 0.9375rem; line-height: 1.35; }
+  .den-t { margin: 0; font-family: var(--cond); font-weight: 900; font-size: 2.5rem; line-height: 1; }
+  .den-t .min { font-weight: 700; font-size: 1.625rem; color: var(--moss); }
+  .den-info { list-style: none; margin: 0; padding: 12px 0 0; border-top: 1px solid var(--line-light); display: flex; flex-direction: column; gap: 6px; font-size: 0.875rem; color: var(--deep); }
+  .den-info li { display: flex; align-items: center; gap: 6px; }
+
+  .ico, .sipka { display: inline-flex; flex: none; }
+  .ico :global(svg) { width: 100%; height: 100%; }
+  .sipka { width: 18px; height: 18px; }
+  .sipka :global(svg) { width: 100%; height: 100%; }
+
+  @media (max-width: 67.5em) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .dny { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  /* Telefon: předpověď jako seznam řádků */
+  @media (max-width: 43.75em) {
+    .src { text-align: left; }
+    .dny { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 1px solid var(--line-light); }
+    .den {
+      background: none; border: 0; border-bottom: 1px solid var(--line-light); border-radius: 0; padding: 14px 0;
+      display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: 'ico n t' 'ico popis t' 'ico info info'; gap: 2px 12px; align-items: center;
+    }
+    .den .ico { grid-area: ico; width: 36px; height: 36px; align-self: start; }
+    .den-n { grid-area: n; font-size: 1.125rem; }
+    .den-popis { grid-area: popis; }
+    .den-t { grid-area: t; font-size: 1.75rem; white-space: nowrap; }
+    .den-t .min { font-size: 1.125rem; }
+    .den-info { grid-area: info; flex-direction: row; flex-wrap: wrap; gap: 4px 14px; border-top: 0; padding-top: 4px; color: var(--moss); }
+  }
+  /* na počítači 75 % (web je v měřítku 90 %, viz global.css) */
+  @media (min-width: 67.5625em) { .ted-t, .den-t { zoom: .8333; } }
+</style>
+
+<script>
+  // Ikony: vlastní obrysové SVG (konstanty, žádný obsah zvenku).
+  const S = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const OBLAK = '<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18z"/>';
+  const IKONY = {
+    slunce: S('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+    mesic: S('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
+    polojasno: S('<path d="M8 2.5v1.5M3.2 4.7l1 1M1.5 9.5H3M13.8 5.7l1-1"/><path d="M5.5 11a3.5 3.5 0 0 1 6.6-1.9"/><path d="M8 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.4A2.8 2.8 0 0 0 8 20z"/>'),
+    polojasnoNoc: S('<path d="M12.5 7.5A4.5 4.5 0 1 1 6 3a3.8 3.8 0 0 0 6.5 4.5z"/><path d="M8 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.4A2.8 2.8 0 0 0 8 20z"/>'),
+    zatazeno: S(OBLAK),
+    mlha: S('<path d="M4 9h16M3 13h18M5 17h14"/>'),
+    dest: S('<path d="M7 14h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 14z"/><path d="M9 17l-1 3M13 17l-1 3M17 17l-1 3"/>'),
+    snih: S('<path d="M7 14h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 14z"/><path d="M8.5 18h.01M12 20h.01M15.5 18h.01"/>'),
+    bourka: S('<path d="M7 14h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 14z"/><path d="M12.5 15l-2 3.5h3l-2 3.5"/>'),
+  };
+  const ikona = (kod: number, den = true) =>
+    kod === 0 ? (den ? IKONY.slunce : IKONY.mesic)
+    : kod <= 2 ? (den ? IKONY.polojasno : IKONY.polojasnoNoc)
+    : kod === 3 ? IKONY.zatazeno
+    : kod <= 48 ? IKONY.mlha
+    : kod >= 95 ? IKONY.bourka
+    : (kod >= 71 && kod <= 77) || kod === 85 || kod === 86 ? IKONY.snih
+    : IKONY.dest;
+  // Šipka ukazuje, kam vítr fouká (meteorologický směr je odkud).
+  const sipka = (smer: number) => `<svg viewBox="0 0 24 24" style="transform:rotate(${(Math.round(smer) + 180) % 360}deg)"><path d="M12 3v18M12 3l-6 6M12 3l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+  type Den = { datum: string; kod: number; max: number; min: number; vitr: number; narazy: number; smer: number; srazky: number; vychod: string; zapad: string };
+  type Data = { cas: string; ted: { teplota: number; pocitove: number; kod: number; vitr: number; smer: number; narazy: number; den: boolean }; dny: Den[] };
+
+  const sekce = document.getElementById('pocasi');
+  if (sekce) {
+    const lang = sekce.dataset.lang === 'pl' ? 'pl' : 'cs';
+    const T = JSON.parse(sekce.dataset.t || '{}');
+    const f = (k: string, root: ParentNode = sekce) => root.querySelector<HTMLElement>(`[data-f="${k}"]`)!;
+    const cislo = new Intl.NumberFormat(lang, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+    const cele = (n: number) => String(Math.round(n)).replace('-', '−');
+    const des = (n: number) => cislo.format(n).replace('-', '−');
+    const smer = (st: number) => T.smery[Math.round(((st % 360) + 360) % 360 / 45) % 8];
+    const cas = (iso: string) => iso.slice(11, 16).replace(/^0/, '');
+    const nazevDne = new Intl.DateTimeFormat(lang, { weekday: 'short', day: 'numeric', month: 'numeric', timeZone: 'UTC' });
+    const popis = (kod: number) => T.kody[kod] ?? '';
+
+    const vykresli = (d: Data) => {
+      const t = d.ted;
+      f('ted-ico').innerHTML = ikona(t.kod, t.den);
+      f('ted-t').textContent = `${des(t.teplota)} °C`;
+      f('ted-popis').textContent = `${popis(t.kod)} · ${T.pocitove} ${des(t.pocitove)} °C`;
+      f('ted-sipka').innerHTML = sipka(t.smer);
+      f('ted-vitr').textContent = `${des(t.vitr)} m/s ${smer(t.smer)}`;
+      f('ted-narazy').textContent = `${des(t.narazy)} m/s`;
+      f('vychod').textContent = cas(d.dny[0].vychod);
+      f('zapad').textContent = cas(d.dny[0].zapad);
+      f('cas').textContent = ` · ${T.aktualizace} ${cas(d.cas)}`;
+      sekce.querySelectorAll<HTMLElement>('[data-den]').forEach((el, i) => {
+        const x = d.dny[i];
+        if (!x) { el.hidden = true; return; }
+        f('n', el).textContent = i === 0 ? T.dnes : nazevDne.format(new Date(x.datum + 'T12:00:00Z'));
+        f('ico', el).innerHTML = ikona(x.kod);
+        f('popis', el).textContent = popis(x.kod);
+        f('max', el).textContent = `${cele(x.max)}°`;
+        f('min', el).textContent = `/ ${cele(x.min)}°`;
+        f('sipka', el).innerHTML = sipka(x.smer);
+        f('vitr', el).textContent = `${T.vitrDo} ${des(x.vitr)} m/s ${smer(x.smer)}`;
+        f('narazy', el).textContent = `${T.narazyDen} ${des(x.narazy)} m/s`;
+        f('srazky', el).textContent = `${T.srazky} ${Math.round(x.srazky ?? 0)} %`;
+      });
+      f('stav').hidden = true;
+      f('obsah').hidden = false;
+    };
+
+    // Načte se, až se sekce blíží obrazovce (šetří dotazy u návštěvníků, kteří k ní nedojedou).
+    const nacti = () => {
+      fetch('/api/pocasi', { headers: { Accept: 'application/json' } })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((d: Data) => { if (!d || !d.ted || !Array.isArray(d.dny) || !d.dny.length) throw new Error('data'); vykresli(d); })
+        .catch(() => { f('stav').textContent = T.chyba; });
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); nacti(); } }, { rootMargin: '600px 0px' });
+      io.observe(sekce);
+    } else nacti();
+  }
+</script>
