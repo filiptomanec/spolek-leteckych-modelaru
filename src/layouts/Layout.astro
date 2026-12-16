@@ -89,6 +89,17 @@ const year = new Date().getFullYear();
   </head>
   <body>
     <a class="skip" href="#obsah">{t.skip}</a>
+    {lang === 'cs' && jeStranka && (
+      <>
+        {/* Nabídka polské verze jen pro prohlížeče nastavené na polštinu. Nic nepřesměrovává;
+            zavření si pamatuje jen do zavření prohlížeče (sessionStorage). */}
+        <div class="pl-lista" lang="pl" hidden>
+          <p>Ta strona jest dostępna również po polsku. <a href={alt.pl.pathname} hreflang="pl">Wersja polska →</a></p>
+          <button type="button" class="pl-lista-x" aria-label="Zamknij">✕</button>
+        </div>
+        <script is:inline>(function(){var l=document.currentScript.previousElementSibling;try{if(sessionStorage.getItem('pl-lista')==='zavreno')return}catch(e){}var j=navigator.languages||[navigator.language||''];if(!j.some(function(x){return /^pl\b/i.test(x)}))return;l.hidden=false;l.querySelector('button').onclick=function(){l.hidden=true;try{sessionStorage.setItem('pl-lista','zavreno')}catch(e){}}})()</script>
+      </>
+    )}
     <header class="site-header stripes">
       <div class="wrap bar">
         <a href={odkaz(lang, '/')} class="brand" aria-label={`${t.nazev} – ${t.uvodAria}`}>
@@ -148,6 +159,15 @@ const year = new Date().getFullYear();
 
 <style>
   .site-header { position: relative; z-index: 20; }
+  .pl-lista {
+    position: relative; z-index: 21; display: flex; align-items: center; justify-content: center; gap: 8px 16px;
+    padding: 8px var(--pad); background: var(--yellow); color: var(--deep); font-weight: 500; font-size: 1rem; line-height: 1.35;
+  }
+  .pl-lista[hidden] { display: none; }
+  .pl-lista p { margin: 0; text-align: center; }
+  .pl-lista a { font-weight: 700; text-underline-offset: 3px; white-space: nowrap; }
+  .pl-lista a:focus-visible, .pl-lista-x:focus-visible { outline: 2px solid var(--deep); outline-offset: 2px; }
+  .pl-lista-x { flex: none; min-width: 44px; min-height: 44px; margin: -6px -10px -6px 0; border: 0; background: none; color: inherit; font-size: 1.125rem; cursor: pointer; }
   .bar {
     padding-top: 22px; padding-bottom: 22px;
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px;
