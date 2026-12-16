@@ -1,13 +1,19 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { rozlozCas } from '../lib/datum';
+import { jazyk, odkaz, slovnik } from '../i18n';
+import { nazevAkce, mistoAkce } from '../lib/obsah';
+
+const lang = jazyk(Astro.url);
+const t = slovnik(lang);
+const akceHref = odkaz(lang, '/akce/');
 
 interface Props { items: CollectionEntry<'akce'>[] }
 // Bere několik nadcházejících akcí; skript v prohlížeči vybere první, která ještě neproběhla.
 const seznam = Astro.props.items.slice(0, 12).map((a) => {
-  const c = rozlozCas(a.data.start);
+  const c = rozlozCas(a.data.start, lang);
   return {
-    id: a.id, den: a.data.start.slice(0, 10), title: a.data.title, place: a.data.place,
+    id: a.id, den: a.data.start.slice(0, 10), title: nazevAkce(a, lang), place: mistoAkce(a, lang),
     when: `${c.day}. ${c.m}. ${c.y} · ${c.hh}:${String(c.mm).padStart(2, '0')}`,
   };
 });
@@ -15,8 +21,8 @@ const prvni = seznam[0];
 ---
 
 {prvni && (
-  <a class="next" href={`/akce/#${prvni.id}`} data-akce={JSON.stringify(seznam)}>
-    <span class="lbl">Nejbližší <br />akce</span>
+  <a class="next" href={`${akceHref}#${prvni.id}`} data-akce={JSON.stringify(seznam)} data-href={akceHref} data-texty={JSON.stringify([t.dnes, t.zitra, t.zaDny, t.zaDni])}>
+    <span class="lbl">{t.nejblizsi[0]} <br />{t.nejblizsi[1]}</span>
     <span class="name">{prvni.title}</span>
     <span class="when"><span data-when>{prvni.when}</span><br /><span data-place>{prvni.place}</span></span>
     <span class="count" data-count hidden></span>
@@ -32,14 +38,15 @@ const prvni = seznam[0];
     if (!akce) {
       el.hidden = true;
     } else {
-      el.href = `/akce/#${akce.id}`;
+      el.href = `${el.dataset.href ?? '/akce/'}#${akce.id}`;
       el.querySelector('.name')!.textContent = akce.title;
       el.querySelector('[data-when]')!.textContent = akce.when;
       el.querySelector('[data-place]')!.textContent = akce.place;
       const utc = (d: string) => { const [y, m, dd] = d.split('-').map(Number); return Date.UTC(y, m - 1, dd); };
       const dni = Math.round((utc(akce.den) - utc(dnes)) / 86400000);
       const count = el.querySelector<HTMLElement>('[data-count]')!;
-      count.textContent = dni === 0 ? 'dnes' : dni === 1 ? 'zítra' : dni < 5 ? `za ${dni} dny` : `za ${dni} dní`;
+      const [dnesT, zitraT, dnyT, dniT] = JSON.parse(el.dataset.texty ?? '[]') as string[];
+      count.textContent = dni === 0 ? dnesT : dni === 1 ? zitraT : (dni < 5 ? dnyT : dniT).replace('{n}', String(dni));
       count.hidden = false;
     }
   }

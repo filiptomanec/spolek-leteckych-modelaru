@@ -1,4 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
+import { odkaz, slovnik, type Jazyk } from '../i18n';
+import { nazevAkce, poznamkaAkce, mistoAkce } from './obsah';
 
 // Jednoduchý iCalendar (RFC 5545). Čas je místní pražský (TZID), délku akce neznáme – 3 hodiny.
 const TZ = 'Europe/Prague';
@@ -36,10 +38,11 @@ function fold(line: string) {
   return out.join('\r\n ');
 }
 
-export function kalendar(items: CollectionEntry<'akce'>[], site: URL, name = 'Spolek leteckých modelářů') {
+export function kalendar(items: CollectionEntry<'akce'>[], site: URL, name?: string, lang: Jazyk = 'cs') {
+  name ??= slovnik(lang).nazev;
   const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
   const lines = [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Spolek leteckych modelaru//Plan letu//CS', 'CALSCALE:GREGORIAN',
+    'BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//Spolek leteckych modelaru//Plan letu//${lang.toUpperCase()}`, 'CALSCALE:GREGORIAN',
     `X-WR-CALNAME:${esc(name)}`, `X-WR-TIMEZONE:${TZ}`,
     // Doporučený interval obnovy pro odebírané kalendáře (Apple: X-PUBLISHED-TTL, RFC 7986: REFRESH-INTERVAL).
     'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H',
@@ -48,14 +51,15 @@ export function kalendar(items: CollectionEntry<'akce'>[], site: URL, name = 'Sp
   for (const a of items) {
     lines.push(
       'BEGIN:VEVENT',
+      // UID je pro oba jazyky stejné: jde o tutéž akci.
       `UID:${a.id}@spolekleteckychmodelaru.cz`,
       `DTSTAMP:${stamp}`,
       `DTSTART;TZID=${TZ}:${local(a.data.start)}`,
       `DTEND;TZID=${TZ}:${konec(a.data.start)}`,
-      `SUMMARY:${esc(a.data.title)}`,
-      `LOCATION:${esc(a.data.place)}`,
-      ...(a.data.note ? [`DESCRIPTION:${esc(a.data.note)}`] : []),
-      `URL:${new URL(`/akce/#${a.id}`, site)}`,
+      `SUMMARY:${esc(nazevAkce(a, lang))}`,
+      `LOCATION:${esc(mistoAkce(a, lang))}`,
+      ...(poznamkaAkce(a, lang) ? [`DESCRIPTION:${esc(poznamkaAkce(a, lang)!)}`] : []),
+      `URL:${new URL(`${odkaz(lang, '/akce/')}#${a.id}`, site)}`,
       'END:VEVENT',
     );
   }

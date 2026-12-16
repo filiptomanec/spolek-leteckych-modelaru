@@ -1,13 +1,22 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { datumKratce, isoDen } from '../lib/datum';
+import { jazyk, odkaz, slovnik, kategorie } from '../i18n';
+import { nazevAktuality, prelozena } from '../lib/obsah';
 
 interface Props { post: CollectionEntry<'aktuality'> }
 const { post } = Astro.props;
-const { title, date, category, image } = post.data;
+const { date, image } = post.data;
+const lang = jazyk(Astro.url);
+const t = slovnik(lang);
+const title = nazevAktuality(post, lang);
+const category = kategorie(lang, post.data.category);
+// Bez polského překladu se na polském webu ukáže čeština s poznámkou.
+const cesky = !prelozena(post, lang);
+const href = odkaz(lang, `/aktuality/${post.id}/`);
 
 // Úryvek: první odstavec bez Markdownu, max ~170 znaků.
-const plain = (post.body ?? '')
+const plain = ((lang === 'pl' && post.data.body_pl) || post.body || '')
   .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
   .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
   .replace(/^\s*(?:-{3,}|[-*]\s+)/gm, '')
@@ -22,17 +31,17 @@ const datum = datumKratce(date).replace(/\./g, '. ').trim();
   <article class="card photo">
     <div class="img"><img src={image} alt="" loading="lazy" decoding="async" /></div>
     <div class="body">
-      <p class="mono">Vloženo <time datetime={isoDen(date)}>{datum}</time> · {category}</p>
-      <h3><a href={`/aktuality/${post.id}/`}>{title}</a></h3>
-      {excerpt && <p class="ex">{excerpt}</p>}
+      <p class="mono">{t.vlozeno} <time datetime={isoDen(date)}>{datum}</time> · {category}{cesky && <> · <span lang="pl">{t.jenCesky}</span></>}</p>
+      <h3><a href={href} lang={cesky ? 'cs' : undefined}>{title}</a></h3>
+      {excerpt && <p class="ex" lang={cesky ? 'cs' : undefined}>{excerpt}</p>}
     </div>
   </article>
 ) : (
   <article class="card dark">
-    <p class="mono">Vloženo <time datetime={isoDen(date)}>{datum}</time> · {category}</p>
-    <h3><a href={`/aktuality/${post.id}/`}>{title}</a></h3>
-    {excerpt && <p class="ex">{excerpt}</p>}
-    <span class="btn btn--yellow btn--small" aria-hidden="true">Číst dál</span>
+    <p class="mono">{t.vlozeno} <time datetime={isoDen(date)}>{datum}</time> · {category}{cesky && <> · <span lang="pl">{t.jenCesky}</span></>}</p>
+    <h3><a href={href} lang={cesky ? 'cs' : undefined}>{title}</a></h3>
+    {excerpt && <p class="ex" lang={cesky ? 'cs' : undefined}>{excerpt}</p>}
+    <span class="btn btn--yellow btn--small" aria-hidden="true">{t.cistDal}</span>
   </article>
 )}
 

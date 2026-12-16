@@ -6,8 +6,8 @@ import NejblizsiAkce from '../components/NejblizsiAkce.astro';
 import AkceTimeline from '../components/AkceTimeline.astro';
 import AktualitaCard from '../components/AktualitaCard.astro';
 import Prijezd from '../components/Prijezd.astro';
-import web from '../data/web.json';
-import { akce, aktuality } from '../lib/obsah';
+import { jazyk, odkaz, slovnik, texty } from '../i18n';
+import { akce, aktuality, nazevAkce, nazevAktuality } from '../lib/obsah';
 import { datumKratce } from '../lib/datum';
 import { spolek, akceLd } from '../lib/jsonld';
 
@@ -16,28 +16,33 @@ const posty = await aktuality();
 const karty = posty.slice(0, 3);
 const starsi = posty.slice(3, 6);
 const alba = await getCollection('galerie');
+const lang = jazyk(Astro.url);
+const t = slovnik(lang);
+const web = texty(lang);
 const k = web.kontakt;
+const o = (cesta: string) => odkaz(lang, cesta);
+const nazevAlba = alba[0] && ((lang === 'pl' && alba[0].data.title_pl) || alba[0].data.title);
 
 // Běžící pás: druhy akcí z kalendáře (bez schůzí), seřazené podle měsíce, bez čísel a ročníků.
 const druhy = [...new Map(
   [...all]
     .filter((a) => !/schůze|setkání/i.test(a.data.title))
     .sort((a, b) => a.data.start.slice(5).localeCompare(b.data.start.slice(5)))
-    .map((a) => a.data.title.replace(/^[IVXLC]+\.\s*ročník\s+/i, '').replace(/\s+\d+$/, '').trim())
+    .map((a) => nazevAkce(a, lang).replace(/^[IVXLC]+\.?\s*(ročník|edycja)\s+/i, '').replace(/\s+\d+$/, '').trim())
     .map((t) => [t.toLowerCase(), t] as const),
 ).values()];
 
 // Čísla ze stránky O spolku (současný stav a historie).
 const cisla = [
-  { n: '1997', u: '', t: 'založení klubu' },
-  { n: '40', u: '', t: 'členů ke konci roku 2024' },
-  { n: '1,25', u: ' ha', t: 'plocha letiště 50 × 252 m' },
-  { n: '300', u: ' m', t: 'nejvyšší povolená výška letu (DO2)' },
+  { n: '1997', u: '', t: t.cisla[0] },
+  { n: '40', u: '', t: t.cisla[1] },
+  { n: '1,25', u: ' ha', t: t.cisla[2] },
+  { n: '300', u: ' m', t: t.cisla[3] },
 ];
 const dvoj = (n: number) => String(n).padStart(2, '0');
 ---
 
-<Layout tone="dark" jsonLd={[spolek(Astro.site!), ...akceLd(nadchazejici, Astro.site!)]}>
+<Layout tone="dark" jsonLd={[spolek(Astro.site!, lang), ...akceLd(nadchazejici, Astro.site!, lang)]}>
   <Hero />
   <NejblizsiAkce items={nadchazejici} />
 
@@ -46,20 +51,20 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
       <div class="sec-head sv">
         <div>
           <span class="marker" aria-hidden="true"></span>
-          <h2 class="h2">Kalendář akcí</h2>
+          <h2 class="h2">{t.kalendarAkci}</h2>
         </div>
-        <a class="more lk" href="/akce/">Zobrazit všechny události →</a>
+        <a class="more lk" href={o('/akce/')}>{t.vsechnyUdalosti}</a>
       </div>
       {nadchazejici.length > 0 ? (
         <AkceTimeline items={nadchazejici.slice(0, 12)} limit={4} link />
       ) : (
-        <p class="lead">Termíny na další sezónu zatím nejsou zveřejněné.</p>
+        <p class="lead">{t.zadneTerminy}</p>
       )}
     </div>
   </section>
 
   <section class="photo">
-    <img src="/media/stary-web/pilatus-porter.jpg" alt="Model letadla Pilatus Porter stojící na trávě" loading="lazy" decoding="async" />
+    <img src="/media/stary-web/pilatus-porter.jpg" alt={t.porterAlt} loading="lazy" decoding="async" />
     <p class="mono tag">Pilatus Porter</p>
     {druhy.length > 0 && (
       <div class="marq" aria-hidden="true">
@@ -77,7 +82,7 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
       <div class="sec-head sv">
         <div>
           <span class="marker" aria-hidden="true"></span>
-          <h2 class="h2">Aktuality</h2>
+          <h2 class="h2">{t.aktuality}</h2>
         </div>
       </div>
       <div class="cards">
@@ -85,12 +90,12 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
       </div>
       <div class="list sv">
         {starsi.map((p) => (
-          <a class="list-row" href={`/aktuality/${p.id}/`}>
-            <span>{p.data.title}</span>
+          <a class="list-row" href={o(`/aktuality/${p.id}/`)}>
+            <span lang={lang === 'pl' && !p.data.title_pl ? 'cs' : undefined}>{nazevAktuality(p, lang)}</span>
             <span class="list-date">{datumKratce(p.data.date).replace(/\./g, '. ').trim()}</span>
           </a>
         ))}
-        <a class="more lk" href="/aktuality/">Starší příspěvky – archiv →</a>
+        <a class="more lk" href={o('/aktuality/')}>{t.archiv}</a>
       </div>
     </div>
   </section>
@@ -100,11 +105,11 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
       <div class="about-head sv">
         <div>
           <span class="marker" aria-hidden="true"></span>
-          <h2 class="h2">O klubu</h2>
+          <h2 class="h2">{t.oKlubu}</h2>
         </div>
         <div class="about-text">
           <p>{web.letiste.text}</p>
-          <a class="more lk" href="/letiste/">Historie klubu a plánek letiště →</a>
+          <a class="more lk" href={o('/letiste/')}>{t.historieOdkaz}</a>
         </div>
       </div>
       <dl class="stats">
@@ -113,8 +118,8 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
         ))}
       </dl>
       <div class="strips">
-        <img class="sv" src="/media/stary-web/letiste-pruh-1.jpg" alt="Letiště mezi poli při pohledu z dálky" loading="lazy" decoding="async" />
-        <img class="sv" src="/media/stary-web/letiste-pruh-2.jpg" alt="Travnatá plocha letiště se stojánkou a slunečníkem" loading="lazy" decoding="async" />
+        <img class="sv" src="/media/stary-web/letiste-pruh-1.jpg" alt={t.pruh1Alt} loading="lazy" decoding="async" />
+        <img class="sv" src="/media/stary-web/letiste-pruh-2.jpg" alt={t.pruh2Alt} loading="lazy" decoding="async" />
       </div>
     </div>
   </section>
@@ -126,7 +131,7 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
           <span class="marker" aria-hidden="true"></span>
           <h2 class="h2">{web.pilot.title}</h2>
         </div>
-        <a class="more lk" href="/pravidla/">Úplné znění pravidel →</a>
+        <a class="more lk" href={o('/pravidla/')}>{t.celaPravidla}</a>
       </div>
       <ol class="rules">
         {web.pilot.items.map((t, i) => (
@@ -140,25 +145,25 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
     <div class="wrap contact">
       <div class="route">
         <span class="marker" aria-hidden="true"></span>
-        <h2 class="h2 sv" id="cesta">Jak se k nám dostat</h2>
+        <h2 class="h2 sv" id="cesta">{t.jakSeDostat}</h2>
         <Prijezd />
       </div>
       <div class="side">
         <div class="kcard sv">
-          <h3>Kontakt</h3>
+          <h3>{t.kontakt}</h3>
           <a class="lk phone" href={`tel:${k.phone.replace(/\s/g, '')}`}>{k.phone.replace(/ /g, '\u00a0')}</a>
           <a class="lk mail" href={`mailto:${k.email}`}>{k.email}</a>
           {k.facebook && <a class="lk mail" href={k.facebook} target="_blank" rel="noopener">Facebook ↗</a>}
           <dl>
             <dt>GPS</dt><dd>{k.gps}</dd>
-            <dt>Bankovní spojení</dt><dd>{k.account}</dd>
-            <dt>Registrační číslo</dt><dd>{k.registration}</dd>
-            <dt>Sídlo</dt><dd>{k.address}</dd>
-            <dt>IČO</dt><dd>{k.ico}</dd>
+            <dt>{t.bankovniSpojeni}</dt><dd>{k.account}</dd>
+            <dt>{t.registracniCislo}</dt><dd>{k.registration}</dd>
+            <dt>{t.sidlo}</dt><dd>{k.address}</dd>
+            <dt>{t.ico}</dt><dd>{k.ico}</dd>
           </dl>
         </div>
-        <a class="gcard btn" href="/galerie/">
-          <span><strong>Galerie</strong><span>{alba[0]?.data.title ?? 'Fotky a plakáty z akcí'}</span></span>
+        <a class="gcard btn" href={o('/galerie/')}>
+          <span><strong>{t.galerie}</strong><span>{nazevAlba ?? t.galerieZaloha}</span></span>
           <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9" /></svg>
         </a>
       </div>

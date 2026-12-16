@@ -1,6 +1,8 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { rozlozCas } from '../lib/datum';
+import { jazyk, odkaz, slovnik } from '../i18n';
+import { nazevAkce, poznamkaAkce, mistoAkce } from '../lib/obsah';
 
 interface Props {
   items: CollectionEntry<'akce'>[];
@@ -12,21 +14,25 @@ interface Props {
 }
 const { items, past = false, limit = 0, link = false } = Astro.props;
 const dvoj = (n: number) => String(n).padStart(2, '0');
+const lang = jazyk(Astro.url);
+const t = slovnik(lang);
 ---
 
 <ol class:list={['rows', { past }]} data-upcoming={past ? undefined : String(limit)}>
   {items.map((a, i) => {
-    const c = rozlozCas(a.data.start);
+    const c = rozlozCas(a.data.start, lang);
+    const nazev = nazevAkce(a, lang);
+    const pozn = poznamkaAkce(a, lang);
     return (
       <li class="row" id={link ? undefined : a.id} data-day={a.data.start.slice(0, 10)} hidden={limit > 0 && i >= limit}>
         <time class="date" datetime={a.data.start}>{c.day}.&nbsp;{c.m}.<span>{c.y}</span></time>
         <span class="what">
-          {link ? <a class="title" href={`/akce/#${a.id}`}>{a.data.title}</a> : <span class="title">{a.data.title}</span>}
-          {a.data.note && <span class="note">{a.data.note}</span>}
+          {link ? <a class="title" href={`${odkaz(lang, '/akce/')}#${a.id}`}>{nazev}</a> : <span class="title">{nazev}</span>}
+          {pozn && <span class="note">{pozn}</span>}
         </span>
         <span class="side">
-          <span class="meta">{c.den} · {c.hh}:{dvoj(c.mm)} · {a.data.place}</span>
-          {!past && !link && <a class="ics" href={`/akce/${a.id}.ics`} download>Přidat do kalendáře</a>}
+          <span class="meta">{c.den} · {c.hh}:{dvoj(c.mm)} · {mistoAkce(a, lang)}</span>
+          {!past && !link && <a class="ics" href={odkaz(lang, `/akce/${a.id}.ics`)} download>{t.pridatDoKalendare}</a>}
         </span>
       </li>
     );

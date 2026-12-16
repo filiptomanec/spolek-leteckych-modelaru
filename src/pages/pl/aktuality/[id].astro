@@ -1,0 +1,9 @@
+---
+// Polská verze detailu aktuality: stejné cesty i stránka jako česká, texty podle adresy /pl/.
+import Stranka from '../../aktuality/[id].astro';
+import { cestyAktualit } from '../../../lib/obsah';
+
+export const getStaticPaths = cestyAktualit;
+---
+
+<Stranka {...Astro.props} />

@@ -1,12 +1,14 @@
 ---
-import web from '../data/web.json';
-const { prijezd, kontakt } = web;
+import { jazyk, slovnik, texty } from '../i18n';
+const lang = jazyk(Astro.url);
+const t = slovnik(lang);
+const { prijezd, kontakt } = texty(lang);
 
 // Poslední položka popisu cesty („Přes Novou Ves“) je společný konec obou tras.
 // Text se rozdělí na kroky po větách; data zůstávají stejná jako v CMS.
 // Krátké věty („Jste na místě.“) se připojí k sousední, aby kroky odpovídaly úsekům cesty.
 const kroky = (t: string) => {
-  const vety = t.split(/(?<=\.)\s+(?=[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ])/).map((s) => s.trim()).filter(Boolean);
+  const vety = t.split(/(?<=\.)\s+(?=[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽĄĆĘŁŃŚŹŻ])/).map((s) => s.trim()).filter(Boolean);
   const out: string[] = [];
   let cekajici = '';
   vety.forEach((v, i) => {
@@ -28,7 +30,7 @@ const [lon, lat] = (new URL(kontakt.mapUrl).searchParams.get('center') ?? '18.37
 ---
 
 <div class="prijezd" data-prijezd>
-  <div class="tabs" role="group" aria-label="Odkud jedete">
+  <div class="tabs" role="group" aria-label={t.odkud}>
     {trasy.map((t, i) => (
       <button type="button" class="tab" aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`${id}-${i}`} data-tab={i}>{t.title}</button>
     ))}
@@ -42,8 +44,8 @@ const [lon, lat] = (new URL(kontakt.mapUrl).searchParams.get('center') ?? '18.37
   <div class="misto">
     <p class="gps">GPS {kontakt.gps}</p>
     <p class="odkazy">
-      <a class="more" href={kontakt.mapUrl} target="_blank" rel="noopener">Zobrazit v Mapy.com ↗</a>
-      <a class="more" href={`https://www.google.com/maps/search/?api=1&query=${lat}%2C${lon}`} target="_blank" rel="noopener">Zobrazit v Google Maps ↗</a>
+      <a class="more" href={kontakt.mapUrl} target="_blank" rel="noopener">{t.mapyCom}</a>
+      <a class="more" href={`https://www.google.com/maps/search/?api=1&query=${lat}%2C${lon}`} target="_blank" rel="noopener">{t.googleMaps}</a>
     </p>
   </div>
   <!-- Statická mapka (návrh z Claude Design, podklad © přispěvatelé OpenStreetMap). Nic nenačítá z cizích serverů. -->
@@ -54,9 +56,9 @@ const [lon, lat] = (new URL(kontakt.mapUrl).searchParams.get('center') ?? '18.37
         srcset="/img/mapka-prijezdu-800.webp 800w, /img/mapka-prijezdu-1200.webp 1200w, /img/mapka-prijezdu-2400.webp 2400w"
         sizes="(min-width: 67.5em) 1100px, 100vw"
         width="1200" height="1033" loading="lazy" decoding="async"
-        alt="Mapka příjezdu: z Ostravy po D1 a exitem Nový Bohumín, z Karviné a Orlové po hlavní silnici, obojí na kruhový objezd s výjezdem na Bohumín-Nová Ves. Dál po Opletalově do ulice Martinovská, před statkem doleva na polní cestu, přes most nad dálnicí D1 až k letišti." />
+        alt={t.mapkaAlt} />
     </a>
-    <figcaption>Mapku zvětšíte klepnutím.</figcaption>
+    <figcaption>{t.mapkaZvetsit}</figcaption>
   </figure>
 </div>
 

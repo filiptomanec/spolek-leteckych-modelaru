@@ -2,31 +2,39 @@
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import PageHead from '../components/PageHead.astro';
+import { jazyk, slovnik } from '../i18n';
+
+const lang = jazyk(Astro.url);
+const t = slovnik(lang);
+const pl = lang === 'pl';
 
 const alba = (await getCollection('galerie')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 ---
 
-<Layout title="Galerie" description="Fotky a plakáty z akcí Spolku leteckých modelářů.">
-  <PageHead label="Fotky a plakáty z akcí" title="Galerie" />
+<Layout title={t.galerie} description={t.galerieDesc}>
+  <PageHead label={t.galerieZaloha} title={t.galerie} />
 
   {alba.map((album) => (
     <section class="wrap album" id={album.id}>
-      <h2 class="album-h">{album.data.title}</h2>
+      <h2 class="album-h">{(pl && album.data.title_pl) || album.data.title}</h2>
       <ul class="grid">
-        {album.data.images.map((img, i) => (
+        {album.data.images.map((img, i) => {
+          const alt = (pl && img.alt_pl) || img.alt;
+          return (
           <li>
-            <button type="button" class="thumb" data-full={img.src} data-alt={img.alt} aria-label={`Zvětšit: ${img.alt || `obrázek ${i + 1}`}`}>
-              <img src={img.src} alt={img.alt} loading="lazy" decoding="async" />
+            <button type="button" class="thumb" data-full={img.src} data-alt={alt} aria-label={`${t.zvetsit}: ${alt || `${t.obrazek} ${i + 1}`}`}>
+              <img src={img.src} alt={alt} loading="lazy" decoding="async" />
             </button>
-            {img.alt && <span class="cap">{img.alt}</span>}
+            {alt && <span class="cap">{alt}</span>}
           </li>
-        ))}
+          );
+        })}
       </ul>
     </section>
   ))}
 
-  <dialog class="lightbox" aria-label="Náhled obrázku">
-    <form method="dialog"><button type="submit" class="close" aria-label="Zavřít">✕</button></form>
+  <dialog class="lightbox" aria-label={t.nahled}>
+    <form method="dialog"><button type="submit" class="close" aria-label={t.zavrit}>✕</button></form>
     <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" />
     <p class="lb-cap"></p>
   </dialog>

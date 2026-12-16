@@ -1,13 +1,39 @@
 import { defineCollection } from 'astro:content';
-import { glob, file } from 'astro/loaders';
+import { glob } from 'astro/loaders';
+import type { Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 // Data se zapisují z CMS (public/admin/config.yml). Při změně polí uprav obojí.
+// Pole *_pl jsou nepovinné polské překlady (web /pl/); bez nich se ukáže čeština.
+
+/**
+ * Glob loader, který navíc převede polský text aktuality (pole body_pl, Markdown ve frontmatteru)
+ * na HTML do body_pl_html – stejným Markdownem jako hlavní text.
+ */
+function sPolstinou(base: string): Loader {
+  const g = glob({ pattern: '**/[^_]*.md', base });
+  return {
+    name: 'glob-s-polstinou',
+    load: (ctx) => g.load({
+      ...ctx,
+      parseData: async (props) => {
+        const data = await ctx.parseData(props);
+        const md = (data as { body_pl?: unknown }).body_pl;
+        if (typeof md === 'string' && md.trim()) Object.assign(data, { body_pl_html: (await ctx.renderMarkdown(md)).html });
+        return data;
+      },
+    }),
+  };
+}
 
 const aktuality = defineCollection({
-  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/aktuality' }),
+  loader: sPolstinou('./src/content/aktuality'),
   schema: z.object({
     title: z.string(),
+    title_pl: z.string().optional(),
+    body_pl: z.string().optional(),
+    /** Vyplní loader z body_pl, v CMS se nezadává. */
+    body_pl_html: z.string().optional(),
     date: z.coerce.date(),
     category: z.enum(['Pozvánka', 'Brigáda', 'Schůze', 'Informace']).default('Informace'),
     author: z.string().optional(),
@@ -26,9 +52,11 @@ const akce = defineCollection({
   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/akce' }),
   schema: z.object({
     title: z.string(),
+    title_pl: z.string().optional(),
     start: casAkce,
     place: z.string(),
     note: z.string().optional(),
+    note_pl: z.string().optional(),
   }),
 });
 
@@ -36,11 +64,13 @@ const galerie = defineCollection({
   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/galerie' }),
   schema: z.object({
     title: z.string(),
+    title_pl: z.string().optional(),
     date: z.coerce.date(),
-    images: z.array(z.object({ src: z.string(), alt: z.string().default('') })).default([]),
+    images: z.array(z.object({ src: z.string(), alt: z.string().default(''), alt_pl: z.string().optional() })).default([]),
   }),
 });
 
+// Polské verze stránek jsou ve složce pl/ (id „pl/o-spolku“).
 const stranky = defineCollection({
   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/stranky' }),
   schema: z.object({ title: z.string() }),

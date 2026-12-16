@@ -1,32 +1,36 @@
 ---
-import { getEntry, render } from 'astro:content';
+import { render } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import PageHead from '../components/PageHead.astro';
 import PlanLetiste from '../components/PlanLetiste.astro';
 import Prijezd from '../components/Prijezd.astro';
 
-const stranka = await getEntry('stranky', 'o-spolku');
-if (!stranka) throw new Error('Chybí src/content/stranky/o-spolku.md');
+import { stranka as nacist } from '../lib/obsah';
+import { jazyk, odkaz, slovnik } from '../i18n';
+
+const lang = jazyk(Astro.url);
+const t = slovnik(lang);
+const stranka = await nacist('o-spolku', lang);
 const { Content } = await render(stranka);
 ---
 
-<Layout title="Letiště a historie" description="Klubové letiště v Bohumíně – Nové Vsi: současný stav, historie klubu a jak se k nám dostat.">
-  <PageHead label="O klubu · od roku 1997" title="Klubové letiště – Nová Ves" />
+<Layout title={t.letisteTitle} description={t.letisteDesc}>
+  <PageHead label={t.letisteLabel} title={t.letisteH1} />
 
   <section class="wrap layout">
     <div class="prose"><Content /></div>
     <aside>
       <PlanLetiste />
       <a class="map" href="/media/stary-web/mapa-provozu.jpg">
-        <img src="/media/stary-web/mapa-provozu.jpg" alt="Mapa provozu letiště" loading="lazy" />
-        <span>Mapa provozu letiště ↗</span>
+        <img src="/media/stary-web/mapa-provozu.jpg" alt={t.mapaProvozu} loading="lazy" />
+        <span>{t.mapaProvozu} ↗</span>
       </a>
     </aside>
   </section>
 
   <section class="wrap route">
     <span class="marker" aria-hidden="true"></span>
-    <h2 class="h2" id="cesta">Jak se k nám dostat</h2>
+    <h2 class="h2" id="cesta">{t.jakSeDostat}</h2>
     <Prijezd />
   </section>
 </Layout>

@@ -2,16 +2,17 @@
 // aktuality mají datum (bez času), které YAML načte jako půlnoc UTC.
 
 const DNY = ['NE', 'PO', 'ÚT', 'ST', 'ČT', 'PÁ', 'SO'];
+const DNY_PL = ['ND', 'PN', 'WT', 'ŚR', 'CZ', 'PT', 'SO'];
 const MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 
 const dvoj = (n: number) => String(n).padStart(2, '0');
 
-export function rozlozCas(start: string) {
+export function rozlozCas(start: string, lang: 'cs' | 'pl' = 'cs') {
   const [d, t] = start.split('T');
   const [y, m, day] = d.split('-').map(Number);
   const [hh, mm] = t.split(':').map(Number);
-  return { y, m, day, hh, mm, den: DNY[new Date(Date.UTC(y, m - 1, day)).getUTCDay()] };
+  return { y, m, day, hh, mm, den: (lang === 'pl' ? DNY_PL : DNY)[new Date(Date.UTC(y, m - 1, day)).getUTCDay()] };
 }
 
 /** „PÁ 1.1.2027 · 12:00“ */

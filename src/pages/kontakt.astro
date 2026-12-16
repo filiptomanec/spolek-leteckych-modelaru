@@ -2,40 +2,42 @@
 import Layout from '../layouts/Layout.astro';
 import PageHead from '../components/PageHead.astro';
 import Prijezd from '../components/Prijezd.astro';
-import web from '../data/web.json';
-
-const k = web.kontakt;
+import { jazyk, slovnik, texty } from '../i18n';
 import { spolek } from '../lib/jsonld';
+
+const lang = jazyk(Astro.url);
+const t = slovnik(lang);
+const k = texty(lang).kontakt;
 ---
 
-<Layout jsonLd={spolek(Astro.site!)} title="Kontakt" description={`${k.name}, ${k.address}. E-mail ${k.email}, tel. ${k.phone}.`}>
-  <PageHead label="Kontakt" title={k.name} />
+<Layout jsonLd={spolek(Astro.site!, lang)} title={t.kontakt} description={t.kontaktDesc(k)}>
+  <PageHead label={t.kontakt} title={t.nazev} />
 
   <section class="wrap cards">
     <div class="box box--yellow">
-      <p class="mono">Telefon</p>
+      <p class="mono">{t.telefon}</p>
       <a class="big" href={`tel:${k.phone.replace(/\s/g, '')}`}>{k.phone.replace(/ /g, '\u00a0')}</a>
     </div>
     <div class="box">
-      <p class="mono">E-mail</p>
+      <p class="mono">{t.email}</p>
       <a class="big mail" href={`mailto:${k.email}`}>{k.email}</a>
       {k.facebook && <p class="fb"><a class="lk" href={k.facebook} target="_blank" rel="noopener">Facebook ↗</a></p>}
     </div>
     <div class="box">
-      <p class="mono">Spolek</p>
+      <p class="mono">{t.spolek}</p>
       <dl>
-        <dt>Sídlo</dt><dd>{k.address}</dd>
-        <dt>IČO</dt><dd>{k.ico}</dd>
-        <dt>Spolkový rejstřík</dt><dd>{k.rejstrik}</dd>
-        <dt>Registrační číslo</dt><dd>{k.registration}</dd>
-        <dt>Bankovní spojení</dt><dd>{k.account}</dd>
+        <dt>{t.sidlo}</dt><dd>{k.address}</dd>
+        <dt>{t.ico}</dt><dd>{k.ico}</dd>
+        <dt>{t.spolkovyRejstrik}</dt><dd>{k.rejstrik}</dd>
+        <dt>{t.registracniCislo}</dt><dd>{k.registration}</dd>
+        <dt>{t.bankovniSpojeni}</dt><dd>{k.account}</dd>
       </dl>
     </div>
   </section>
 
   <section class="wrap route">
     <span class="marker" aria-hidden="true"></span>
-    <h2 class="h2" id="cesta">Jak se k nám dostat</h2>
+    <h2 class="h2" id="cesta">{t.jakSeDostat}</h2>
     <Prijezd />
   </section>
 </Layout>

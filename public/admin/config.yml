@@ -76,6 +76,9 @@ collections:
         hint: Ukáže se na kartě aktuality i pod textem.
       - { name: draft, label: Koncept (zatím nezveřejňovat), widget: boolean, default: false, required: false }
       - { name: body, label: Text, widget: markdown, required: false }
+      # Polský web (/pl/): bez polského nadpisu se aktualita ukáže česky s poznámkou „tylko po czesku“.
+      - { name: title_pl, label: Nadpis polsky (nepovinné), widget: string, required: false, hint: 'Bez polského nadpisu se na polském webu ukáže česká verze s poznámkou.' }
+      - { name: body_pl, label: Text polsky (nepovinné), widget: markdown, required: false }
 
   - name: akce
     label: Plán letu
@@ -89,6 +92,7 @@ collections:
     summary: "{{start | date('D. M. YYYY HH:mm')}} · {{title}}"
     fields:
       - { name: title, label: Název akce, widget: string }
+      - { name: title_pl, label: Název akce polsky (nepovinné), widget: string, required: false, hint: 'Pro polský web. Bez něj se ukáže český název.' }
       - name: start
         label: Začátek
         widget: datetime
@@ -105,6 +109,7 @@ collections:
           - Tělocvična Bohumín
         default: Klubové letiště - Nová Ves
       - { name: note, label: Poznámka, widget: string, required: false, hint: 'Např. „Příprava od pátku.“' }
+      - { name: note_pl, label: Poznámka polsky (nepovinné), widget: string, required: false, hint: 'Např. „Przygotowania od piątku.“' }
 
   - name: galerie
     label: Galerie
@@ -116,6 +121,7 @@ collections:
     sortable_fields: [date, title]
     fields:
       - { name: title, label: Název alba, widget: string }
+      - { name: title_pl, label: Název alba polsky (nepovinné), widget: string, required: false }
       - { name: date, label: Datum, widget: datetime, format: YYYY-MM-DD, date_format: D. M. YYYY, time_format: false }
       - name: images
         label: Fotky
@@ -125,6 +131,7 @@ collections:
         fields:
           - { name: src, label: Fotka, widget: image }
           - { name: alt, label: Popisek, widget: string, required: false }
+          - { name: alt_pl, label: Popisek polsky (nepovinné), widget: string, required: false }
 
   - name: stranky
     label: Stránky
@@ -149,6 +156,34 @@ collections:
         label: Ochrana osobních údajů
         file: src/content/stranky/ochrana-osobnich-udaju.md
         preview_path: /ochrana-osobnich-udaju/
+        fields:
+          - { name: title, label: Název, widget: string }
+          - { name: body, label: Text, widget: markdown }
+
+  # Polské verze stálých stránek pro web /pl/. Při změně české stránky je dobré upravit i tuto.
+  - name: stranky-pl
+    label: Stránky – polsky
+    editor:
+      preview: false
+    files:
+      - name: o-spolku-pl
+        label: Letiště a historie (polsky)
+        file: src/content/stranky/pl/o-spolku.md
+        preview_path: /pl/letiste/
+        fields:
+          - { name: title, label: Název, widget: string }
+          - { name: body, label: Text, widget: markdown }
+      - name: pravidla-pl
+        label: Pravidla (polsky)
+        file: src/content/stranky/pl/pravidla.md
+        preview_path: /pl/pravidla/
+        fields:
+          - { name: title, label: Název, widget: string }
+          - { name: body, label: Text, widget: markdown }
+      - name: ochrana-osobnich-udaju-pl
+        label: Ochrana osobních údajů (polsky)
+        file: src/content/stranky/pl/ochrana-osobnich-udaju.md
+        preview_path: /pl/ochrana-osobnich-udaju/
         fields:
           - { name: title, label: Název, widget: string }
           - { name: body, label: Text, widget: markdown }
@@ -213,3 +248,41 @@ collections:
               - { name: facebook, label: Facebook (odkaz na skupinu), widget: string, required: false }
               - { name: gps, label: GPS, widget: string }
               - { name: mapUrl, label: Odkaz na mapu, widget: string }
+      # Polské texty úvodní stránky (web /pl/). Kontakty a čísla se berou z české verze výše.
+      - name: web-pl
+        label: Úvodní stránka – polsky
+        file: src/data/web.pl.json
+        format: json
+        fields:
+          - name: hero
+            label: Úvod
+            widget: object
+            fields:
+              - { name: label, label: Malý nadpis nad titulkem, widget: string }
+              - { name: text, label: Text pod titulkem, widget: text }
+          - name: letiste
+            label: Blok O klubu
+            widget: object
+            fields:
+              - { name: text, label: Text, widget: text }
+          - name: pilot
+            label: Tmavý blok s pravidly
+            widget: object
+            fields:
+              - { name: title, label: Nadpis, widget: string }
+              - name: items
+                label: Body
+                widget: list
+                field: { name: text, label: Bod, widget: text }
+          - name: prijezd
+            label: Jak se k nám dostat
+            label_singular: Úsek cesty
+            widget: list
+            fields:
+              - { name: title, label: Odkud, widget: string }
+              - { name: text, label: Popis cesty, widget: text }
+          - name: kontakt
+            label: Kontakty
+            widget: object
+            fields:
+              - { name: rejstrik, label: Spisová značka (spolkový rejstřík) polsky, widget: string }
