@@ -13,6 +13,7 @@ import Analytics from '@vercel/analytics/astro';
 import Logo from '../components/Logo.astro';
 import FbIkona from '../components/FbIkona.astro';
 import pismoNazvu from '@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2?url';
+import LogoSpolku from '../components/LogoSpolku.astro';
 
 interface Props {
   title?: string;
@@ -38,7 +39,7 @@ const cestaCs = bezJazyka(path);
 const alt = { cs: new URL(cestaCs, Astro.site), pl: new URL(odkaz('pl', cestaCs), Astro.site) };
 const jeStranka = !Astro.props.noAlternate;
 // Bez vlastního obrázku se sdílí výchozí public/og.jpg, v polštině og-pl.jpg (generuje scripts/ikony.mjs).
-const ogImage = new URL(image ?? (lang === 'pl' ? '/og-pl.jpg?v=2' : '/og.jpg?v=2'), Astro.site);
+const ogImage = new URL(image ?? (lang === 'pl' ? '/og-pl.jpg?v=3' : '/og.jpg?v=3'), Astro.site);
 const ogAlt = image ? fullTitle : `${t.nazev} – ${t.ogAlt}`;
 const ldData = [].concat((jsonLd ?? []) as never);
 
@@ -108,8 +109,12 @@ const year = new Date().getFullYear();
     <header class="site-header stripes">
       <div class="wrap bar">
         <a href={odkaz(lang, '/')} class="brand" aria-label={`${t.nazev} – ${t.uvodAria}`}>
-          <Logo size={40} />
+          <picture class="znak">
+            <source type="image/webp" srcset="/img/znak-128.webp 2x, /img/znak-192.webp 3x" />
+            <img src="/img/znak-128.png" width="77" height="64" alt="" />
+          </picture>
           <span lang={lang}>{t.nazev}</span>
+          <span class="rukav" aria-hidden="true"><Logo size={40} /></span>
         </a>
         <details class="menu" open>
           <summary aria-label={t.menu}><span class="burger" aria-hidden="true"></span>{t.menu}</summary>
@@ -142,7 +147,10 @@ const year = new Date().getFullYear();
 
     <footer class="site-footer">
       <div class="wrap">
-        <p class="foot-name" aria-hidden="true">{t.nazev}</p>
+        <div class="foot-top">
+          <p class="foot-name" aria-hidden="true">{t.nazev}</p>
+          <LogoSpolku class="foot-logo" sizes="(max-width: 40em) 110px, 200px" />
+        </div>
         <div class="foot-grid">
           <div>
             <p>{web.kontakt.address}</p>
@@ -188,6 +196,10 @@ const year = new Date().getFullYear();
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px;
   }
   .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; min-height: 44px; min-width: 0; }
+  .znak { display: flex; flex: none; }
+  .znak img { height: 64px; width: auto; }
+  /* Větrný rukáv vpravo od názvu jen na počítači; na mobilu se do hlavičky nevejde. */
+  .rukav { display: flex; }
   .brand :global(svg) { flex: none; transition: transform .6s var(--ease); }
   .brand:hover :global(svg) { transform: rotate(-8deg); }
   .brand:active :global(svg) { transform: rotate(-8deg); transition-duration: .15s; }
@@ -218,9 +230,23 @@ const year = new Date().getFullYear();
     .brand span { font-size: 1.0625rem; }
     .brand span[lang='pl'] { width: min-content; line-height: 1.1; }
   }
+  /* Do 1280 px se větrný rukáv a velké logo do jednoho řádku s menu nevejdou: rukáv skrýt, logo zmenšit. */
+  @media (min-width: 67.5625em) and (max-width: 80em) {
+    .rukav { display: none; }
+    .znak img { height: 56px; }
+  }
+  @media (min-width: 67.5625em) and (max-width: 72em) {
+    .znak img { height: 46px; }
+    .brand { gap: 10px; }
+    .menu nav { column-gap: 12px; }
+    .bar { column-gap: 16px; }
+  }
+
   /* Na desktopu je <details> vždy otevřené (řeší skript níže), na mobilu je to rozbalovací menu. */
   @media (max-width: 67.5em) {
     .brand span { font-size: 1.25rem; max-width: 12ch; }
+    .rukav { display: none; }
+    .znak img { height: 56px; }
     /* Polský název má dlouhé slovo „Stowarzyszenie“: širší řádek a menší písmo, ať se nedělí uprostřed. */
     .brand span[lang='pl'] { font-size: 1.0625rem; width: min-content; max-width: none; overflow-wrap: normal; }
     .menu summary {
@@ -277,9 +303,11 @@ const year = new Date().getFullYear();
   .page { padding-bottom: clamp(72px, 9vw, 104px); }
 
   .site-footer { padding: 72px 0 40px; color: var(--paper); }
+  .foot-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 40px; margin-bottom: 40px; }
+  .foot-top :global(.foot-logo) { width: clamp(110px, 15vw, 200px); }
   .foot-name {
-    margin: 0 0 40px; font-family: var(--cond); font-weight: 900; text-transform: uppercase;
-    font-size: clamp(2.5rem, 7.8vw, 7rem); line-height: 1.06;
+    margin: 0; font-family: var(--cond); font-weight: 900; text-transform: uppercase;
+    font-size: clamp(2.25rem, 6.2vw, 5.75rem); line-height: 1.06;
   }
   .foot-grid {
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 40px;

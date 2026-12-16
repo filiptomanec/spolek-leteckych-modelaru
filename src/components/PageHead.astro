@@ -1,7 +1,8 @@
 ---
 /** Hlavička podstránky: tmavý pruh s přerušovanou čárou a velkým nadpisem (návrh E). */
-interface Props { label: string; title: string; lead?: string; titleLang?: string }
-const { label, title, lead, titleLang } = Astro.props;
+import LogoSpolku from './LogoSpolku.astro';
+interface Props { label: string; title: string; lead?: string; titleLang?: string; logo?: boolean }
+const { label, title, lead, titleLang, logo } = Astro.props;
 ---
 
 <section class="head stripes">
@@ -11,12 +12,17 @@ const { label, title, lead, titleLang } = Astro.props;
     <h1 class:list={['h1 in', { long: title.length > 32 }]} lang={titleLang}>{title}</h1>
     {lead && <p class="lead in">{lead}</p>}
     <slot />
+    {logo && <LogoSpolku class="head-logo" sizes="(min-width: 75em) 260px, 150px" />}
   </div>
 </section>
 
 <style>
   .head { background-color: var(--bg); color: var(--paper); }
   .inner { padding-top: clamp(24px, 4vw, 48px); padding-bottom: clamp(56px, 7vw, 88px); display: flex; flex-direction: column; gap: 22px; }
+  .inner { position: relative; }
+  .inner :global(.head-logo) { width: 150px; }
+  /* Na širokém displeji logo vpravo vedle nadpisu, jinak pod ním. */
+  @media (min-width: 75em) { .inner :global(.head-logo) { position: absolute; right: var(--pad, 56px); top: 50%; transform: translateY(-50%); width: 260px; } }
   .h1 { max-width: 16ch; }
   .h1.long { max-width: 24ch; font-size: clamp(2.5rem, 5.4vw, 5.25rem); line-height: 1.08; }
   .head .lead { color: var(--soft); }

@@ -1,0 +1,15 @@
+---
+// Logo spolku (bílá dráha a žluté letadlo na průhledném pozadí) – jen na tmavý podklad.
+// WebP s PNG zálohou pro starší Safari. `sizes` = šířka zobrazení v CSS.
+interface Props { class?: string; sizes?: string; alt?: string }
+const { class: cls, sizes = '240px', alt = '' } = Astro.props;
+---
+<picture class:list={['logo-spolku', cls]}>
+  <source type="image/webp" srcset="/img/logo-spolku-400.webp 400w, /img/logo-spolku-800.webp 800w" sizes={sizes} />
+  <img src="/img/logo-spolku-400.png" width="400" height="361" alt={alt} loading="lazy" decoding="async" />
+</picture>
+
+<style>
+  .logo-spolku { display: block; flex: none; }
+  .logo-spolku img { display: block; width: 100%; height: auto; }
+</style>
