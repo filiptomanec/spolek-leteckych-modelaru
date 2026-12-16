@@ -137,6 +137,7 @@ const year = new Date().getFullYear();
   .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; min-height: 44px; min-width: 0; }
   .brand :global(svg) { flex: none; transition: transform .6s var(--ease); }
   .brand:hover :global(svg) { transform: rotate(-8deg); }
+  .brand:active :global(svg) { transform: rotate(-8deg); transition-duration: .15s; }
   .brand span {
     font-family: var(--cond); font-weight: 800; font-size: 1.5rem; letter-spacing: .04em;
     text-transform: uppercase; line-height: 1;

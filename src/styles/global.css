@@ -25,6 +25,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; background: var(--bg); }
+/* Bez modrého překryvu po klepnutí na Androidu; zpětnou vazbu dávají vlastní stavy (:active, :focus-visible). */
+a, button, summary, label { -webkit-tap-highlight-color: transparent; }
 body {
   margin: 0;
   background: var(--bg);
