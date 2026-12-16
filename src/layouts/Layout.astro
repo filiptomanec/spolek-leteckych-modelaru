@@ -12,6 +12,7 @@ import { jazyk, odkaz, bezJazyka, slovnik, texty } from '../i18n';
 import Analytics from '@vercel/analytics/astro';
 import Logo from '../components/Logo.astro';
 import FbIkona from '../components/FbIkona.astro';
+import pismoNazvu from '@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2?url';
 
 interface Props {
   title?: string;
@@ -55,7 +56,7 @@ const year = new Date().getFullYear();
 <!doctype html>
 <html lang={lang}>
   <head>
-    <script is:inline>document.documentElement.classList.add('js');try{if(localStorage.getItem('animace')==='vyp')document.documentElement.classList.add('pauza')}catch(e){}</script>
+    <script is:inline>if(window.CSS&&CSS.supports&&CSS.supports('selector(:is(a))'))document.documentElement.classList.add('js');try{if(localStorage.getItem('animace')==='vyp')document.documentElement.classList.add('pauza')}catch(e){}</script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
@@ -64,6 +65,8 @@ const year = new Date().getFullYear();
     {jeStranka && <link rel="alternate" hreflang="cs" href={alt.cs} />}
     {jeStranka && <link rel="alternate" hreflang="pl" href={alt.pl} />}
     {jeStranka && <link rel="alternate" hreflang="x-default" href={alt.cs} />}
+    {/* Dlouhý polský název se náhradním písmem nevejde vedle tlačítka Menu a po načtení písma hlavička poskočí (CLS 0,25 na 360 px). Česká verze to nepotřebuje. */}
+    {lang === 'pl' && <link rel="preload" href={pismoNazvu} as="font" type="font/woff2" crossorigin />}
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -235,7 +238,7 @@ const year = new Date().getFullYear();
       border-bottom: 4px solid var(--yellow); box-shadow: 0 30px 60px rgba(4, 23, 12, .5);
     }
     .menu nav a.lk {
-      font-family: var(--cond); font-weight: 800; font-size: 2.125rem; text-transform: uppercase; line-height: 1.1;
+      font-family: var(--cond); font-weight: 800; font-size: min(2.125rem, 11vw); text-transform: uppercase; line-height: 1.1;
       padding: 12px 0; border-bottom: 2px solid var(--line-dark);
     }
     .menu nav a.lk[aria-current='page'] { color: var(--yellow); border-bottom-color: var(--line-dark); }

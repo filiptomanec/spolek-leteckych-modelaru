@@ -259,7 +259,7 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
   .gcard strong { font-family: var(--cond); font-weight: 900; font-size: min(2.5rem, 11vw); line-height: 1; text-transform: uppercase; }
 
   @media (max-width: 37.5em) {
-    .stats { grid-template-columns: 1fr 1fr; }
+    .stats { grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr)); }
     .stats > div { padding: 20px 12px 20px 0; }
     .stats dt { font-size: min(4rem, 14vw); }
     .stats dd { font-size: 1rem; line-height: 1.35; }

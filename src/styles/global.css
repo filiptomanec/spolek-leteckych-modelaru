@@ -93,6 +93,7 @@ h1, h2, h3, h4, p, li, dd, dt, a { overflow-wrap: break-word; }
 .btn {
   display: inline-block; padding: 14px 26px; border-radius: var(--r-btn);
   font: 600 1.1875rem/1.3 var(--sans); text-decoration: none; border: 2px solid transparent; cursor: pointer;
+  max-width: 100%;
   transition: transform .25s, box-shadow .25s, background .2s, color .2s;
 }
 .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 0 rgba(0, 0, 0, .25); }
@@ -119,6 +120,7 @@ h1, h2, h3, h4, p, li, dd, dt, a { overflow-wrap: break-word; }
 
 /* Animace: nástup v úvodu (.in) a při scrollování (.sv).
    .sv skrývá obsah jen se zapnutým JavaScriptem (třída .js na <html>), bez něj je vše vidět hned.
+   .js se přidá jen v prohlížečích, které hlavní skript umí spustit (Safari 14+, Chrome 88+); starší iPhony tak obsah vidí bez animace.
    Skript v Layout.astro přidá .is-in, když prvek vjede do obrazovky; sousedé dostanou postupné zpoždění. */
 @keyframes rise { from { opacity: 0; transform: translateY(48px); } }
 .in { animation: rise .9s var(--ease) both; }
