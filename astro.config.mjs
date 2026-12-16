@@ -48,9 +48,9 @@ function zmensitFotky() {
 
 // https://astro.build/config
 export default defineConfig({
-  // Dočasná adresa na Vercelu. Po připojení domény změň na https://spolekleteckychmodelaru.cz
+  // Hlavní adresa webu (doména připojená ve Vercelu 16. 12. 2026; www přesměrovává sem).
   // (a stejně tak public/robots.txt a site_url v public/admin/config.yml).
-  site: 'https://spolek-leteckych-modelaru.vercel.app',
+  site: 'https://spolekleteckychmodelaru.cz',
   trailingSlash: 'ignore',
   integrations: [sitemap(), zmensitFotky()],
 });

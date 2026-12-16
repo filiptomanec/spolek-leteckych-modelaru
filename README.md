@@ -34,6 +34,6 @@ Logo je v `src/components/Logo.astro` a `public/favicon.svg`. Po změně loga p�
 
 1. ✓ Repozitář `filiptomanec/spolek-leteckych-modelaru` (soukromý) napojený na Vercel – push do `main` = nasazení.
 2. ✓ DecapBridge (PKCE) – web založen, `backend` v configu. Členy zvát v DecapBridge → Manage collaborators.
-3. Připojit doménu spolekleteckychmodelaru.cz ve Vercelu a změnit `site` v `astro.config.mjs`, Sitemap v `public/robots.txt` a `site_url`/`display_url` v `public/admin/config.yml`.
+3. ✓ Doména spolekleteckychmodelaru.cz (registrace i DNS u WEDOSu: A 216.198.79.1 a 64.29.17.1, www CNAME na Vercel) připojená ve Vercelu, www přesměrovává na hlavní adresu. V DecapBridge je potřeba mít novou adresu webu.
 4. Jednou denně přestavět web, aby se proběhlé akce přesunuly mezi „Proběhlé“ (prohlížeč je skrývá i bez toho).
 5. Přesměrovat staré adresy modelklub-orlova.cz (/akce/, /o-klubu/, /pravidla/, /kontakt/, /archiv) na nové.

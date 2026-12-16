@@ -18,8 +18,8 @@ backend:
     uploadMedia: 'Nahrán obrázek {{path}} ({{author-name}})'
     deleteMedia: 'Smazán obrázek {{path}} ({{author-name}})'
 
-site_url: https://spolek-leteckych-modelaru.vercel.app # po připojení domény: https://spolekleteckychmodelaru.cz
-display_url: https://spolek-leteckych-modelaru.vercel.app
+site_url: https://spolekleteckychmodelaru.cz
+display_url: https://spolekleteckychmodelaru.cz
 logo_url: /favicon.svg
 
 # Jméno a e-mail přihlášeného člena (pro záznam, kdo co upravil).

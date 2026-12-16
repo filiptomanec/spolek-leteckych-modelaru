@@ -38,14 +38,16 @@ const [lon, lat] = (new URL(kontakt.mapUrl).searchParams.get('center') ?? '18.37
       <ol>{t.steps.map((s) => <li>{s}</li>)}</ol>
     </div>
   ))}
-  <p class="gps">
-    GPS {kontakt.gps} · <a href={kontakt.mapUrl} target="_blank" rel="noopener">Otevřít v Mapy.com ↗</a>
-  </p>
+  <div class="cil">
+    <!-- Na telefonu otevře aplikaci Mapy.com a spustí navigaci (navigate=true), jinak plánovač tras na webu. -->
+    <a class="btn btn--yellow navigace" href={`https://mapy.com/fnc/v1/route?mapset=traffic&end=${lon},${lat}&routeType=car_fast&navigate=true`} target="_blank" rel="noopener">Navigovat v Mapy.com ↗</a>
+    <p class="gps">GPS {kontakt.gps}</p>
+  </div>
   <div class="mapa" data-mapa>
     <iframe
       title="Mapa okolí letiště s vyznačenou polohou"
-      src={`https://www.openstreetmap.org/export/embed.html?bbox=${lon - 0.018},${lat - 0.006},${lon + 0.018},${lat + 0.006}&layer=mapnik&marker=${lat},${lon}`}
-      loading="lazy" referrerpolicy="no-referrer"></iframe>
+      src={`https://maps.google.com/maps?q=${lat},${lon}&z=14&hl=cs&output=embed`}
+      loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
     <button type="button" class="mapa-kryt" data-mapa-kryt>Klepnutím mapu posunete a přiblížíte</button>
   </div>
 </div>
@@ -81,6 +83,8 @@ const [lon, lat] = (new URL(kontakt.mapUrl).searchParams.get('center') ?? '18.37
   .panel[hidden] { display: none; }
   ol { margin: 0; padding-left: 26px; display: flex; flex-direction: column; gap: 12px; font-size: 1.1875rem; max-width: 46rem; }
   li::marker { font-family: var(--cond); font-weight: 800; }
+  .cil { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+  .navigace { text-align: center; }
   .gps { margin: 0; font-size: 1rem; }
   .gps a { font-weight: 600; text-underline-offset: 4px; }
   /* Mapa: dokud ji uživatel neaktivuje, nepřebírá scroll stránky (kolečko ani tah prstem). */

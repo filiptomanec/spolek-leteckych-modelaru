@@ -8,7 +8,7 @@ Správcem je **Spolek leteckých modelářů**, IČO 08891761, se sídlem Těš�
 
 ## Co tento web o návštěvnících ukládá
 
-Web nepoužívá analytické, reklamní ani sledovací cookies, a proto se vás na souhlas s nimi neptá. Nemá formuláře. Jediný cizí obsah je mapa okolí letiště ze serveru OpenStreetMap, který přitom zpracuje vaši IP adresu. Odkaz na Mapy.com otevřete jen sami.
+Web nepoužívá analytické, reklamní ani sledovací cookies, a proto se vás na souhlas s nimi neptá. Nemá formuláře. Jediný cizí obsah je mapa okolí letiště od Google (Google Ireland Limited), která se při zobrazení načítá z jeho serverů, a ten přitom zpracuje vaši IP adresu. Tlačítko pro navigaci v Mapy.com otevřete jen sami.
 
 Pokud kliknete na tlačítko „Zastavit animace“, prohlížeč si tuto volbu uloží ve svém místním úložišti. Nikam se neodesílá a smažete ji vymazáním dat webu v prohlížeči.
 
