@@ -9,6 +9,7 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 import '../styles/global.css';
 import web from '../data/web.json';
+import Analytics from '@vercel/analytics/astro';
 import Logo from '../components/Logo.astro';
 
 interface Props {
@@ -120,6 +121,8 @@ const year = new Date().getFullYear();
         </div>
       </div>
     </footer>
+    <!-- Vercel Web Analytics: návštěvnost bez cookies, skript i data jdou přes vlastní doménu (/_vercel/insights). -->
+    <Analytics />
   </body>
 </html>
 
