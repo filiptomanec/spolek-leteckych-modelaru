@@ -21,7 +21,7 @@ const prvni = seznam[0];
 ---
 
 {prvni && (
-  <a class="next" href={`${akceHref}#${prvni.id}`} data-akce={JSON.stringify(seznam)} data-href={akceHref} data-texty={JSON.stringify([t.dnes, t.zitra, t.zaDny, t.zaDni])}>
+  <a class="next" href={`${akceHref}${prvni.id}/`} data-akce={JSON.stringify(seznam)} data-href={akceHref} data-texty={JSON.stringify([t.dnes, t.zitra, t.zaDny, t.zaDni])}>
     <span class="lbl">{t.nejblizsi[0]} <br />{t.nejblizsi[1]}</span>
     <span class="name">{prvni.title}</span>
     <span class="when"><span data-when>{prvni.when}</span><br /><span data-place>{prvni.place}</span></span>
@@ -38,7 +38,7 @@ const prvni = seznam[0];
     if (!akce) {
       el.hidden = true;
     } else {
-      el.href = `${el.dataset.href ?? '/akce/'}#${akce.id}`;
+      el.href = `${el.dataset.href ?? '/akce/'}${akce.id}/`;
       el.querySelector('.name')!.textContent = akce.title;
       el.querySelector('[data-when]')!.textContent = akce.when;
       el.querySelector('[data-place]')!.textContent = akce.place;

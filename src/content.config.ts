@@ -11,7 +11,7 @@ const obrazek = z.string().refine(jeAdresaObrazku, 'Obrázek musí být soubor n
 // Pole *_pl jsou nepovinné polské překlady (web /pl/); bez nich se ukáže čeština.
 
 /**
- * Glob loader, který navíc převede polský text aktuality (pole body_pl, Markdown ve frontmatteru)
+ * Glob loader, který navíc převede polský text aktuality nebo akce (pole body_pl, Markdown ve frontmatteru)
  * na HTML do body_pl_html – stejným Markdownem jako hlavní text.
  */
 function sPolstinou(base: string): Loader {
@@ -54,8 +54,10 @@ const casAkce = z
   .transform((v) => (v instanceof Date ? v.toISOString().slice(0, 16) : String(v).slice(0, 16)))
   .refine((v) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v), 'Čekám datum ve tvaru 2027-04-10T13:00');
 
+// Akce má vlastní stránku /akce/<id>/ s nepovinným textem a fotkou (pozvánka).
+// Se zaškrtnutým do_aktualit se ukáže i mezi aktualitami, seřazená podle data vložení (date).
 const akce = defineCollection({
-  loader: glob({ pattern: '**/[^_]*.md', base: './src/content/akce' }),
+  loader: sPolstinou('./src/content/akce'),
   schema: z.object({
     title: z.string(),
     title_pl: z.string().optional(),
@@ -63,6 +65,14 @@ const akce = defineCollection({
     place: z.string(),
     note: z.string().optional(),
     note_pl: z.string().optional(),
+    /** Ukázat akci i mezi aktualitami (a na úvodu). */
+    do_aktualit: z.boolean().default(false),
+    /** Datum vložení pozvánky (řazení mezi aktualitami); CMS ho vyplní samo. */
+    date: z.coerce.date().optional(),
+    image: obrazek.optional(),
+    body_pl: z.string().optional(),
+    /** Vyplní loader z body_pl, v CMS se nezadává. */
+    body_pl_html: z.string().optional(),
   }),
 });
 

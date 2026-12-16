@@ -1,0 +1,113 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import PageHead from '../../components/PageHead.astro';
+import { cestyAkci, nazevAkce, nazevCesky, poznamkaAkce, mistoAkce } from '../../lib/obsah';
+import { dnesPraha, rozlozCas } from '../../lib/datum';
+import { akceLd } from '../../lib/jsonld';
+import { jazyk, odkaz, slovnik } from '../../i18n';
+
+// Stránka akce: termín, místo, přidání do kalendáře a – je-li vyplněná – pozvánka (text a fotka).
+// Stejné cesty používá polská verze (src/pages/pl/akce/[id].astro).
+export const getStaticPaths = cestyAkci;
+
+type A = CollectionEntry<'akce'>;
+const { a, drivejsi, pozdejsi } = Astro.props as { a: A; drivejsi?: A; pozdejsi?: A };
+const { Content } = await render(a);
+const lang = jazyk(Astro.url);
+const t = slovnik(lang);
+const nazev = nazevAkce(a, lang);
+const pozn = poznamkaAkce(a, lang);
+const misto = mistoAkce(a, lang);
+const { start, image } = a.data;
+const c = rozlozCas(start, lang);
+const termin = `${c.den} ${c.day}. ${c.m}. ${c.y} · ${c.hh}:${String(c.mm).padStart(2, '0')}`;
+const den = start.slice(0, 10);
+const probehla = den < dnesPraha();
+const naLetisti = a.data.place.startsWith('Klubové letiště');
+
+const text = !!a.body?.trim();
+const htmlPl = lang === 'pl' ? a.data.body_pl_html : undefined;
+const cesky = lang === 'pl' && text && !htmlPl;
+
+// Popis pro vyhledávače a sdílení: poznámka, jinak začátek pozvánky, jinak termín a místo.
+const plain = ((lang === 'pl' && a.data.body_pl) || a.body || '')
+  .replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_#>`|]/g, '').replace(/\s+/g, ' ').trim();
+const description = pozn || (plain && (plain.length > 160 ? plain.slice(0, 160).replace(/\s\S*$/, '') + '…' : plain)) || `${termin} · ${misto}`;
+---
+
+<Layout title={nazev} description={description} image={image} jsonLd={akceLd([a], Astro.site!, lang)}>
+  <PageHead label={`${t.akceLabel} · ${c.day}. ${c.m}. ${c.y}`} title={nazev} titleLang={nazevCesky(a, lang) ? 'cs' : undefined}>
+    <dl class="fakta in">
+      <div><dt>{t.kdy}</dt><dd><time datetime={start}>{termin}</time></dd></div>
+      <div><dt>{t.kde}</dt><dd>{misto}</dd></div>
+      {pozn && <div class="pozn"><dd>{pozn}</dd></div>}
+    </dl>
+    <p class="akce-btns in" data-day={den}>
+      <a class="btn btn--yellow" href={odkaz(lang, `/akce/${a.id}.ics`)} download data-budouci hidden={probehla}>{t.pridatDoKalendare}</a>
+      <span class="probehla" data-probehla hidden={!probehla}>{t.akceProbehla}</span>
+      {naLetisti && <a class="btn btn--line" href={`${odkaz(lang, '/letiste/')}#cesta`}>{t.jakSeDostat}</a>}
+    </p>
+  </PageHead>
+
+  <article class="wrap post">
+    {cesky && <p class="jen-cesky">{t.jenCeskyText}</p>}
+    {text && (htmlPl ? <div class="prose" set:html={htmlPl} /> : <div class="prose" lang={cesky ? 'cs' : undefined}><Content /></div>)}
+    {image && (
+      <a class="poster" href={image}>
+        <img src={image} alt={`${t.plakat}: ${nazev}`} sizes="(min-width: 840px) 760px, 100vw" loading="lazy" decoding="async" />
+      </a>
+    )}
+    <nav class:list={['pager', { prvni: !text && !image }]} aria-label={t.dalsiAkce}>
+      {drivejsi ? <a href={odkaz(lang, `/akce/${drivejsi.id}/`)}>← {nazevAkce(drivejsi, lang)}</a> : <span></span>}
+      <a class="vse" href={odkaz(lang, '/akce/')}>{t.vsechnyAkce}</a>
+      {pozdejsi ? <a href={odkaz(lang, `/akce/${pozdejsi.id}/`)}>{nazevAkce(pozdejsi, lang)} →</a> : <span></span>}
+    </nav>
+  </article>
+</Layout>
+
+<script>
+  // Statický web: jestli akce mezitím proběhla, rozhodne dnešní datum v Praze.
+  const dnes = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague' }).format(new Date());
+  const p = document.querySelector<HTMLElement>('.akce-btns[data-day]');
+  if (p) {
+    const probehla = (p.dataset.day ?? '') < dnes;
+    p.querySelector<HTMLElement>('[data-budouci]')!.hidden = probehla;
+    p.querySelector<HTMLElement>('[data-probehla]')!.hidden = !probehla;
+  }
+</script>
+
+<style>
+  .fakta { display: flex; flex-wrap: wrap; gap: 14px 48px; margin: 0; animation-delay: .15s; }
+  .fakta div { display: flex; flex-direction: column; gap: 2px; }
+  .fakta dt { font-family: var(--mono); font-size: 0.8125rem; letter-spacing: .08em; text-transform: uppercase; color: var(--mint); }
+  .fakta dd { margin: 0; font-family: var(--cond); font-weight: 700; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.15; color: var(--paper); }
+  .fakta .pozn { flex-basis: 100%; }
+  .fakta .pozn dd { font-family: var(--sans); font-weight: 500; font-size: 1.125rem; color: var(--soft); }
+  .akce-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 6px 0 0; animation-delay: .25s; }
+  .akce-btns [hidden] { display: none; }
+  .probehla {
+    font-family: var(--mono); font-size: 0.875rem; letter-spacing: .06em; text-transform: uppercase;
+    padding: 10px 16px; border: 2px solid var(--line-dark); border-radius: var(--r-btn); color: var(--mint);
+  }
+
+  .post { padding-top: clamp(40px, 5vw, 64px); }
+  .jen-cesky { margin: 0 0 28px; padding: 12px 16px; border-left: 4px solid var(--yellow); background: rgba(255, 214, 10, .12); font-weight: 500; max-width: 46rem; }
+  .poster { display: block; max-width: 760px; margin-top: 28px; }
+  .prose + .poster { margin-top: 28px; }
+  .post > .poster:first-child { margin-top: 0; }
+  .poster img { border-radius: var(--r); box-shadow: 0 24px 60px rgba(11, 46, 27, .18); }
+  .pager {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 16px 32px;
+    margin-top: 64px; padding-top: 24px; border-top: 2px solid var(--line-light); font-weight: 600; font-size: 1.0625rem;
+  }
+  .pager.prvni { margin-top: 0; border-top: 0; padding-top: 0; }
+  .pager a { text-underline-offset: 4px; }
+  .pager a:hover { color: var(--hover-light); }
+  .pager a:last-child { text-align: right; }
+  .pager .vse { font-family: var(--mono); font-size: 0.875rem; letter-spacing: .06em; text-transform: uppercase; }
+  @media (max-width: 40em) {
+    .pager { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .pager .vse { grid-column: 1 / -1; grid-row: 1; }
+  }
+</style>

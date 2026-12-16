@@ -44,7 +44,7 @@ collections:
   - name: aktuality
     label: Aktuality
     label_singular: Aktualita
-    description: Pozvánky, termíny brigád a schůzí. Nejnovější tři se ukazují na úvodní stránce.
+    description: Oznámení a novinky. Nejnovější tři se ukazují na úvodní stránce. Pozvánku na akci z plánu letu pište přímo k akci (Plán letu) a zaškrtněte „Přidat i do aktualit“ – nebude tu dvakrát.
     folder: src/content/aktuality
     create: true
     slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
@@ -83,11 +83,11 @@ collections:
   - name: akce
     label: Plán letu
     label_singular: Akce
-    description: Termíny akcí, schůzí a brigád. Proběhlé akce se z úvodní stránky skryjí samy.
+    description: Termíny akcí, schůzí a brigád. Každá akce má na webu svou stránku; pozvánku (text a fotku) pište rovnou sem. Proběhlé akce se z úvodní stránky skryjí samy.
     folder: src/content/akce
     create: true
     slug: "{{fields.start | date('YYYY-MM-DD')}}-{{slug}}"
-    preview_path: /akce/
+    preview_path: /akce/{{slug}}/
     sortable_fields: [start, title]
     summary: "{{start | date('D. M. YYYY HH:mm')}} · {{title}}"
     fields:
@@ -109,7 +109,19 @@ collections:
           - Tělocvična Bohumín
         default: Klubové letiště - Nová Ves
       - { name: note, label: Poznámka, widget: string, required: false, hint: 'Např. „Příprava od pátku.“' }
+      - { name: do_aktualit, label: Přidat i do aktualit, widget: boolean, default: false, required: false, hint: 'Zaškrtněte u pozvánek, které mají být i mezi aktualitami a na úvodní stránce. Bez zaškrtnutí je akce jen v kalendáři a na své stránce.' }
+      - name: date
+        label: Datum vložení
+        widget: datetime
+        format: YYYY-MM-DD
+        date_format: D. M. YYYY
+        time_format: false
+        required: false
+        hint: Podle něj se akce řadí mezi aktualitami. Vyplní se samo.
+      - { name: image, label: Plakát nebo fotka (nepovinné), widget: image, required: false, hint: 'Ukáže se na stránce akce (a na kartě v aktualitách).' }
+      - { name: body, label: Text pozvánky (nepovinné), widget: markdown, required: false }
       - { name: note_pl, label: Poznámka polsky (nepovinné), widget: string, required: false, hint: 'Např. „Przygotowania od piątku.“' }
+      - { name: body_pl, label: Text pozvánky polsky (nepovinné), widget: markdown, required: false, hint: 'Bez něj se na polském webu ukáže český text s poznámkou.' }
 
   - name: galerie
     label: Galerie

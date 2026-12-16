@@ -60,7 +60,7 @@ export function kalendar(items: CollectionEntry<'akce'>[], site: URL, name?: str
       `SUMMARY:${esc(nazevAkce(a, lang))}`,
       `LOCATION:${esc(mistoAkce(a, lang))}`,
       ...(poznamkaAkce(a, lang) ? [`DESCRIPTION:${esc(poznamkaAkce(a, lang)!)}`] : []),
-      `URL:${new URL(`${odkaz(lang, '/akce/')}#${a.id}`, site)}`,
+      `URL:${new URL(odkaz(lang, `/akce/${a.id}/`), site)}`,
       'END:VEVENT',
     );
   }

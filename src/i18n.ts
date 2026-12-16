@@ -112,6 +112,13 @@ const cs = {
   nasledujici: 'Následující události',
   zatimNe: 'Termíny zatím nejsou zveřejněné.',
   probehle: 'Proběhlé události',
+  akceLabel: 'Akce',
+  kdy: 'Kdy',
+  kde: 'Kde',
+  akceProbehla: 'Akce už proběhla',
+  dalsiAkce: 'Další akce',
+  vsechnyAkce: 'Všechny akce',
+  detailAkce: 'Detail akce',
 
   // aktuality
   aktualityDesc: 'Pozvánky na akce, termíny brigád a schůzí Spolku leteckých modelářů.',
@@ -244,6 +251,13 @@ const pl: Slovnik = {
   nasledujici: 'Nadchodzące wydarzenia',
   zatimNe: 'Terminy nie zostały jeszcze opublikowane.',
   probehle: 'Minione wydarzenia',
+  akceLabel: 'Wydarzenie',
+  kdy: 'Kiedy',
+  kde: 'Gdzie',
+  akceProbehla: 'Wydarzenie już się odbyło',
+  dalsiAkce: 'Inne wydarzenia',
+  vsechnyAkce: 'Wszystkie wydarzenia',
+  detailAkce: 'Szczegóły wydarzenia',
 
   aktualityDesc: 'Zaproszenia na wydarzenia, terminy prac porządkowych i zebrań Stowarzyszenia Modelarzy Lotniczych.',
   aktualityLabel: 'Zaproszenia, prace porządkowe, zebrania',

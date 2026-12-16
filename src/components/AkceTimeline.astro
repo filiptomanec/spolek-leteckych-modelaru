@@ -1,15 +1,15 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { rozlozCas } from '../lib/datum';
-import { jazyk, odkaz, slovnik } from '../i18n';
-import { nazevAkce, poznamkaAkce, mistoAkce } from '../lib/obsah';
+import { jazyk, odkaz, slovnik, kategorie } from '../i18n';
+import { nazevAkce, nazevCesky, poznamkaAkce, mistoAkce, maPozvanku } from '../lib/obsah';
 
 interface Props {
   items: CollectionEntry<'akce'>[];
   past?: boolean;
   /** Kolik nadcházejících akcí ukázat (zbytek se skryje); bez limitu všechny. */
   limit?: number;
-  /** Na úvodu vede celý řádek na detail v kalendáři akcí. */
+  /** Na úvodu: bez tlačítka kalendáře a bez kotvy (id) na řádku. Celý řádek vede vždy na stránku akce. */
   link?: boolean;
 }
 const { items, past = false, limit = 0, link = false } = Astro.props;
@@ -27,13 +27,16 @@ const t = slovnik(lang);
       <li class="row" id={link ? undefined : a.id} data-day={a.data.start.slice(0, 10)} hidden={limit > 0 && i >= limit}>
         <time class="date" datetime={a.data.start}>{c.day}.&nbsp;{c.m}.<span>{c.y}</span></time>
         <span class="what">
-          {link ? <a class="title" href={`${odkaz(lang, '/akce/')}#${a.id}`}>{nazev}</a> : <span class="title">{nazev}</span>}
-          {pozn && <span class="note">{pozn}</span>}
+          <a class="title" href={odkaz(lang, `/akce/${a.id}/`)} lang={nazevCesky(a, lang) ? 'cs' : undefined}>{nazev}</a>
+          {(pozn || maPozvanku(a)) && (
+            <span class="note">{maPozvanku(a) && <span class="badge">{kategorie(lang, 'Pozvánka')}</span>}{pozn}</span>
+          )}
         </span>
         <span class="side">
           <span class="meta">{c.den} · {c.hh}:{dvoj(c.mm)} · {mistoAkce(a, lang)}</span>
           {!past && !link && <a class="ics" href={odkaz(lang, `/akce/${a.id}.ics`)} download>{t.pridatDoKalendare}</a>}
         </span>
+        <span class="arrow" aria-hidden="true">→</span>
       </li>
     );
   })}
@@ -78,6 +81,17 @@ const t = slovnik(lang);
   .title { font-family: var(--cond); font-weight: 700; font-size: 2.625rem; line-height: 1.1; text-decoration: none; }
   a.title::after { content: ''; position: absolute; inset: 0; }
   .note { font-size: 1.0625rem; color: var(--soft); }
+  .badge {
+    display: inline-block; margin-right: 10px; padding: 2px 8px; border-radius: var(--r-btn); vertical-align: 1px;
+    background: var(--yellow); color: var(--deep); font-family: var(--mono); font-size: 0.75rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase;
+  }
+  :global(.light) .badge { background: var(--deep); color: var(--yellow); }
+  .arrow {
+    flex: 0 0 auto; margin-left: auto; font-family: var(--cond); font-weight: 800; font-size: 2rem; line-height: 1;
+    color: var(--yellow); transition: transform .35s var(--ease);
+  }
+  :global(.light) .arrow { color: var(--deep); }
+  .row:hover .arrow { transform: translateX(6px); }
   :global(.light) .note { color: var(--moss); }
   .side { flex: 0 1 330px; display: flex; flex-direction: column; gap: 6px; }
   .meta { color: var(--soft); }
@@ -92,7 +106,8 @@ const t = slovnik(lang);
     .date { min-width: 0; font-size: min(3.25rem, 15vw); }
     .date span { font-size: 1.25rem; }
     .what { flex-basis: 100%; }
-    .side { flex-basis: 100%; }
+    .side { flex: 1 1 0; }
+    .arrow { align-self: flex-end; font-size: 1.75rem; }
     .past .date { font-size: min(2.5rem, 12vw); min-width: 0; }
     .past .title { font-size: 1.625rem; }
     .title { font-size: min(2rem, 10vw); }

@@ -91,7 +91,7 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
       </div>
       <div class="list sv">
         {starsi.map((p) => (
-          <a class="list-row" href={o(`/aktuality/${p.id}/`)}>
+          <a class="list-row" href={o(p.cesta)}>
             <span lang={lang === 'pl' && !p.data.title_pl ? 'cs' : undefined}>{nazevAktuality(p, lang)}</span>
             <span class="list-date">{datumKratce(p.data.date).replace(/\./g, '. ').trim()}</span>
           </a>

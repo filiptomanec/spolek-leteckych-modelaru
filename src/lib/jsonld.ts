@@ -37,9 +37,9 @@ export function akceLd(items: CollectionEntry<'akce'>[], site: URL, lang: Jazyk 
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     location: { '@type': 'Place', name: mistoAkce(a, lang), address: { '@type': 'PostalAddress', addressLocality: 'Bohumín', addressCountry: 'CZ' } },
-    image: new URL('/og.jpg', site).href,
+    image: new URL(a.data.image ?? '/og.jpg', site).href,
     ...(poznamkaAkce(a, lang) ? { description: poznamkaAkce(a, lang) } : {}),
     organizer: { '@type': 'Organization', name: k.name, url: new URL(odkaz(lang, '/'), site).href },
-    url: new URL(odkaz(lang, '/akce/'), site).href,
+    url: new URL(odkaz(lang, `/akce/${a.id}/`), site).href,
   }));
 }

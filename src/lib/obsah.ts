@@ -2,8 +2,60 @@ import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { misto, type Jazyk } from '../i18n';
 import { dnesPraha } from './datum';
 
-export async function aktuality() {
-  const all = await getCollection('aktuality', ({ data }) => !data.draft);
+/**
+ * Položka seznamu aktualit: buď aktualita, nebo akce zaškrtnutá „i do aktualit“ (pozvánka napsaná přímo k akci).
+ * Obě mají stejný tvar dat, takže karty, úvod i stránkování s nimi zacházejí stejně.
+ */
+export interface Zprava {
+  id: string;
+  /** Česká adresa detailu: „/aktuality/<id>/“ nebo „/akce/<id>/“ (polská přes odkaz()). */
+  cesta: string;
+  body?: string;
+  /** Začátek akce „RRRR-MM-DDTHH:mm“ – jen u akcí. */
+  start?: string;
+  /** Je text v polštině? U aktuality stačí polský nadpis, u akce s textem musí být i polský text. */
+  pl: boolean;
+  data: {
+    title: string;
+    title_pl?: string;
+    body_pl?: string;
+    date: Date;
+    category: string;
+    image?: string;
+  };
+}
+
+/** Má akce vlastní text nebo fotku (pozvánku)? Do aktualit ale patří jen se zaškrtnutým do_aktualit. */
+export const maPozvanku = (a: CollectionEntry<'akce'>) => !!(a.body?.trim() || a.data.image);
+
+/** Akce jako položka aktualit. Bez data vložení se použije den akce. */
+export function akceJakoZprava(a: CollectionEntry<'akce'>): Zprava {
+  const text = !!a.body?.trim();
+  return {
+    id: a.id,
+    cesta: `/akce/${a.id}/`,
+    body: a.body,
+    start: a.data.start,
+    pl: !!a.data.title_pl && (!text || !!a.data.body_pl?.trim()),
+    data: {
+      title: a.data.title,
+      title_pl: a.data.title_pl,
+      body_pl: a.data.body_pl,
+      date: a.data.date ?? new Date(`${a.data.start.slice(0, 10)}T00:00:00Z`),
+      category: 'Pozvánka',
+      image: a.data.image,
+    },
+  };
+}
+
+/** Aktuality spolu s akcemi, které má správce zaškrtnuté „i do aktualit“, od nejnověji vložené. */
+export async function aktuality(): Promise<Zprava[]> {
+  const posty = await getCollection('aktuality', ({ data }) => !data.draft);
+  const pozvanky = (await getCollection('akce')).filter((a) => a.data.do_aktualit);
+  const all: Zprava[] = [
+    ...posty.map((p) => ({ id: p.id, cesta: `/aktuality/${p.id}/`, body: p.body, pl: !!p.data.title_pl, data: p.data })),
+    ...pozvanky.map(akceJakoZprava),
+  ];
   return all.sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || b.id.localeCompare(a.id));
 }
 
@@ -28,9 +80,12 @@ export const nazevAkce = (a: CollectionEntry<'akce'>, lang: Jazyk) => (lang === 
 export const poznamkaAkce = (a: CollectionEntry<'akce'>, lang: Jazyk) => (lang === 'pl' && a.data.note_pl) || a.data.note;
 export const mistoAkce = (a: CollectionEntry<'akce'>, lang: Jazyk) => misto(lang, a.data.place);
 
-/** Má aktualita text v daném jazyce? Čeština vždy; polština jen s vyplněným polským nadpisem. */
-export const prelozena = (p: CollectionEntry<'aktuality'>, lang: Jazyk) => lang === 'cs' || !!p.data.title_pl;
-export const nazevAktuality = (p: CollectionEntry<'aktuality'>, lang: Jazyk) => (lang === 'pl' && p.data.title_pl) || p.data.title;
+/** Má aktualita text v daném jazyce? Čeština vždy; polština podle Zprava.pl. */
+export const prelozena = (p: Zprava, lang: Jazyk) => lang === 'cs' || p.pl;
+type SNazvem = { data: { title: string; title_pl?: string } };
+export const nazevAktuality = (p: SNazvem, lang: Jazyk) => (lang === 'pl' && p.data.title_pl) || p.data.title;
+/** Nadpis je česky (na polském webu chybí polský nadpis) – pro atribut lang. */
+export const nazevCesky = (p: SNazvem, lang: Jazyk) => lang === 'pl' && !p.data.title_pl;
 
 /** Stálá stránka v daném jazyce (polská ze složky pl/), jinak česká. */
 export async function stranka(id: string, lang: Jazyk) {
@@ -39,8 +94,18 @@ export async function stranka(id: string, lang: Jazyk) {
   return s;
 }
 
-/** Cesty k detailům aktualit (sdílí česká i polská stránka). */
+/** Cesty k detailům aktualit (sdílí česká i polská stránka). Stránkování prochází i pozvánky u akcí. */
 export async function cestyAktualit() {
   const posty = await aktuality();
-  return posty.map((post, i) => ({ params: { id: post.id }, props: { post, novejsi: posty[i - 1], starsi: posty[i + 1] } }));
+  const entries = new Map((await getCollection('aktuality')).map((e) => [e.id, e]));
+  return posty.flatMap((z, i) => {
+    const post = z.cesta.startsWith('/aktuality/') && entries.get(z.id);
+    return post ? [{ params: { id: z.id }, props: { post, zprava: z, novejsi: posty[i - 1], starsi: posty[i + 1] } }] : [];
+  });
+}
+
+/** Cesty k detailům akcí (sdílí česká i polská stránka). Stránkování podle data akce. */
+export async function cestyAkci() {
+  const { all } = await akce();
+  return all.map((a, i) => ({ params: { id: a.id }, props: { a, drivejsi: all[i - 1], pozdejsi: all[i + 1] } }));
 }

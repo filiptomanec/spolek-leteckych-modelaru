@@ -3,22 +3,21 @@ import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import PageHead from '../../components/PageHead.astro';
 import type { CollectionEntry } from 'astro:content';
-import { cestyAktualit, nazevAktuality, prelozena } from '../../lib/obsah';
+import { cestyAktualit, nazevAktuality, nazevCesky, prelozena, type Zprava } from '../../lib/obsah';
 import { datumKratce, isoDen } from '../../lib/datum';
 import { jazyk, odkaz, slovnik, kategorie } from '../../i18n';
 
 // Stejné cesty používá polská verze (src/pages/pl/aktuality/[id].astro).
 export const getStaticPaths = cestyAktualit;
 
-type P = CollectionEntry<'aktuality'>;
-const { post, novejsi, starsi } = Astro.props as { post: P; novejsi?: P; starsi?: P };
+const { post, zprava, novejsi, starsi } = Astro.props as { post: CollectionEntry<'aktuality'>; zprava: Zprava; novejsi?: Zprava; starsi?: Zprava };
 const { Content } = await render(post);
 const { date, author, image } = post.data;
 const lang = jazyk(Astro.url);
 const t = slovnik(lang);
 const title = nazevAktuality(post, lang);
 const category = kategorie(lang, post.data.category);
-const cesky = !prelozena(post, lang);
+const cesky = !prelozena(zprava, lang);
 const htmlPl = lang === 'pl' ? post.data.body_pl_html : undefined;
 ---
 
@@ -36,8 +35,8 @@ const htmlPl = lang === 'pl' ? post.data.body_pl_html : undefined;
       </a>
     )}
     <nav class="pager" aria-label={t.dalsiAktuality}>
-      {novejsi ? <a href={odkaz(lang, `/aktuality/${novejsi.id}/`)}>← {nazevAktuality(novejsi, lang)}</a> : <span></span>}
-      {starsi && <a href={odkaz(lang, `/aktuality/${starsi.id}/`)}>{nazevAktuality(starsi, lang)} →</a>}
+      {novejsi ? <a href={odkaz(lang, novejsi.cesta)} lang={nazevCesky(novejsi, lang) ? 'cs' : undefined}>← {nazevAktuality(novejsi, lang)}</a> : <span></span>}
+      {starsi && <a href={odkaz(lang, starsi.cesta)} lang={nazevCesky(starsi, lang) ? 'cs' : undefined}>{nazevAktuality(starsi, lang)} →</a>}
     </nav>
   </article>
 </Layout>

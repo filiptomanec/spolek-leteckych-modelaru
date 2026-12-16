@@ -1,0 +1,9 @@
+---
+// Polská verze stránky akce: stejné cesty i stránka jako česká, texty podle adresy /pl/.
+import Stranka from '../../akce/[id].astro';
+import { cestyAkci } from '../../../lib/obsah';
+
+export const getStaticPaths = cestyAkci;
+---
+
+<Stranka {...Astro.props} />

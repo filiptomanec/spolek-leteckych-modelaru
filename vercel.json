@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/aktuality/2026-12-11-novorocni-setkani-1-1-2027", "destination": "/akce/2027-01-01-novorocni-setkani/", "permanent": true },
+    { "source": "/aktuality/2026-12-11-novorocni-setkani-1-1-2027/", "destination": "/akce/2027-01-01-novorocni-setkani/", "permanent": true },
+    { "source": "/pl/aktuality/2026-12-11-novorocni-setkani-1-1-2027", "destination": "/pl/akce/2027-01-01-novorocni-setkani/", "permanent": true },
+    { "source": "/pl/aktuality/2026-12-11-novorocni-setkani-1-1-2027/", "destination": "/pl/akce/2027-01-01-novorocni-setkani/", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",

@@ -1,10 +1,10 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-import { datumKratce, isoDen } from '../lib/datum';
+import { datumKratce, isoDen, rozlozCas } from '../lib/datum';
 import { jazyk, odkaz, slovnik, kategorie } from '../i18n';
-import { nazevAktuality, prelozena } from '../lib/obsah';
+import { nazevAktuality, nazevCesky, prelozena, type Zprava } from '../lib/obsah';
 
-interface Props { post: CollectionEntry<'aktuality'> }
+/** Aktualita, nebo akce s pozvánkou (ta má navíc termín akce). */
+interface Props { post: Zprava }
 const { post } = Astro.props;
 const { date, image } = post.data;
 const lang = jazyk(Astro.url);
@@ -13,7 +13,10 @@ const title = nazevAktuality(post, lang);
 const category = kategorie(lang, post.data.category);
 // Bez polského překladu se na polském webu ukáže čeština s poznámkou.
 const cesky = !prelozena(post, lang);
-const href = odkaz(lang, `/aktuality/${post.id}/`);
+const titleCs = nazevCesky(post, lang);
+const href = odkaz(lang, post.cesta);
+const c = post.start ? rozlozCas(post.start, lang) : undefined;
+const termin = c && `${c.den} ${c.day}. ${c.m}. ${c.y} · ${c.hh}:${String(c.mm).padStart(2, '0')}`;
 
 // Úryvek: první odstavec bez Markdownu, max ~170 znaků.
 const plain = ((lang === 'pl' && post.data.body_pl) || post.body || '')
@@ -32,14 +35,16 @@ const datum = datumKratce(date).replace(/\./g, '. ').trim();
     <div class="img"><img src={image} alt="" sizes="(min-width: 700px) 520px, 100vw" loading="lazy" decoding="async" /></div>
     <div class="body">
       <p class="mono">{t.vlozeno} <time datetime={isoDen(date)}>{datum}</time> · {category}{cesky && <> · <span lang="pl">{t.jenCesky}</span></>}</p>
-      <h3><a href={href} lang={cesky ? 'cs' : undefined}>{title}</a></h3>
+      <h3><a href={href} lang={titleCs ? 'cs' : undefined}>{title}</a></h3>
+      {termin && post.start && <p class="when"><time datetime={post.start}>{termin}</time></p>}
       {excerpt && <p class="ex" lang={cesky ? 'cs' : undefined}>{excerpt}</p>}
     </div>
   </article>
 ) : (
   <article class="card dark">
     <p class="mono">{t.vlozeno} <time datetime={isoDen(date)}>{datum}</time> · {category}{cesky && <> · <span lang="pl">{t.jenCesky}</span></>}</p>
-    <h3><a href={href} lang={cesky ? 'cs' : undefined}>{title}</a></h3>
+    <h3><a href={href} lang={titleCs ? 'cs' : undefined}>{title}</a></h3>
+      {termin && post.start && <p class="when"><time datetime={post.start}>{termin}</time></p>}
     {excerpt && <p class="ex" lang={cesky ? 'cs' : undefined}>{excerpt}</p>}
     <span class="btn btn--yellow btn--small" aria-hidden="true">{t.cistDal}</span>
   </article>
@@ -56,6 +61,9 @@ const datum = datumKratce(date).replace(/\./g, '. ').trim();
   /* celá karta je klikací */
   h3 a::after { content: ''; position: absolute; inset: 0; z-index: 1; }
   .ex { margin: 0; text-wrap: pretty; }
+  .when { margin: 0; font-weight: 600; font-size: 1.0625rem; }
+  .when time::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--yellow); vertical-align: 1px; }
+  .photo .when time::before { background: var(--hover-light); }
 
   .photo { background: #fff; color: var(--deep); }
   .img { overflow: hidden; background: var(--soft); }
