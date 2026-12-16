@@ -11,7 +11,8 @@ const VTIMEZONE = [
   'END:VTIMEZONE',
 ];
 
-const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+// Konce řádků (i samotné CR) → \n, ostatní řídicí znaky pryč, aby text nemohl založit novou vlastnost.
+const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n?|\n/g, '\\n').replace(/[\u0000-\u001f\u007f]/g, '');
 const local = (start: string) => start.replace(/[-:]/g, '') + '00';
 
 function konec(start: string) {

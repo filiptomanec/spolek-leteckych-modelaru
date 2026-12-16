@@ -2,6 +2,10 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import type { Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { jeAdresaObrazku } from './lib/bezpecnost.mjs';
+
+/** Cesta k obrázku z CMS: /media/… nebo https://, nic jiného (např. javascript:). */
+const obrazek = z.string().refine(jeAdresaObrazku, 'Obrázek musí být soubor na webu (/media/…) nebo https:// adresa');
 
 // Data se zapisují z CMS (public/admin/config.yml). Při změně polí uprav obojí.
 // Pole *_pl jsou nepovinné polské překlady (web /pl/); bez nich se ukáže čeština.
@@ -18,6 +22,8 @@ function sPolstinou(base: string): Loader {
       ...ctx,
       parseData: async (props) => {
         const data = await ctx.parseData(props);
+        // body_pl_html smí vzniknout jen tady z Markdownu, nikdy přímo z frontmatteru (vkládá se jako HTML).
+        delete (data as { body_pl_html?: unknown }).body_pl_html;
         const md = (data as { body_pl?: unknown }).body_pl;
         if (typeof md === 'string' && md.trim()) Object.assign(data, { body_pl_html: (await ctx.renderMarkdown(md)).html });
         return data;
@@ -37,7 +43,7 @@ const aktuality = defineCollection({
     date: z.coerce.date(),
     category: z.enum(['Pozvánka', 'Brigáda', 'Schůze', 'Informace']).default('Informace'),
     author: z.string().optional(),
-    image: z.string().optional(),
+    image: obrazek.optional(),
     draft: z.boolean().default(false),
   }),
 });
@@ -66,7 +72,7 @@ const galerie = defineCollection({
     title: z.string(),
     title_pl: z.string().optional(),
     date: z.coerce.date(),
-    images: z.array(z.object({ src: z.string(), alt: z.string().default(''), alt_pl: z.string().optional() })).default([]),
+    images: z.array(z.object({ src: obrazek, alt: z.string().default(''), alt_pl: z.string().optional() })).default([]),
   }),
 });
 
