@@ -6,11 +6,19 @@ import { akce } from '../../lib/obsah';
 
 const { nadchazejici, probehle } = await akce();
 import { akceLd } from '../../lib/jsonld';
+// Odběr (ne jednorázový import): kalendář v telefonu si soubor sám obnovuje, takže změna termínu na webu se propíše.
+const ics = new URL('/akce.ics', Astro.site!);
+const webcal = `webcal://${ics.host}${ics.pathname}`;
+const google = `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`;
 ---
 
 <Layout jsonLd={akceLd(nadchazejici, Astro.site!)} title="Akce klubu" description="Kalendář akcí a událostí Spolku leteckých modelářů.">
   <PageHead label="Akce klubu" title="Kalendář akcí">
-    <p class="sub in"><a class="btn btn--yellow" href="/akce.ics">Přidat všechny akce do kalendáře v telefonu</a></p>
+    <p class="sub in">
+      <a class="btn btn--yellow" href={webcal}>Odebírat kalendář akcí</a>
+      <a class="btn btn--line" href={google} target="_blank" rel="noopener">Odebírat v Google Kalendáři ↗</a>
+    </p>
+    <p class="pozn in">Změny termínů se do kalendáře v telefonu propíšou samy.</p>
   </PageHead>
 
   <section class="wrap block">
@@ -27,7 +35,8 @@ import { akceLd } from '../../lib/jsonld';
 </Layout>
 
 <style>
-  .sub { margin: 6px 0 0; animation-delay: .25s; }
+  .sub { margin: 6px 0 0; animation-delay: .25s; display: flex; flex-wrap: wrap; gap: 12px; }
+  .pozn { margin: 12px 0 0; font-size: 1rem; color: var(--mint); animation-delay: .3s; }
   .block { padding-top: clamp(48px, 6vw, 80px); }
   .block h2 { margin: 0 0 20px; }
 </style>

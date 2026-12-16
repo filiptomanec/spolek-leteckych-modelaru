@@ -90,6 +90,8 @@ const year = new Date().getFullYear();
             <a class="btn btn--yellow btn--small" style={`--i:${nav.length}`} href="/kontakt/" aria-current={path.startsWith('/kontakt/') ? 'page' : undefined}>Kontakt</a>
           </nav>
         </details>
+        <!-- Zavřít menu na mobilu hned při načítání, ne až po hlavním skriptu (jinak na pomalejším telefonu na chvíli bliklo otevřené). Bez JS zůstane otevřené. -->
+        <script is:inline>if(!matchMedia('(min-width: 67.5625em)').matches)document.currentScript.previousElementSibling.open=false</script>
       </div>
     </header>
 
