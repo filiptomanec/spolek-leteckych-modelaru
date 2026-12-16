@@ -159,3 +159,13 @@ h1, h2, h3, h4, p, li, dd, dt, a { overflow-wrap: break-word; }
 .pauza .motion-toggle--ico .ico { border-width: 5.5px 0 5.5px 9px; margin-left: 3px; }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pauza .motion-toggle .ico { border-width: 6px 0 6px 10px; border-color: transparent transparent transparent currentColor; }
+
+/* Počítač: celý web v měřítku 90 % (jako zoom prohlížeče 90 %), velký nadpis na úvodu 75 % (viz Hero.astro).
+   Mobil a tablet beze změny. Kdo potřebuje větší písmo, zvětší si stránku v prohlížeči (Ctrl/Cmd +). */
+@media (min-width: 67.5625em) {
+  html { zoom: .9; }
+  /* náhled fotky přes celou obrazovku: vyrušit zmenšení, jinak by překryv nepokryl celé okno */
+  dialog { zoom: calc(1 / .9); }
+  /* velké nadpisy a velká čísla ještě menší: 0,9 × 0,833 = 75 % */
+  .h1, .h2, .foot-name { zoom: .8333; }
+}

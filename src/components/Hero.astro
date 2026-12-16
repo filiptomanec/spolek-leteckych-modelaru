@@ -102,6 +102,8 @@ const [h1a, h1b, h1c] = t.heroH1;
     animation-delay: .1s; overflow-wrap: anywhere;
   }
   h1 span { color: var(--yellow); }
+  /* na počítači je celý web v měřítku 90 %, nadpis ještě menší: 0,9 × 0,833 = 75 % */
+  @media (min-width: 67.5625em) { h1 { zoom: .8333; } }
   /* Polský nadpis má delší slova („Stowarzyszenie“), menší písmo zabrání dělení uprostřed slova. */
   h1.dlouhy { font-size: clamp(min(3.25rem, 13vw), 9vw, 8.5rem); overflow-wrap: normal; }
   .text { margin: 0; max-width: 36rem; font-size: 1.3125rem; line-height: 1.5; color: var(--soft); animation-delay: .25s; text-wrap: pretty; }

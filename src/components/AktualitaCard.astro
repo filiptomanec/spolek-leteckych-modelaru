@@ -80,4 +80,6 @@ const datum = datumKratce(date).replace(/\./g, '. ').trim();
   .dark .ex { font-size: 1.125rem; color: var(--soft); }
   .dark .btn { margin-top: auto; align-self: flex-start; }
   .dark:hover .btn { transform: translateY(-3px); box-shadow: 0 10px 0 rgba(0, 0, 0, .25); }
+  /* na počítači 75 % (web je v měřítku 90 %, viz global.css) */
+  @media (min-width: 67.5625em) { .dark h3 { zoom: .8333; } }
 </style>

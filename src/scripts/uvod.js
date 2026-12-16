@@ -525,7 +525,8 @@ export function uvod(area) {
   };
   let fl = -1, fr = -1;
   const fit = () => {
-    const z = parseFloat(getComputedStyle(area).zoom) || 1;
+    // skutečné zvětšení plánku (jeho zoom i zoom celé stránky na počítači): plánek má v CSS šířku 340 px
+    const z = area.getBoundingClientRect().width / 340 || 1;
     const ar = area.getBoundingClientRect(), wr = wrap.getBoundingClientRect(), ws = getComputedStyle(wrap);
     let lb = wr.left + parseFloat(ws.paddingLeft);
     const rb = wr.right - parseFloat(ws.paddingRight);

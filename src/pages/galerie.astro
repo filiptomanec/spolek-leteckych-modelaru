@@ -166,6 +166,8 @@ const popis = (a: (typeof vse)[number]) => (pl && a.data.popis_pl) || a.data.pop
     .lb-prev { left: calc(50% - 60px); }
     .lb-next { right: calc(50% - 60px); }
   }
+  /* na počítači 75 % (web je v měřítku 90 %, viz global.css) */
+  @media (min-width: 67.5625em) { .year-h { zoom: .8333; } }
 </style>
 
 <script>
