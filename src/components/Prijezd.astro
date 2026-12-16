@@ -39,21 +39,57 @@ const [lon, lat] = (new URL(kontakt.mapUrl).searchParams.get('center') ?? '18.37
     </div>
   ))}
   <div class="cil">
-    <!-- Na telefonu otevře aplikaci Mapy.com a spustí navigaci (navigate=true), jinak plánovač tras na webu. -->
-    <a class="btn btn--yellow navigace" href={`https://mapy.com/fnc/v1/route?mapset=traffic&end=${lon},${lat}&routeType=car_fast&navigate=true`} target="_blank" rel="noopener">Navigovat v Mapy.com ↗</a>
-    <p class="gps">GPS {kontakt.gps}</p>
+    <!-- Na telefonu otevře aplikaci Mapy.com a spustí navigaci (navigate=true), jinak plánovač tras na webu.
+         Aplikace na iPhonu bez startu navigaci nespustí, proto skript po klepnutí doplní aktuální polohu
+         jako start (s povolením uživatele). Bez polohy nebo bez JS se otevře jen cíl. -->
+    <a class="btn btn--yellow navigace" data-navigace href={`https://mapy.com/fnc/v1/route?mapset=traffic&end=${lon},${lat}&routeType=car_fast&navigate=true`} target="_blank" rel="noopener"><span data-nav-label>Navigovat v Mapy.com ↗</span></a>
+    <p class="gps">GPS {kontakt.gps}<span class="nav-pozn">Navigace vyjede z místa, kde právě jste. Po klepnutí proto povolte zjištění polohy.</span></p>
   </div>
-  <div class="mapa" data-mapa>
-    <iframe
-      title="Mapa okolí letiště s vyznačenou polohou"
-      src={`https://maps.google.com/maps?q=${lat},${lon}&z=14&hl=cs&output=embed`}
-      loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-    <button type="button" class="mapa-kryt" data-mapa-kryt>Klepnutím mapu posunete a přiblížíte</button>
-  </div>
+  <!-- Statická mapka (návrh z Claude Design, podklad © přispěvatelé OpenStreetMap). Nic nenačítá z cizích serverů. -->
+  <figure class="mapa">
+    <a href="/img/mapka-prijezdu-2400.webp" class="mapa-odkaz">
+      <img
+        src="/img/mapka-prijezdu-1200.webp"
+        srcset="/img/mapka-prijezdu-800.webp 800w, /img/mapka-prijezdu-1200.webp 1200w, /img/mapka-prijezdu-2400.webp 2400w"
+        sizes="(min-width: 67.5em) 1100px, 100vw"
+        width="1200" height="1033" loading="lazy" decoding="async"
+        alt="Mapka příjezdu: z Ostravy po D1 a exitem Nový Bohumín, z Karviné a Orlové po hlavní silnici, obojí na kruhový objezd s výjezdem na Bohumín-Nová Ves. Dál po Opletalově do ulice Martinovská, před statkem doleva na polní cestu, přes most nad dálnicí D1 až k letišti." />
+    </a>
+    <figcaption>Mapku zvětšíte klepnutím. Mapová data © <a href="https://www.openstreetmap.org/copyright">přispěvatelé OpenStreetMap</a>.</figcaption>
+  </figure>
 </div>
 
 <script>
-  document.querySelectorAll('[data-mapa-kryt]').forEach((b) => b.addEventListener('click', () => b.closest('[data-mapa]')?.classList.add('aktivni')));
+  // Navigace: doplní aktuální polohu jako start, aby aplikace Mapy.com mohla hned navigovat.
+  document.querySelectorAll<HTMLAnchorElement>('[data-navigace]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      if (!('geolocation' in navigator) || a.dataset.start) return;
+      e.preventDefault();
+      const label = a.querySelector('[data-nav-label]');
+      const puvodni = label?.textContent ?? '';
+      if (label) label.textContent = 'Zjišťuji polohu…';
+      a.setAttribute('aria-busy', 'true');
+      let hotovo = false;
+      const jdi = (start?: string) => {
+        if (hotovo) return;
+        hotovo = true;
+        if (start) {
+          const u = new URL(a.href);
+          u.searchParams.set('start', start);
+          a.href = u.toString();
+          a.dataset.start = '1';
+        }
+        if (label) label.textContent = puvodni;
+        a.removeAttribute('aria-busy');
+        window.location.href = a.href;
+      };
+      navigator.geolocation.getCurrentPosition(
+        (p) => jdi(`${p.coords.longitude.toFixed(6)},${p.coords.latitude.toFixed(6)}`),
+        () => jdi(),
+        { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 },
+      );
+    });
+  });
   // Bez JavaScriptu jsou vidět obě trasy pod sebou; se skriptem se přepínají tlačítky.
   document.querySelectorAll<HTMLElement>('[data-prijezd]').forEach((box) => {
     const tabs = [...box.querySelectorAll<HTMLButtonElement>('[data-tab]')];
@@ -85,16 +121,12 @@ const [lon, lat] = (new URL(kontakt.mapUrl).searchParams.get('center') ?? '18.37
   li::marker { font-family: var(--cond); font-weight: 800; }
   .cil { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
   .navigace { text-align: center; }
+  .navigace[aria-busy='true'] { opacity: .75; cursor: progress; }
+  .nav-pozn { display: block; margin-top: 4px; font-size: 0.9375rem; color: var(--moss); }
   .gps { margin: 0; font-size: 1rem; }
   .gps a { font-weight: 600; text-underline-offset: 4px; }
-  /* Mapa: dokud ji uživatel neaktivuje, nepřebírá scroll stránky (kolečko ani tah prstem). */
-  .mapa { position: relative; border-radius: var(--r); overflow: hidden; background: var(--soft); border: 2px solid var(--line-light); }
-  .mapa iframe { display: block; width: 100%; height: clamp(300px, 46vw, 460px); border: 0; }
-  .mapa-kryt {
-    position: absolute; inset: 0; width: 100%; border: 0; cursor: pointer; background: transparent;
-    display: flex; align-items: flex-end; justify-content: center; padding: 16px;
-    font: 600 0.9375rem/1.3 var(--sans); color: transparent; transition: background .3s, color .3s;
-  }
-  .mapa-kryt:hover, .mapa-kryt:focus-visible { background: rgba(11, 46, 27, .35); color: var(--paper); }
-  .mapa.aktivni .mapa-kryt, :global(html:not(.js)) .mapa-kryt { display: none; }
+  .mapa { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .mapa-odkaz { display: block; border-radius: var(--r); overflow: hidden; border: 2px solid var(--line-light); background: #EEF1EA; }
+  .mapa img { display: block; width: 100%; height: auto; }
+  .mapa figcaption { font-size: 0.9375rem; color: var(--moss); }
 </style>
