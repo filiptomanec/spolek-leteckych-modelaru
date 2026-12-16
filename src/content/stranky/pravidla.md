@@ -39,7 +39,7 @@ a) sms zprávy členům klubu , whatsapp skupina
 
 b) e-mailové zprávy členům klubu
 
-c) informace vyvěšená na webu spolku Leteckých modelářů (https://www.modelklub-orlova.cz)
+c) informace vyvěšená na webu spolku Leteckých modelářů (https://spolekleteckychmodelaru.cz)
 
 ### 3.2 Osobní komunikace vedení Spolku leteckých modelářů a členské základny
 
@@ -98,7 +98,7 @@ systémů (část 9 této dokumentace), nebo individuálně.
 Informace k letovému prostoru včetně výškových a prostorových omezení Modelářského
 letiště Spolku leteckých modelářů v podobě zákresu Prostor DO1 -120m a DO2-300m.
 Modelářské letiště Spolku leteckých modelářů a bezpečnostní pravidla provozu jsou v
-platném znění vyvěšeny na webu : https://www.modelklub-orlova.cz .
+platném znění vyvěšeny na webu : https://spolekleteckychmodelaru.cz .
 Povolená maximální výška je 300 metrů v prostoru DO2, horizontální rozsah včetně okruhů
 pro vzlet a přistání je patrný z výše uvedeného zákresu prostor DO1 - Modelářské letiště
 (viz obr.).

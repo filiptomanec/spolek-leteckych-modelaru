@@ -10,7 +10,7 @@ Máme kontakty na polské a české modeláře, kteří jezdí každoročně na 
 
 V současné době děláme nábor nových členů do našeho klubu. Kdo by měl zájem, je možno se informovat na tel. +420 732 469 551, email: molinek.m@seznam.cz
 
-## Historie klubu Modelklub Orlová č. 10
+## Historie spolku
 
 Klub byl založen v roce 1997 na popud člena p. Milana Průchy, který po dohodě se mnou začal pátrat po vhodném pozemku.
 
