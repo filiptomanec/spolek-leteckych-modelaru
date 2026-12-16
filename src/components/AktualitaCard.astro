@@ -29,7 +29,7 @@ const datum = datumKratce(date).replace(/\./g, '. ').trim();
 
 {image ? (
   <article class="card photo">
-    <div class="img"><img src={image} alt="" loading="lazy" decoding="async" /></div>
+    <div class="img"><img src={image} alt="" sizes="(min-width: 700px) 520px, 100vw" loading="lazy" decoding="async" /></div>
     <div class="body">
       <p class="mono">{t.vlozeno} <time datetime={isoDen(date)}>{datum}</time> · {category}{cesky && <> · <span lang="pl">{t.jenCesky}</span></>}</p>
       <h3><a href={href} lang={cesky ? 'cs' : undefined}>{title}</a></h3>

@@ -23,7 +23,7 @@ const alba = (await getCollection('galerie')).sort((a, b) => b.data.date.getTime
           return (
           <li>
             <button type="button" class="thumb" data-full={img.src} data-alt={alt} aria-label={`${t.zvetsit}: ${alt || `${t.obrazek} ${i + 1}`}`}>
-              <img src={img.src} alt={alt} loading="lazy" decoding="async" />
+              <img src={img.src} alt={alt} sizes="(min-width: 700px) 360px, 100vw" loading="lazy" decoding="async" />
             </button>
             {alt && <span class="cap">{alt}</span>}
           </li>

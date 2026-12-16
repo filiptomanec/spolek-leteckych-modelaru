@@ -32,7 +32,7 @@ const htmlPl = lang === 'pl' ? post.data.body_pl_html : undefined;
     {htmlPl ? <div class="prose" set:html={htmlPl} /> : <div class="prose" lang={cesky ? 'cs' : undefined}><Content /></div>}
     {image && (
       <a class="poster" href={image}>
-        <img src={image} alt={`${t.plakat}: ${title}`} loading="lazy" decoding="async" />
+        <img src={image} alt={`${t.plakat}: ${title}`} sizes="(min-width: 840px) 760px, 100vw" loading="lazy" decoding="async" />
       </a>
     )}
     <nav class="pager" aria-label={t.dalsiAktuality}>

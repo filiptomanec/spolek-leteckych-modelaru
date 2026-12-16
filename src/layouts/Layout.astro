@@ -164,6 +164,8 @@ const year = new Date().getFullYear();
         </div>
       </div>
     </footer>
+    <!-- Fotky jsou WebP (astro.config.mjs, webpObrazky). Safari 13 a starší WebP neumí: tam se vrátí původní JPG/PNG podle data-ext. -->
+    <script is:inline>if(!(window.CSS&&CSS.supports&&CSS.supports('selector(:is(a))'))){[].forEach.call(document.querySelectorAll('[data-ext]'),function(e){var x='.'+e.getAttribute('data-ext');e.removeAttribute('srcset');['src','href','data-full'].forEach(function(a){var v=e.getAttribute(a);if(v&&/\.webp$/.test(v))e.setAttribute(a,v.replace(/\.webp$/,x))})})}</script>
     <!-- Vercel Web Analytics: návštěvnost bez cookies, skript i data jdou přes vlastní doménu (/_vercel/insights). -->
     <Analytics />
   </body>

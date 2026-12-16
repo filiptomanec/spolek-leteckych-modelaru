@@ -1,8 +1,8 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import { readdir, stat, writeFile } from 'node:fs/promises';
+import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { join, extname } from 'node:path';
+import { join, extname, relative, sep } from 'node:path';
 import sharp from 'sharp';
 import sitemap from '@astrojs/sitemap';
 
@@ -46,6 +46,85 @@ function zmensitFotky() {
   };
 }
 
+/**
+ * Všechny fotky z /media se na webu načítají jako WebP (o 60–80 % menší než JPG), aby web byl rychlý i na pomalém internetu.
+ * Po sestavení se ke každému JPG/PNG v dist/media vytvoří:
+ *   název.webp                  – max. 1600 px (zvětšení v galerii, odkazy na plnou velikost),
+ *   název-400/-800/-1200.webp   – menší velikosti; <img> je dostane přes srcset a prohlížeč si vybere podle
+ *                                 šířky displeje (sizes v šabloně, jinak celá šířka).
+ * V HTML se odkazy na /media/*.jpg|png v src, href a data-full přepíšou na .webp a prvek dostane data-ext s původní příponou;
+ * <img> navíc dostane width/height, aby se místo pro obrázek vyhradilo dřív, než se stáhne.
+ * Originály zůstávají vedle: sdílení na sociálních sítích (og:image) a JSON-LD je dál používají, a skript v Layout.astro
+ * na ně přepne prohlížeče bez WebP (Safari 13 a starší). Nové fotky nahrané přes správu webu se převedou samy.
+ */
+function webpObrazky() {
+  const VELKY = 1600;
+  const MENSI = [400, 800, 1200];
+  const RASTR = /\.(jpe?g|png)$/i;
+  return {
+    name: 'webp-obrazky',
+    hooks: {
+      'astro:build:done': async ({ dir, logger }) => {
+        const koren = fileURLToPath(dir);
+        const projit = async (slozka) => {
+          let polozky = [];
+          try { polozky = await readdir(slozka, { withFileTypes: true }); } catch { return []; }
+          const vysledek = [];
+          for (const p of polozky) {
+            const cesta = join(slozka, p.name);
+            if (p.isDirectory()) vysledek.push(...(await projit(cesta)));
+            else vysledek.push(cesta);
+          }
+          return vysledek;
+        };
+        // 1) Převod fotek
+        let pred = 0, po = 0, pocet = 0;
+        const rozmery = new Map(); // /media/…/nazev → [šířka, výška] velké WebP (pro width/height v <img>, ať stránka neposkakuje)
+        for (const cesta of (await projit(join(koren, 'media'))).filter((c) => RASTR.test(c))) {
+          const zaklad = cesta.replace(RASTR, '');
+          try {
+            const vstup = await sharp(cesta, { failOn: 'none' }).rotate().toBuffer();
+            for (const [max, cil] of [[VELKY, `${zaklad}.webp`], ...MENSI.map((m) => [m, `${zaklad}-${m}.webp`])]) {
+              const data = await sharp(vstup).resize(max, max, { fit: 'inside', withoutEnlargement: true })
+                .webp({ quality: 78, effort: 5 }).toBuffer();
+              await writeFile(cil, data);
+              if (max === VELKY) {
+                pred += (await stat(cesta)).size; po += data.length; pocet++;
+                const { width, height } = await sharp(data).metadata();
+                rozmery.set('/' + relative(koren, zaklad).split(sep).join('/'), [width, height]);
+              }
+            }
+          } catch (e) {
+            logger.warn(`${cesta}: WebP se nepodařilo vytvořit (${e instanceof Error ? e.message : e})`);
+          }
+        }
+        logger.info(`WebP: ${pocet} fotek, ${Math.round(pred / 1024)} kB → ${Math.round(po / 1024)} kB`);
+        // 2) Přepis odkazů v HTML (mimo správu webu /admin)
+        const odkaz = /(\s(?:src|href|data-full)=")(\/media\/[^"]+?)\.(jpe?g|png)"/gi;
+        let prepsano = 0;
+        for (const soubor of (await projit(koren)).filter((c) => c.endsWith('.html') && !c.includes(`${join(koren, 'admin')}`))) {
+          const html = await readFile(soubor, 'utf8');
+          const novy = html.replace(/<(img|a|button|div|figure)\b[^>]*>/gi, (tag, jmeno) => {
+            let ext = '';
+            let t = tag.replace(odkaz, (_, atr, cesta, pripona) => { ext ||= pripona; return `${atr}${cesta}.webp"`; });
+            if (!ext) return tag;
+            prepsano++;
+            if (jmeno.toLowerCase() === 'img' && !/\ssrcset=/i.test(t)) {
+              const src = t.match(/\ssrc="([^"]+)\.webp"/i);
+              const r = src && rozmery.get(src[1]);
+              if (r && !/\swidth=/i.test(t)) t = t.replace(/\ssrc="/i, ` width="${r[0]}" height="${r[1]}" src="`);
+              if (src) t = t.replace(/\ssrc="/i, ` srcset="${MENSI.map((m) => `${src[1]}-${m}.webp ${m}w`).join(', ')}, ${src[1]}.webp ${VELKY}w" src="`);
+            }
+            return t.replace(/\s*(\/?)>$/, ` data-ext="${ext}"$1>`);
+          });
+          if (novy !== html) await writeFile(soubor, novy);
+        }
+        logger.info(`WebP: přepsáno ${prepsano} odkazů v HTML`);
+      },
+    },
+  };
+}
+
 // https://astro.build/config
 export default defineConfig({
   // Hlavní adresa webu (doména připojená ve Vercelu 16. 12. 2026; www přesměrovává sem).
@@ -53,5 +132,5 @@ export default defineConfig({
   site: 'https://spolekleteckychmodelaru.cz',
   trailingSlash: 'ignore',
   // Polská verze webu je pod /pl/ se stejnými adresami (src/i18n.ts); sitemap k nim doplní hreflang.
-  integrations: [sitemap({ i18n: { defaultLocale: 'cs', locales: { cs: 'cs-CZ', pl: 'pl-PL' } } }), zmensitFotky()],
+  integrations: [sitemap({ i18n: { defaultLocale: 'cs', locales: { cs: 'cs-CZ', pl: 'pl-PL' } } }), zmensitFotky(), webpObrazky()],
 });
