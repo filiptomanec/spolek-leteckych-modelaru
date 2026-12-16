@@ -2,8 +2,7 @@
 import web from '../data/web.json';
 
 const { label, text } = web.hero;
-// Silueta RC modelu shora (letí nahoru po dráze, pod ním rozmazaný stín).
-const model = 'M50 6c4 0 6 8 6 18v46c0 10-3 22-6 26-3-4-6-16-6-26V24c0-10 2-18 6-18zM4 34h92q3 0 3 4v8q0 3-3 3H4q-3 0-3-3v-8q0-4 3-4zM32 80h36q2 0 2 3v5q0 2-2 2H32q-2 0-2-2v-5q0-3 2-3z';
+const faze = ['Termika', 'Akrobacie', 'Okruh'];
 ---
 
 <section class="hero stripes">
@@ -20,8 +19,14 @@ const model = 'M50 6c4 0 6 8 6 18v46c0 10-3 22-6 26-3-4-6-16-6-26V24c0-10 2-18 6
 
     <div class="in plan">
     <figure>
-      <button type="button" class="motion-toggle motion-toggle--ico" aria-pressed="false" data-motion><span class="ico" aria-hidden="true"></span><span class="sr" data-motion-label>Zastavit animace</span></button>
-      <div class="area" role="img" aria-label="Plán letiště shora podle situačního plánku: vzletová a přistávací plocha 252 × 50 metrů, příjezdová komunikace, stojánka modelů s ochrannou sítí, prostor pro diváky, parkoviště P1 pro piloty a P2 pro diváky, stožár s kamerovým systémem a větrným rukávem">
+      <!-- Ovládání nad plánkem (nikdy nepřekrývá kresbu): pauza všech animací a skok na ukázku. -->
+      <div class="ctrl">
+        <button type="button" class="motion-toggle motion-toggle--ico" aria-pressed="false" data-motion><span class="ico" aria-hidden="true"></span><span class="sr" data-motion-label>Zastavit animace</span></button>
+        <div class="faze" role="group" aria-label="Ukázky v animaci" data-faze hidden>
+          {faze.map((f) => <button type="button" aria-label={`Přejít na ukázku: ${f}`}><i><b></b></i>{f}</button>)}
+        </div>
+      </div>
+      <div class="area" data-uvod role="img" aria-label="Plán letiště shora podle situačního plánku: vzletová a přistávací plocha 252 × 50 metrů, příjezdová komunikace, stojánka modelů s ochrannou sítí, prostor pro diváky, parkoviště P1 pro piloty a P2 pro diváky, stožár s kamerovým systémem a větrným rukávem. Animace plánek natočí do prostoru a ve smyčce ukáže tři ukázky: větroň krouží v termickém proudu pod kupovitým mrakem a stoupá, motorový model předvede přemet a nakonec letí letový okruh – vzlet proti větru, okruh na straně od diváků a přistání proti větru.">
         <div class="road"></div>
         <div class="crowd"></div>
         <div class="park p1">P<sub>1</sub></div>
@@ -39,11 +44,34 @@ const model = 'M50 6c4 0 6 8 6 18v46c0 10-3 22-6 26-3-4-6-16-6-26V24c0-10 2-18 6
         <div class="dim-v-label">252 m</div>
         <div class="dim-h"><div></div></div>
         <div class="dim-h-label">50 m</div>
-        <!-- Letadlo až za kótami, aby přes ně létalo (vyšší vrstva). -->
-        <div class="sky" aria-hidden="true">
-          <svg class="shade loop" viewBox="0 0 100 100"><path d={model} fill="#04170C" /></svg>
-          <svg class="plane loop" viewBox="0 0 100 100"><path d={model} fill="#FFD60A" /></svg>
-        </div>
+        <!-- 3D scéna: kreslí ji src/scripts/uvod.js. V čase 0 vypadá stejně jako HTML plánek výše,
+             který zůstává pro verzi bez JS a pro omezený pohyb. -->
+        <svg class="scene" viewBox="0 0 340 800" aria-hidden="true" focusable="false" data-scene>
+          <defs>
+            <pattern id="uv-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="9" fill="#F2F4EE" fill-opacity=".1" /></pattern>
+            <linearGradient id="uv-col" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFD60A" stop-opacity="0" /><stop offset=".18" stop-color="#FFD60A" stop-opacity=".13" /><stop offset=".75" stop-color="#FFD60A" stop-opacity=".07" /><stop offset="1" stop-color="#FFD60A" stop-opacity="0" /></linearGradient>
+            <radialGradient id="uv-heat"><stop offset="0" stop-color="#FFD60A" stop-opacity=".22" /><stop offset="1" stop-color="#FFD60A" stop-opacity="0" /></radialGradient>
+            <filter id="uv-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" /></filter>
+            <filter id="uv-blur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6" /></filter>
+            <linearGradient id="uv-fv" x1="0" y1="0" x2="0" y2="1"><stop data-k="fv0" offset="0" stop-color="#fff" /><stop data-k="fva" offset="0" stop-color="#fff" /><stop data-k="fvb" offset="1" stop-color="#fff" /><stop data-k="fv1" offset="1" stop-color="#fff" /></linearGradient>
+            <linearGradient id="uv-fh" x1="0" y1="0" x2="1" y2="0"><stop data-k="fh0" offset="0" stop-color="#fff" /><stop data-k="fhc" offset="0" stop-color="#fff" /><stop data-k="fhd" offset="1" stop-color="#fff" /><stop data-k="fh1" offset="1" stop-color="#fff" /></linearGradient>
+            <mask id="uv-mv" maskUnits="userSpaceOnUse" x="0" y="0" width="340" height="800"><rect width="340" height="800" fill="url(#uv-fv)" /></mask>
+            <mask id="uv-mh" maskUnits="userSpaceOnUse" x="0" y="0" width="340" height="800"><rect width="340" height="800" fill="url(#uv-fh)" /></mask>
+          </defs>
+          <g mask="url(#uv-mv)"><g mask="url(#uv-mh)">
+            <g data-k="gnd"></g>
+            <g data-k="txt"></g>
+            <g data-k="th1"><path data-k="field" fill="#04170C" fill-opacity=".3" filter="url(#uv-soft)" /><path data-k="heat" fill="url(#uv-heat)" /></g>
+            <path data-k="sh" fill="#04170C" filter="url(#uv-blur)" />
+            <g data-k="th2"><path data-k="col" fill="url(#uv-col)" /><path data-k="sink" fill="none" stroke="#BFD3C4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity=".55" /></g>
+            <g data-k="obj"></g>
+            <g data-k="cl"></g>
+            <path data-k="rise" fill="none" stroke="#FFD60A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <path data-k="wind" fill="none" stroke="#F2F4EE" stroke-width="1.1" stroke-linecap="round" stroke-opacity=".38" />
+            <g data-k="trail" fill="none" stroke="#FFD60A" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></g>
+            <g data-k="pl" stroke-width=".6" stroke-linejoin="round"></g>
+          </g></g>
+        </svg>
       </div>
       <figcaption>
         <span><i class="k-stand"></i>Stojánka modelů</span>
@@ -59,10 +87,12 @@ const model = 'M50 6c4 0 6 8 6 18v46c0 10-3 22-6 26-3-4-6-16-6-26V24c0-10 2-18 6
 <style>
   .hero { background-color: var(--bg); }
   .grid {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 48px;
+    display: flex; flex-wrap: wrap; align-items: flex-start; gap: 48px;
     padding-top: clamp(12px, 3vw, 36px); padding-bottom: clamp(64px, 8vw, 96px);
   }
   .copy { flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+  /* Štítek nahoře má výšku tlačítka pauzy, takže leží na stejné úrovni jako řádek ovládání vedle plánku. */
+  .copy > .mono:first-child { min-height: 40px; display: flex; align-items: center; }
   h1 {
     margin: 0; font-family: var(--cond); font-weight: 900; text-transform: uppercase;
     font-size: clamp(min(3.625rem, 15vw), 12.2vw, 11rem); line-height: 1.04; letter-spacing: -.005em;
@@ -77,6 +107,25 @@ const model = 'M50 6c4 0 6 8 6 18v46c0 10-3 22-6 26-3-4-6-16-6-26V24c0-10 2-18 6
      prostor pro diváky, P1 vedle stojánky, P2 jižně za plochou, stožár s rukávem nad P1.
      Pevná kresba 340 × 800 px, na menších displejích se zmenší přes zoom. */
   .plan figure { position: relative; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+  /* Řádek ovládání nad plánkem: pauza + ukazatel fáze (klikem skok na ukázku). */
+  .plan figure { width: 100%; }
+  .ctrl { align-self: stretch; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px; margin-bottom: -6px; }
+  .ctrl .motion-toggle--ico { position: relative; flex: none; }
+  .faze { display: flex; flex-wrap: wrap; font: 500 0.6875rem/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+  .faze[hidden] { display: none; }
+  .faze button {
+    display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 8px 0 4px; border: 0; background: none;
+    color: var(--mint); font: inherit; letter-spacing: inherit; text-transform: inherit; opacity: .62; cursor: pointer;
+    transition: opacity .3s, color .3s;
+  }
+  .faze button:hover, .faze button.on { opacity: 1; color: var(--paper); }
+  .faze button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; opacity: 1; }
+  .faze i { position: relative; display: block; width: 14px; height: 2px; background: rgba(191, 211, 196, .4); overflow: hidden; }
+  .faze b { position: absolute; inset: 0; background: var(--yellow); transform: scaleX(0); transform-origin: 0 50%; }
+  /* 3D scéna: zapne ji skript, pak nahradí HTML plánek (ten zůstane v DOM kvůli rozměrům). */
+  .scene { display: none; left: 0; top: 0; width: 340px; height: 800px; overflow: hidden; }
+  .area.is-3d > .scene { display: block; }
+  .area.is-3d > :not(.scene) { visibility: hidden; }
   .plan { flex: 1 1 340px; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 22px; animation-delay: .3s; }
   .area { position: relative; width: 340px; height: 800px; }
   .area > * { position: absolute; }
@@ -112,16 +161,6 @@ const model = 'M50 6c4 0 6 8 6 18v46c0 10-3 22-6 26-3-4-6-16-6-26V24c0-10 2-18 6
     position: absolute; left: 63px; top: 54px; bottom: 54px; width: 3px;
     background: repeating-linear-gradient(0deg, var(--paper) 0 30px, transparent 30px 60px);
   }
-  /* Letadlo a stín: jeden okruh 22 s – přiletí zespodu, dosedne, dojede, otočí se, odpojíždí
-     zpět na začátek dráhy, otočí se, rozjede se a vzlétne. Mizí jen ve vzduchu u okraje plánku. */
-  .sky {
-    inset: 0; overflow: hidden; pointer-events: none;
-    -webkit-mask-image: linear-gradient(transparent, #000 56px, #000 calc(100% - 48px), transparent);
-    mask-image: linear-gradient(transparent, #000 56px, #000 calc(100% - 48px), transparent);
-  }
-  .plane, .shade { position: absolute; left: 189px; top: 12px; width: 58px; height: 58px; will-change: transform, opacity; }
-  .plane { animation: okruh 22s infinite both; filter: drop-shadow(0 1px 0 rgba(4, 23, 12, .35)); }
-  .shade { animation: okruh-stin 22s infinite both; filter: blur(2px); }
   .dim-v { left: 274px; top: 20px; height: 502px; width: 14px; border: solid var(--mint); border-width: 2px 0; }
   .dim-v div { position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: var(--mint); }
   .dim-v-label {
@@ -141,38 +180,6 @@ const model = 'M50 6c4 0 6 8 6 18v46c0 10-3 22-6 26-3-4-6-16-6-26V24c0-10 2-18 6
   .k-sock { width: 16px; height: 10px; background: repeating-linear-gradient(90deg, var(--red) 0 4px, var(--paper) 4px 8px); }
 
   @keyframes sock { 0%, 100% { transform: rotate(-7deg) scaleX(.94); } 50% { transform: rotate(8deg) scaleX(1.04); } }
-  /* Časování navazuje: rychlost na konci jednoho úseku ≈ rychlost na začátku dalšího
-     (přiblížení ≈ 30 px/%, dojezd začíná stejně a plynule zabrzdí, vzlet zrychluje). */
-  @keyframes okruh {
-    0%   { transform: translateY(880px) rotate(0deg) scale(1.62); opacity: 0; animation-timing-function: linear; }
-    3%   { transform: translateY(790px) rotate(0deg) scale(1.5); opacity: 1; animation-timing-function: linear; }
-    16%  { transform: translateY(395px) rotate(0deg) scale(1); animation-timing-function: cubic-bezier(.4, .47, .5, 1); }
-    28%  { transform: translateY(72px) rotate(0deg) scale(1); animation-timing-function: linear; }
-    30%  { transform: translateY(72px) rotate(0deg) scale(1); animation-timing-function: ease-in-out; }
-    35%  { transform: translateY(72px) rotate(180deg) scale(1); animation-timing-function: ease-in-out; }
-    52%  { transform: translateY(448px) rotate(180deg) scale(1); animation-timing-function: ease-in-out; }
-    56%  { transform: translateY(448px) rotate(360deg) scale(1); animation-timing-function: linear; }
-    60%  { transform: translateY(448px) rotate(360deg) scale(1); animation-timing-function: cubic-bezier(.6, 0, .8, .6); }
-    74%  { transform: translateY(205px) rotate(360deg) scale(1); opacity: 1; animation-timing-function: linear; }
-    82%  { transform: translateY(-140px) rotate(360deg) scale(1.55); opacity: 1; }
-    83%, 100% { transform: translateY(-140px) rotate(360deg) scale(1.55); opacity: 0; }
-  }
-  /* Stín leží na zemi: ve vzduchu se od letadla vzdaluje (slunce vlevo nahoře) a slábne. */
-  @keyframes okruh-stin {
-    0%   { transform: translate(72px, 925px) rotate(0deg) scale(.95); opacity: 0; animation-timing-function: linear; }
-    3%   { transform: translate(64px, 830px) rotate(0deg) scale(.95); opacity: .2; animation-timing-function: linear; }
-    16%  { transform: translate(4px, 399px) rotate(0deg) scale(1); opacity: .42; animation-timing-function: cubic-bezier(.4, .47, .5, 1); }
-    28%  { transform: translate(4px, 76px) rotate(0deg) scale(1); animation-timing-function: linear; }
-    30%  { transform: translate(4px, 76px) rotate(0deg) scale(1); animation-timing-function: ease-in-out; }
-    35%  { transform: translate(4px, 76px) rotate(180deg) scale(1); animation-timing-function: ease-in-out; }
-    52%  { transform: translate(4px, 452px) rotate(180deg) scale(1); animation-timing-function: ease-in-out; }
-    56%  { transform: translate(4px, 452px) rotate(360deg) scale(1); animation-timing-function: linear; }
-    60%  { transform: translate(4px, 452px) rotate(360deg) scale(1); animation-timing-function: cubic-bezier(.6, 0, .8, .6); }
-    74%  { transform: translate(4px, 209px) rotate(360deg) scale(1); opacity: .42; animation-timing-function: linear; }
-    82%  { transform: translate(66px, -60px) rotate(360deg) scale(.95); opacity: .12; }
-    83%, 100% { transform: translate(66px, -60px) rotate(360deg) scale(.95); opacity: 0; }
-  }
-
   @media (max-width: 68.75em) { .area { zoom: .8; } }
   @media (max-width: 43.75em) {
     .grid { gap: 40px; }
@@ -180,5 +187,14 @@ const model = 'M50 6c4 0 6 8 6 18v46c0 10-3 22-6 26-3-4-6-16-6-26V24c0-10 2-18 6
     .actions .btn { flex: 1 1 220px; text-align: center; }
     .area { zoom: .62; }
     figcaption { font-size: 0.875rem; }
+    .faze { font-size: 0.625rem; letter-spacing: .08em; }
+    .faze button { gap: 6px; padding: 0 6px 0 3px; }
+    .faze i { width: 12px; }
   }
 </style>
+
+<script>
+  import { uvod } from '../scripts/uvod.js';
+  const area = document.querySelector<HTMLElement>('[data-uvod]');
+  if (area) uvod(area);
+</script>
