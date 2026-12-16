@@ -1,19 +1,22 @@
 ---
-import web from '../data/web.json';
+import { jazyk, odkaz, slovnik, texty } from '../i18n';
 
-const { label, text } = web.hero;
-const faze = ['Termika', 'Akrobacie', 'Okruh'];
+const lang = jazyk(Astro.url);
+const t = slovnik(lang);
+const { label, text } = texty(lang).hero;
+const faze = t.faze;
+const [h1a, h1b, h1c] = t.heroH1;
 ---
 
 <section class="hero stripes">
   <div class="wrap grid">
     <div class="copy">
       <p class="mono in">{label}</p>
-      <h1 class="in">Spolek <span>leteckých</span> modelářů</h1>
+      <h1 class:list={['in', { dlouhy: h1a.length > 10 }]}>{h1a} <span>{h1b}</span> {h1c}</h1>
       <p class="text in">{text}</p>
       <div class="actions in">
-        <a class="btn btn--yellow" href="/akce/">Kalendář akcí</a>
-        <a class="btn btn--line" href="#cesta">Jak se k nám dostat</a>
+        <a class="btn btn--yellow" href={odkaz(lang, '/akce/')}>{t.kalendarAkci}</a>
+        <a class="btn btn--line" href="#cesta">{t.jakSeDostat}</a>
       </div>
     </div>
 
@@ -21,12 +24,12 @@ const faze = ['Termika', 'Akrobacie', 'Okruh'];
     <figure>
       <!-- Ovládání nad plánkem (nikdy nepřekrývá kresbu): pauza všech animací a skok na ukázku. -->
       <div class="ctrl">
-        <button type="button" class="motion-toggle motion-toggle--ico" aria-pressed="false" data-motion><span class="ico" aria-hidden="true"></span><span class="sr" data-motion-label>Zastavit animace</span></button>
-        <div class="faze" role="group" aria-label="Ukázky v animaci" data-faze hidden>
-          {faze.map((f) => <button type="button" aria-label={`Přejít na ukázku: ${f}`}><i><b></b></i>{f}</button>)}
+        <button type="button" class="motion-toggle motion-toggle--ico" aria-pressed="false" data-motion data-stop={t.animaceStop} data-start={t.animaceStart}><span class="ico" aria-hidden="true"></span><span class="sr" data-motion-label>{t.animaceStop}</span></button>
+        <div class="faze" role="group" aria-label={t.fazeAria} data-faze hidden>
+          {faze.map((f) => <button type="button" aria-label={`${t.fazePrejit}: ${f}`}><i><b></b></i>{f}</button>)}
         </div>
       </div>
-      <div class="area" data-uvod role="img" aria-label="Plán letiště shora podle situačního plánku: vzletová a přistávací plocha 252 × 50 metrů, příjezdová komunikace, stojánka modelů s ochrannou sítí, prostor pro diváky, parkoviště P1 pro piloty a P2 pro diváky, stožár s kamerovým systémem a větrným rukávem. Animace plánek natočí do prostoru a ve smyčce ukáže tři ukázky: větroň krouží v termickém proudu pod kupovitým mrakem a stoupá, motorový model předvede přemet a nakonec letí letový okruh – vzlet proti větru, okruh na straně od diváků a přistání proti větru.">
+      <div class="area" data-uvod role="img" aria-label={t.planAria}>
         <div class="road"></div>
         <div class="crowd"></div>
         <div class="park p1">P<sub>1</sub></div>
@@ -74,10 +77,10 @@ const faze = ['Termika', 'Akrobacie', 'Okruh'];
         </svg>
       </div>
       <figcaption>
-        <span><i class="k-stand"></i>Stojánka modelů</span>
-        <span><i class="k-park"></i>Parkoviště P1 pro piloty, P2 pro diváky</span>
-        <span><i class="k-crowd"></i>Prostor pro diváky</span>
-        <span><i class="k-sock"></i>Větrný rukáv</span>
+        <span><i class="k-stand"></i>{t.stojanka}</span>
+        <span><i class="k-park"></i>{t.parkoviste}</span>
+        <span><i class="k-crowd"></i>{t.divaci}</span>
+        <span><i class="k-sock"></i>{t.rukav}</span>
       </figcaption>
     </figure>
     </div>
@@ -99,6 +102,8 @@ const faze = ['Termika', 'Akrobacie', 'Okruh'];
     animation-delay: .1s; overflow-wrap: anywhere;
   }
   h1 span { color: var(--yellow); }
+  /* Polský nadpis má delší slova („Stowarzyszenie“), menší písmo zabrání dělení uprostřed slova. */
+  h1.dlouhy { font-size: clamp(min(3.25rem, 13vw), 9vw, 8.5rem); overflow-wrap: normal; }
   .text { margin: 0; max-width: 36rem; font-size: 1.3125rem; line-height: 1.5; color: var(--soft); animation-delay: .25s; text-wrap: pretty; }
   .actions { display: flex; flex-wrap: wrap; gap: 14px; animation-delay: .4s; }
 

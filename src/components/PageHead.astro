@@ -1,14 +1,14 @@
 ---
 /** Hlavička podstránky: tmavý pruh s přerušovanou čárou a velkým nadpisem (návrh E). */
-interface Props { label: string; title: string; lead?: string }
-const { label, title, lead } = Astro.props;
+interface Props { label: string; title: string; lead?: string; titleLang?: string }
+const { label, title, lead, titleLang } = Astro.props;
 ---
 
 <section class="head stripes">
   <div class="wrap inner">
     <p class="mono in">{label}</p>
     <span class="marker in" aria-hidden="true"></span>
-    <h1 class:list={['h1 in', { long: title.length > 32 }]}>{title}</h1>
+    <h1 class:list={['h1 in', { long: title.length > 32 }]} lang={titleLang}>{title}</h1>
     {lead && <p class="lead in">{lead}</p>}
     <slot />
   </div>

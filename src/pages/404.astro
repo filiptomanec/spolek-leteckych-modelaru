@@ -1,14 +1,24 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHead from '../components/PageHead.astro';
+// Vercel vrací tuto stránku pro všechny neexistující adresy, i pod /pl/. Proto je dvojjazyčná:
+// skript nechá jen jazyk podle adresy (bez JS jsou vidět obě verze).
 ---
 
-<Layout title="Stránka nenalezena">
+<Layout title="Stránka nenalezena · Nie znaleziono strony" noAlternate>
   <PageHead label="404" title="Tahle stránka tu není">
-    <p class="links in"><a class="btn btn--yellow" href="/">Zpět na úvod</a> <a class="btn btn--line" href="/akce/">Kalendář akcí</a> <a class="btn btn--line" href="/aktuality/">Aktuality</a></p>
+    <p class="links in" data-jazyk="cs"><a class="btn btn--yellow" href="/">Zpět na úvod</a> <a class="btn btn--line" href="/akce/">Kalendář akcí</a> <a class="btn btn--line" href="/aktuality/">Aktuality</a></p>
+    <div class="pl in" lang="pl" data-jazyk="pl">
+      <p class="pl-h">Ta strona nie istnieje</p>
+      <p class="links"><a class="btn btn--yellow" href="/pl/">Powrót na stronę główną</a> <a class="btn btn--line" href="/pl/akce/">Kalendarz wydarzeń</a> <a class="btn btn--line" href="/pl/aktuality/">Aktualności</a></p>
+    </div>
   </PageHead>
+  <script is:inline>(function(){var pl=/^\/pl(\/|$)/.test(location.pathname);document.querySelectorAll('[data-jazyk]').forEach(function(e){e.hidden=e.dataset.jazyk!==(pl?'pl':'cs')});if(pl){var h=document.querySelector('h1');h.textContent='Ta strona nie istnieje';h.lang='pl';document.documentElement.lang='pl';document.title='Nie znaleziono strony · Stowarzyszenie Modelarzy Lotniczych';var b=document.querySelector('.brand span');if(b)b.textContent='Stowarzyszenie Modelarzy Lotniczych';document.querySelector('.pl-h').hidden=true}})()</script>
 </Layout>
 
 <style>
   .links { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0 0; animation-delay: .25s; }
+  .pl { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; animation-delay: .3s; }
+  .pl[hidden], .links[hidden] { display: none; }
+  .pl-h { margin: 0; font-family: var(--cond); font-weight: 800; font-size: 1.75rem; text-transform: uppercase; }
 </style>

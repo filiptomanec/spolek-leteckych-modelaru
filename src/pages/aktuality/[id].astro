@@ -2,36 +2,42 @@
 import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import PageHead from '../../components/PageHead.astro';
-import { aktuality } from '../../lib/obsah';
+import type { CollectionEntry } from 'astro:content';
+import { cestyAktualit, nazevAktuality, prelozena } from '../../lib/obsah';
 import { datumKratce, isoDen } from '../../lib/datum';
+import { jazyk, odkaz, slovnik, kategorie } from '../../i18n';
 
-export async function getStaticPaths() {
-  const posty = await aktuality();
-  return posty.map((post, i) => ({ params: { id: post.id }, props: { post, novejsi: posty[i - 1], starsi: posty[i + 1] } }));
-}
+// Stejné cesty používá polská verze (src/pages/pl/aktuality/[id].astro).
+export const getStaticPaths = cestyAktualit;
 
-const { post, novejsi, starsi } = Astro.props;
+type P = CollectionEntry<'aktuality'>;
+const { post, novejsi, starsi } = Astro.props as { post: P; novejsi?: P; starsi?: P };
 const { Content } = await render(post);
-const { title, date, category, author, image } = post.data;
+const { date, author, image } = post.data;
+const lang = jazyk(Astro.url);
+const t = slovnik(lang);
+const title = nazevAktuality(post, lang);
+const category = kategorie(lang, post.data.category);
+const cesky = !prelozena(post, lang);
+const htmlPl = lang === 'pl' ? post.data.body_pl_html : undefined;
 ---
 
 <Layout title={title} image={image}>
-  <PageHead label={`${category} · ${datumKratce(date)}`} title={title} />
+  <PageHead label={`${category} · ${datumKratce(date)}`} title={title} titleLang={cesky ? 'cs' : undefined} />
   <article class="wrap post">
     <p class="meta">
-      Vloženo <time datetime={isoDen(date)}>{datumKratce(date)}</time>{author && <> · {author}</>}
+      {t.vlozeno} <time datetime={isoDen(date)}>{datumKratce(date)}</time>{author && <> · {author}</>}
     </p>
-    <div class="prose">
-      <Content />
-    </div>
+    {cesky && <p class="jen-cesky">{t.jenCeskyText}</p>}
+    {htmlPl ? <div class="prose" set:html={htmlPl} /> : <div class="prose" lang={cesky ? 'cs' : undefined}><Content /></div>}
     {image && (
       <a class="poster" href={image}>
-        <img src={image} alt={`Plakát: ${title}`} loading="lazy" decoding="async" />
+        <img src={image} alt={`${t.plakat}: ${title}`} loading="lazy" decoding="async" />
       </a>
     )}
-    <nav class="pager" aria-label="Další aktuality">
-      {novejsi ? <a href={`/aktuality/${novejsi.id}/`}>← {novejsi.data.title}</a> : <span></span>}
-      {starsi && <a href={`/aktuality/${starsi.id}/`}>{starsi.data.title} →</a>}
+    <nav class="pager" aria-label={t.dalsiAktuality}>
+      {novejsi ? <a href={odkaz(lang, `/aktuality/${novejsi.id}/`)}>← {nazevAktuality(novejsi, lang)}</a> : <span></span>}
+      {starsi && <a href={odkaz(lang, `/aktuality/${starsi.id}/`)}>{nazevAktuality(starsi, lang)} →</a>}
     </nav>
   </article>
 </Layout>
@@ -39,6 +45,7 @@ const { title, date, category, author, image } = post.data;
 <style>
   .post { padding-top: clamp(40px, 5vw, 64px); }
   .meta { margin: 0 0 28px; font-family: var(--mono); font-size: 0.8125rem; letter-spacing: .08em; text-transform: uppercase; color: var(--moss); }
+  .jen-cesky { margin: -12px 0 28px; padding: 12px 16px; border-left: 4px solid var(--yellow); background: rgba(255, 214, 10, .12); font-weight: 500; max-width: 46rem; }
   .poster { display: block; max-width: 760px; margin-top: 28px; }
   .poster img { border-radius: var(--r); box-shadow: 0 24px 60px rgba(11, 46, 27, .18); }
   .pager {

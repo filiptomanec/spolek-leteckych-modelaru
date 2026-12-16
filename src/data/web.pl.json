@@ -1,0 +1,35 @@
+{
+  "hero": {
+    "label": "LKGROB · LOTNISKO RC · BOHUMÍN – NOVÁ VES",
+    "text": "Samoloty, śmigłowce i wszystko, co lata. Od maja do października (włącznie) co miesiąc organizujemy wydarzenie dla modelarzy i staramy się przyciągnąć młodzież do tego sportu technicznego."
+  },
+  "letiste": {
+    "text": "Obecnie mamy wybudowany parking dla samochodów osobowych, rów odwadniający, maszt z kamerami i rękawem wiatrowym. Teren utrzymujemy własnymi siłami, własnym traktorem. Powierzchnia lotniska wynosi 50 x 252 m (1,25 ha). Liczba członków na koniec 2024 roku wynosi 40."
+  },
+  "pilot": {
+    "title": "Zasady latania",
+    "items": [
+      "Latający członek powyżej 16 lat ma zaliczony test online dla podkategorii A1 i A3, a wydrukowane zaświadczenie (ważne 5 lat) ma przy sobie na lotnisku.",
+      "Latający członkowie przechodzą coroczne przedsezonowe szkolenie z bezpieczeństwa (kwiecień).",
+      "Osoba poniżej 16 lat lata za zgodą przedstawiciela ustawowego i pod nadzorem osoby powyżej 16 lat z ważnym zaświadczeniem o szkoleniu.",
+      "Pilot ma zawarte ubezpieczenie od odpowiedzialności cywilnej za szkody wyrządzone eksploatacją modelu latającego."
+    ]
+  },
+  "prijezd": [
+    {
+      "title": "Z Ostrawy",
+      "text": "Jedźcie autostradą D1 w kierunku Polski, Bohumína. Zjedźcie z autostrady ostatnim zjazdem przed Polską na Nový Bohumín (za KFC, stacją EuroOil). Na rondzie jedźcie trzecim zjazdem na Rychvald i Karwinę. Jedźcie prosto aż do kolejnego ronda. Tu ponownie wybierzcie trzeci zjazd na Bohumín - Nová Ves."
+    },
+    {
+      "title": "Z Karwiny, Orłowej",
+      "text": "Z Karwiny i Orłowej jedźcie główną trasą na Bohumín. Jedźcie drogą główną przez Dolní Lutyně, Skřečoň. Wjedźcie na most w Skřečoniu nad linią kolejową. Jedźcie prosto, nie zjeżdżajcie. Po lewej stronie miniecie aquacentrum i pensjonat w wieży. Cały czas jedźcie prosto. Dojedziecie do ronda. Tu wybierzcie pierwszy zjazd na Bohumín - Nová Ves."
+    },
+    {
+      "title": "Przez Nová Ves",
+      "text": "Jedźcie dalej przez Nová Ves. Po prawej stronie będziecie mieć gospodę, naprzeciwko przystanek autobusowy. Jedźcie ok. 50 m prosto. Droga będzie skręcać lekko w prawo, a wy skręćcie w lewo w boczną uliczkę między domami. Przed gospodarstwem skręćcie w lewo na drogę polną. Jedźcie prosto na most (przejedziecie nad autostradą). Jesteście na miejscu."
+    }
+  ],
+  "kontakt": {
+    "rejstrik": "L 19062, Sąd Okręgowy w Ostrawie"
+  }
+}

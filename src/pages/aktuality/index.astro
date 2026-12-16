@@ -3,14 +3,17 @@ import Layout from '../../layouts/Layout.astro';
 import PageHead from '../../components/PageHead.astro';
 import AktualitaCard from '../../components/AktualitaCard.astro';
 import { aktuality } from '../../lib/obsah';
+import { jazyk, slovnik } from '../../i18n';
+
+const t = slovnik(jazyk(Astro.url));
 
 const posty = await aktuality();
 const roky = [...new Set(posty.map((p) => p.data.date.getUTCFullYear()))];
 ---
 
-<Layout title="Aktuality" description="Pozvánky na akce, termíny brigád a schůzí Spolku leteckých modelářů.">
-  <PageHead label="Pozvánky, brigády, schůze" title="Aktuality">
-    <nav class="years in" aria-label="Archiv podle roku">
+<Layout title={t.aktuality} description={t.aktualityDesc}>
+  <PageHead label={t.aktualityLabel} title={t.aktuality}>
+    <nav class="years in" aria-label={t.archivRoky}>
       {roky.map((r) => <a href={`#rok-${r}`}>{r}</a>)}
     </nav>
   </PageHead>

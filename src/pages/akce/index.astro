@@ -3,33 +3,36 @@ import Layout from '../../layouts/Layout.astro';
 import PageHead from '../../components/PageHead.astro';
 import AkceTimeline from '../../components/AkceTimeline.astro';
 import { akce } from '../../lib/obsah';
+import { jazyk, odkaz, slovnik } from '../../i18n';
 
 const { nadchazejici, probehle } = await akce();
 import { akceLd } from '../../lib/jsonld';
 // Odběr (ne jednorázový import): kalendář v telefonu si soubor sám obnovuje, takže změna termínu na webu se propíše.
-const ics = new URL('/akce.ics', Astro.site!);
+const lang = jazyk(Astro.url);
+const t = slovnik(lang);
+const ics = new URL(odkaz(lang, '/akce.ics'), Astro.site!);
 const webcal = `webcal://${ics.host}${ics.pathname}`;
 const google = `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`;
 ---
 
-<Layout jsonLd={akceLd(nadchazejici, Astro.site!)} title="Akce klubu" description="Kalendář akcí a událostí Spolku leteckých modelářů.">
-  <PageHead label="Akce klubu" title="Kalendář akcí">
+<Layout jsonLd={akceLd(nadchazejici, Astro.site!, lang)} title={t.akceTitle} description={t.akceDesc}>
+  <PageHead label={t.akceTitle} title={t.kalendarAkci}>
     <p class="sub in">
-      <a class="btn btn--yellow" id="odber" href={webcal} data-google={google}>Přidat do kalendáře</a>
+      <a class="btn btn--yellow" id="odber" href={webcal} data-google={google}>{t.pridatDoKalendare}</a>
     </p>
-    <p class="pozn in">Změny termínů a nové akce se do kalendáře v telefonu propíšou samy.</p>
+    <p class="pozn in">{t.akcePozn}</p>
     <!-- Android neumí odkazy webcal:// otevřít, odebírané kalendáře přidává jen Google Kalendář na webu. iPhone, Mac a Outlook berou webcal přímo. -->
     <script is:inline>if(/Android/i.test(navigator.userAgent)){var o=document.getElementById('odber');o.href=o.dataset.google;o.target='_blank';o.rel='noopener'}</script>
   </PageHead>
 
   <section class="wrap block">
-    <h2 class="mono">Následující události</h2>
-    {nadchazejici.length > 0 ? <AkceTimeline items={nadchazejici} limit={0} /> : <p>Termíny zatím nejsou zveřejněné.</p>}
+    <h2 class="mono">{t.nasledujici}</h2>
+    {nadchazejici.length > 0 ? <AkceTimeline items={nadchazejici} limit={0} /> : <p>{t.zatimNe}</p>}
   </section>
 
   {probehle.length > 0 && (
     <section class="wrap block">
-      <h2 class="mono">Proběhlé události</h2>
+      <h2 class="mono">{t.probehle}</h2>
       <AkceTimeline items={probehle} past highlightFirst={false} />
     </section>
   )}

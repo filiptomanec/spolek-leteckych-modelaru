@@ -52,5 +52,6 @@ export default defineConfig({
   // (a stejně tak public/robots.txt a site_url v public/admin/config.yml).
   site: 'https://spolekleteckychmodelaru.cz',
   trailingSlash: 'ignore',
-  integrations: [sitemap(), zmensitFotky()],
+  // Polská verze webu je pod /pl/ se stejnými adresami (src/i18n.ts); sitemap k nim doplní hreflang.
+  integrations: [sitemap({ i18n: { defaultLocale: 'cs', locales: { cs: 'cs-CZ', pl: 'pl-PL' } } }), zmensitFotky()],
 });
