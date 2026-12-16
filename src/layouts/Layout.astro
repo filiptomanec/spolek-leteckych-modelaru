@@ -48,7 +48,7 @@ const nav = [
   { href: odkaz(lang, '/akce/'), label: t.navAkce },
   { href: odkaz(lang, '/galerie/'), label: t.navGalerie },
   { href: odkaz(lang, '/letiste/'), label: t.navOKlubu },
-  { href: odkaz(lang, '/pravidla/'), label: t.navPravidla },
+  { href: odkaz(lang, '/pravidla/'), label: t.navPravidla, cls: 'lk--pravidla' },
 ];
 const kontaktHref = odkaz(lang, '/kontakt/');
 const year = new Date().getFullYear();
@@ -120,7 +120,7 @@ const year = new Date().getFullYear();
           <summary aria-label={t.menu}><span class="burger" aria-hidden="true"></span>{t.menu}</summary>
           <nav aria-label={t.menuAria}>
             {nav.map((n, i) => (
-              <a class="lk" style={`--i:${i}`} href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
+              <a class:list={['lk', n.cls]} style={`--i:${i}`} href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
             ))}
             <span class="nav-akce" style={`--i:${nav.length}`}>
               <a class="btn btn--yellow btn--small" href={kontaktHref} aria-current={path.startsWith(kontaktHref) ? 'page' : undefined}>{t.navKontakt}</a>
@@ -211,6 +211,13 @@ const year = new Date().getFullYear();
   .menu nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 28px; font-weight: 500; font-size: 1.0625rem; }
   .menu nav a.lk { text-decoration: none; padding: 10px 0; border-bottom: 2px solid transparent; }
   .menu nav a.lk[aria-current='page'] { border-bottom-color: var(--yellow); }
+  /* Pravidla pro létání: červené tlačítko s bílým textem (kontrast 5 : 1). Aktuální stránka = žlutý rámeček. */
+  .menu nav a.lk--pravidla {
+    background: #D7261E; color: #fff; font-weight: 700; padding: 8px 14px; border: 0; border-radius: var(--r-btn);
+    transition: background-color .2s;
+  }
+  .menu nav a.lk--pravidla:hover { background: #B81E17; }
+  .menu nav a.lk--pravidla[aria-current='page'] { box-shadow: inset 0 0 0 2px var(--yellow); }
   /* Přepínač jazyka CZ / PL */
   .nav-akce { display: flex; align-items: stretch; gap: 10px; }
   .fb-btn { display: grid; place-items: center; width: 48px; min-height: 44px; flex: none; border-radius: var(--r-btn); background: #1877F2; color: #fff; transition: background .2s, transform .2s var(--ease); }
@@ -240,7 +247,13 @@ const year = new Date().getFullYear();
     .brand { gap: 10px; }
     .menu nav { column-gap: 12px; }
     .bar { column-gap: 16px; }
+  }  /* Těsně nad mobilním menu (1080–1100 px) se lišta s červeným tlačítkem Pravidel vejde jen s menšími mezerami. */
+  @media (min-width: 67.5625em) and (max-width: 69em) {
+    .menu nav { column-gap: 10px; font-size: .9375rem; }
+    .menu nav a.lk--pravidla { padding: 6px 10px; }
+    .bar { column-gap: 12px; }
   }
+
 
   /* Na desktopu je <details> vždy otevřené (řeší skript níže), na mobilu je to rozbalovací menu. */
   @media (max-width: 67.5em) {
@@ -271,6 +284,8 @@ const year = new Date().getFullYear();
       padding: 12px 0; border-bottom: 2px solid var(--line-dark);
     }
     .menu nav a.lk[aria-current='page'] { color: var(--yellow); border-bottom-color: var(--line-dark); }
+    .menu nav a.lk--pravidla { margin-top: 14px; padding: 12px 16px; border-bottom: 0; }
+    .menu nav a.lk--pravidla[aria-current='page'] { color: #fff; }
     .menu nav .nav-akce { margin-top: 20px; gap: 12px; }
     .menu nav .nav-akce .btn { flex: 1; text-align: center; font-size: 1.1875rem; padding: 14px 22px; }
     .menu nav .fb-btn { width: 58px; }
