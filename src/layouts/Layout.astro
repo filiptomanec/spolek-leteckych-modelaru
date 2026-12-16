@@ -113,7 +113,14 @@ const year = new Date().getFullYear();
             {nav.map((n, i) => (
               <a class="lk" style={`--i:${i}`} href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
             ))}
-            <a class="btn btn--yellow btn--small" style={`--i:${nav.length}`} href={kontaktHref} aria-current={path.startsWith(kontaktHref) ? 'page' : undefined}>{t.navKontakt}</a>
+            <span class="nav-akce" style={`--i:${nav.length}`}>
+              <a class="btn btn--yellow btn--small" href={kontaktHref} aria-current={path.startsWith(kontaktHref) ? 'page' : undefined}>{t.navKontakt}</a>
+              {web.kontakt.facebook && (
+                <a class="fb-btn" href={web.kontakt.facebook} target="_blank" rel="noopener" aria-label={t.fbSpolku} title={t.fbSpolku}>
+                  <svg aria-hidden="true" focusable="false" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M15.12 5.32H17V2.14A26.1 26.1 0 0 0 14.26 2c-2.72 0-4.58 1.66-4.58 4.7v2.62H6.61v3.56h3.07V22h3.68v-9.12h3.06l.46-3.56h-3.52V7.05c0-1.03.28-1.73 1.76-1.73z"/></svg>
+                </a>
+              )}
+            </span>
             <span class="jazyky" style={`--i:${nav.length + 1}`} role="group" aria-label={t.jazykAria}>
               {lang === 'cs' ? <span class="jz" aria-current="true">CZ</span> : <a class="jz" href={jeStranka ? cestaCs : '/'} hreflang="cs" lang="cs" title={t.jazykDruhy}>CZ</a>}
               {lang === 'pl' ? <span class="jz" aria-current="true">PL</span> : <a class="jz" href={jeStranka ? odkaz('pl', cestaCs) : '/pl/'} hreflang="pl" lang="pl" title={t.jazykDruhy}>PL</a>}
@@ -187,11 +194,24 @@ const year = new Date().getFullYear();
   .menu nav a.lk { text-decoration: none; padding: 10px 0; border-bottom: 2px solid transparent; }
   .menu nav a.lk[aria-current='page'] { border-bottom-color: var(--yellow); }
   /* Přepínač jazyka CZ / PL */
+  .nav-akce { display: flex; align-items: stretch; gap: 10px; }
+  .fb-btn { display: grid; place-items: center; width: 48px; min-height: 44px; flex: none; border-radius: var(--r-btn); background: #1877F2; color: #fff; transition: background .2s, transform .2s var(--ease); }
+  .fb-btn:hover { background: #0F63D6; }
+  .fb-btn:active { transform: scale(.94); }
+  .fb-btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
   .jazyky { display: flex; border: 2px solid var(--line-dark); border-radius: var(--r-btn); font-family: var(--mono); font-size: 0.875rem; letter-spacing: .08em; }
   .jz { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 40px; padding: 0 10px; text-decoration: none; color: var(--mint); }
   a.jz:hover { color: var(--paper); }
   .jz[aria-current] { background: var(--paper); color: var(--deep); }
 
+  /* Menší monitory (1080–1440 px): užší mezery a menší písmo, ať se lišta i s tlačítkem Facebooku vejde na jeden řádek.
+     Dlouhý polský název se tu láme na dva řádky. */
+  @media (min-width: 67.5625em) and (max-width: 90em) {
+    .bar { column-gap: 20px; }
+    .menu nav { column-gap: 16px; font-size: 1rem; }
+    .brand span { font-size: 1.0625rem; }
+    .brand span[lang='pl'] { width: min-content; line-height: 1.1; }
+  }
   /* Na desktopu je <details> vždy otevřené (řeší skript níže), na mobilu je to rozbalovací menu. */
   @media (max-width: 67.5em) {
     .brand span { font-size: 1.25rem; max-width: 12ch; }
@@ -219,7 +239,10 @@ const year = new Date().getFullYear();
       padding: 12px 0; border-bottom: 2px solid var(--line-dark);
     }
     .menu nav a.lk[aria-current='page'] { color: var(--yellow); border-bottom-color: var(--line-dark); }
-    .menu nav .btn { margin-top: 20px; text-align: center; font-size: 1.1875rem; padding: 14px 22px; }
+    .menu nav .nav-akce { margin-top: 20px; gap: 12px; }
+    .menu nav .nav-akce .btn { flex: 1; text-align: center; font-size: 1.1875rem; padding: 14px 22px; }
+    .menu nav .fb-btn { width: 58px; }
+    .menu nav .fb-btn svg { width: 26px; height: 26px; }
     .menu nav .jazyky { margin-top: 16px; align-self: flex-start; font-size: 1rem; }
     .jz { min-width: 56px; min-height: 44px; }
 

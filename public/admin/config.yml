@@ -63,14 +63,6 @@ collections:
         format: YYYY-MM-DD
         date_format: D. M. YYYY
         time_format: false
-      - name: event_date
-        label: Datum akce
-        hint: Nepovinné. Vyplňte u pozvánek – aktualita se pak v archivu zařadí podle data akce, ne podle data vložení.
-        widget: datetime
-        format: YYYY-MM-DD
-        date_format: D. M. YYYY
-        time_format: false
-        required: false
       - name: category
         label: Druh
         widget: select
@@ -254,6 +246,7 @@ collections:
               - { name: email, label: E-mail, widget: string }
               - { name: phone, label: Telefon, widget: string }
               - { name: facebook, label: Facebook (odkaz na skupinu), widget: string, required: false }
+              - { name: webName, label: Jméno správce webu, widget: string, required: false }
               - { name: webPhone, label: Telefon na správce webu, widget: string, required: false }
               - { name: gps, label: GPS, widget: string }
               - { name: mapUrl, label: Odkaz na mapu, widget: string }

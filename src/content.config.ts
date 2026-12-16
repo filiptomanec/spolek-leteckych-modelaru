@@ -35,8 +35,6 @@ const aktuality = defineCollection({
     /** Vyplní loader z body_pl, v CMS se nezadává. */
     body_pl_html: z.string().optional(),
     date: z.coerce.date(),
-    /** Datum konání akce (nepovinné); podle něj se aktualita řadí. Bez něj platí datum vložení. */
-    event_date: z.coerce.date().optional(),
     category: z.enum(['Pozvánka', 'Brigáda', 'Schůze', 'Informace']).default('Informace'),
     author: z.string().optional(),
     image: z.string().optional(),

@@ -6,7 +6,6 @@ body_pl: |-
   Miejsce: Dolní Lutyně, Restaurace u Bystroňů, Bezručova 281.
 category: "Schůze"
 date: 2024-11-16
-event_date: 2024-11-29
 author: "Martin"
 ---
 
