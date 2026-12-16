@@ -39,6 +39,12 @@ const k = texty(lang).kontakt;
         <dt>{t.bankovniSpojeni}</dt><dd>{k.account}</dd>
       </dl>
     </div>
+    {k.webPhone && (
+      <div class="box">
+        <p class="mono">{t.spravceWebu}</p>
+        <a class="big mail" href={`tel:${k.webPhone.replace(/\s/g, '')}`}>{k.webPhone.replace(/ /g, '\u00a0')}</a>
+      </div>
+    )}
   </section>
 
   <section class="wrap route">
@@ -49,7 +55,7 @@ const k = texty(lang).kontakt;
 </Layout>
 
 <style>
-  .cards { padding-top: clamp(48px, 6vw, 80px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; }
+  .cards { padding-top: clamp(48px, 6vw, 80px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 24px; }
   .box { padding: 30px; border-radius: var(--r); background: var(--bg); color: var(--paper); }
   .box .mono { color: var(--mint); }
   .box--yellow { background: var(--yellow); color: var(--deep); }

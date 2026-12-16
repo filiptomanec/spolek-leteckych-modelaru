@@ -132,6 +132,7 @@ const cs = {
   zavrit: 'Zavřít',
 
   // kontakt, letiště, pravidla, ochrana
+  spravceWebu: 'Správce webu',
   telefon: 'Telefon',
   email: 'E-mail',
   spolek: 'Spolek',
@@ -260,6 +261,7 @@ const pl: Slovnik = {
   nahled: 'Podgląd obrazu',
   zavrit: 'Zamknij',
 
+  spravceWebu: 'Administrator strony',
   telefon: 'Telefon',
   email: 'E-mail',
   spolek: 'Stowarzyszenie',

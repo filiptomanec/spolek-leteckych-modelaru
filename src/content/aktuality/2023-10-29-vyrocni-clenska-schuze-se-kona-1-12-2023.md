@@ -6,6 +6,7 @@ body_pl: |-
   Miejsce: Bohumín, Studentská 659.
 category: "Schůze"
 date: 2023-10-29
+event_date: 2023-12-01
 author: "Franta"
 ---
 

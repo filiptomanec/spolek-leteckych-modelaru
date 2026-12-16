@@ -2,6 +2,7 @@
 title: "Výroční členská schůze se koná 2.12.2022"
 category: "Schůze"
 date: 2022-11-08
+event_date: 2022-12-02
 author: "Franta"
 ---
 

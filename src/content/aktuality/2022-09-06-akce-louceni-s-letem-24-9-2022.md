@@ -2,6 +2,7 @@
 title: "Akce Loučení s létem 24.9.2022"
 category: "Pozvánka"
 date: 2022-09-06
+event_date: 2022-09-24
 author: "Franta"
 ---
 

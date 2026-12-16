@@ -2,9 +2,12 @@ import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { misto, type Jazyk } from '../i18n';
 import { dnesPraha } from './datum';
 
+/** Datum, podle kterého se aktualita řadí: konání akce, a když chybí, datum vložení. */
+export const datumRazeni = (p: CollectionEntry<'aktuality'>) => p.data.event_date ?? p.data.date;
+
 export async function aktuality() {
   const all = await getCollection('aktuality', ({ data }) => !data.draft);
-  return all.sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || b.id.localeCompare(a.id));
+  return all.sort((a, b) => datumRazeni(b).getTime() - datumRazeni(a).getTime() || b.id.localeCompare(a.id));
 }
 
 /**

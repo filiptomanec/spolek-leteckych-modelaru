@@ -2,13 +2,13 @@
 import Layout from '../../layouts/Layout.astro';
 import PageHead from '../../components/PageHead.astro';
 import AktualitaCard from '../../components/AktualitaCard.astro';
-import { aktuality } from '../../lib/obsah';
+import { aktuality, datumRazeni } from '../../lib/obsah';
 import { jazyk, slovnik } from '../../i18n';
 
 const t = slovnik(jazyk(Astro.url));
 
 const posty = await aktuality();
-const roky = [...new Set(posty.map((p) => p.data.date.getUTCFullYear()))];
+const roky = [...new Set(posty.map((p) => datumRazeni(p).getUTCFullYear()))];
 ---
 
 <Layout title={t.aktuality} description={t.aktualityDesc}>
@@ -22,7 +22,7 @@ const roky = [...new Set(posty.map((p) => p.data.date.getUTCFullYear()))];
     <section class="wrap year" id={`rok-${r}`}>
       <h2 class="year-h">{r}</h2>
       <div class="cards">
-        {posty.filter((p) => p.data.date.getUTCFullYear() === r).map((p) => <AktualitaCard post={p} />)}
+        {posty.filter((p) => datumRazeni(p).getUTCFullYear() === r).map((p) => <AktualitaCard post={p} />)}
       </div>
     </section>
   ))}
