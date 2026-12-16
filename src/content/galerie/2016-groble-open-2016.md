@@ -1,0 +1,44 @@
+---
+title: "Groble Open 2016"
+date: 2016-08-20
+druh: fotky
+images:
+  - { src: "/media/galerie/2016/groble-open-2016-01.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-02.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-03.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-04.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-05.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-06.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-07.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-08.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-09.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-10.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-11.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-12.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-13.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-14.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-15.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-16.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-17.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-18.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-19.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-20.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-21.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-22.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-23.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-24.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-25.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-26.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-27.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-28.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-29.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-30.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-31.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-32.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-33.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-34.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-35.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-36.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-37.jpg", alt: "" }
+  - { src: "/media/galerie/2016/groble-open-2016-38.jpg", alt: "" }
+---

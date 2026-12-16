@@ -2,6 +2,7 @@
 title: "Plakáty z akcí"
 title_pl: "Plakaty z wydarzeń"
 date: 2025-05-08
+druh: plakaty
 images:
   - { src: "/media/stary-web/IMG_20250508_100223.jpg", alt: "Létání bez hranic 2025", alt_pl: "Latanie bez granic 2025" }
   - { src: "/media/stary-web/Groble-open-2026.jpg", alt: "Groble Open 2026" }
@@ -19,4 +20,5 @@ images:
   - { src: "/media/stary-web/plakat_otevreni_nebe_2017.jpg", alt: "Otevření nebe 2017", alt_pl: "Otwarcie nieba 2017" }
   - { src: "/media/stary-web/plakat_open_2016.jpg", alt: "Groble Open 2016" }
   - { src: "/media/stary-web/letani_2016.jpg", alt: "Létání bez hranic 2016", alt_pl: "Latanie bez granic 2016" }
+  - { src: "/media/galerie/2015/plakat-groble-open-2015-01.jpg", alt: "Groble Open 2015" }
 ---

@@ -134,7 +134,16 @@ collections:
     fields:
       - { name: title, label: Název alba, widget: string }
       - { name: title_pl, label: Název alba polsky (nepovinné), widget: string, required: false }
-      - { name: date, label: Datum, widget: datetime, format: YYYY-MM-DD, date_format: D. M. YYYY, time_format: false }
+      - { name: date, label: Datum, widget: datetime, format: YYYY-MM-DD, date_format: D. M. YYYY, time_format: false, hint: 'Podle roku se album zařadí v galerii.' }
+      - name: druh
+        label: Druh alba
+        widget: select
+        default: fotky
+        options:
+          - { label: Fotky z akce, value: fotky }
+          - { label: Plakáty, value: plakaty }
+      - { name: popis, label: Popis alba (nepovinné), widget: text, required: false }
+      - { name: popis_pl, label: Popis alba polsky (nepovinné), widget: text, required: false }
       - name: images
         label: Fotky
         label_singular: Fotka

@@ -137,6 +137,12 @@ const cs = {
   obrazek: 'obrázek',
   nahled: 'Náhled obrázku',
   zavrit: 'Zavřít',
+  galerieRoky: 'Galerie podle roku',
+  plakaty: 'Plakáty',
+  predchozi: 'Předchozí',
+  dalsi: 'Další',
+  zobrazitVse: (n: number) => `Zobrazit všech ${n}`,
+  pocetFotek: (n: number) => `${n} ${n === 1 ? 'fotka' : n >= 2 && n <= 4 ? 'fotky' : 'fotek'}`,
 
   // kontakt, letiště, pravidla, ochrana
   spravceWebu: 'Správce webu',
@@ -274,6 +280,12 @@ const pl: Slovnik = {
   obrazek: 'obraz',
   nahled: 'Podgląd obrazu',
   zavrit: 'Zamknij',
+  galerieRoky: 'Galeria według roku',
+  plakaty: 'Plakaty',
+  predchozi: 'Poprzednie',
+  dalsi: 'Następne',
+  zobrazitVse: (n) => `Pokaż wszystkie (${n})`,
+  pocetFotek: (n) => `${n} ${n === 1 ? 'zdjęcie' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'zdjęcia' : 'zdjęć'}`,
 
   spravceWebu: 'Administrator strony',
   telefon: 'Telefon',

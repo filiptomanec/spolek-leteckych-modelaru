@@ -82,6 +82,10 @@ const galerie = defineCollection({
     title: z.string(),
     title_pl: z.string().optional(),
     date: z.coerce.date(),
+    // Fotky se řadí do roku podle data alba; plakáty mají v galerii vlastní oddíl.
+    druh: z.enum(['fotky', 'plakaty']).default('fotky'),
+    popis: z.string().optional(),
+    popis_pl: z.string().optional(),
     images: z.array(z.object({ src: obrazek, alt: z.string().default(''), alt_pl: z.string().optional() })).default([]),
   }),
 });

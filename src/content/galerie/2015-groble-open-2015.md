@@ -1,0 +1,83 @@
+---
+title: "Groble Open 2015"
+date: 2015-08-15
+druh: fotky
+popis: "Děkujeme všem ... pilotům, návštěvníkům a samozřejmě sponzorům, bez kterých by se tato akce nemohla uskutečnit. :) :)"
+images:
+  - { src: "/media/galerie/2015/groble-open-2015-01.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-02.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-03.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-04.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-05.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-06.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-07.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-08.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-09.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-10.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-11.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-12.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-13.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-14.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-15.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-16.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-17.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-18.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-19.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-20.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-21.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-22.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-23.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-24.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-25.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-26.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-27.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-28.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-29.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-30.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-31.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-32.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-33.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-34.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-35.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-36.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-37.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-38.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-39.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-40.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-41.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-42.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-43.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-44.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-45.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-46.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-47.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-48.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-49.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-50.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-51.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-52.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-53.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-54.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-55.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-56.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-57.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-58.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-59.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-60.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-61.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-62.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-63.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-64.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-65.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-66.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-67.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-68.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-69.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-70.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-71.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-72.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-73.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-74.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-75.jpg", alt: "" }
+  - { src: "/media/galerie/2015/groble-open-2015-76.jpg", alt: "" }
+---
