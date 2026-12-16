@@ -15,10 +15,11 @@ const google = `https://calendar.google.com/calendar/render?cid=${encodeURICompo
 <Layout jsonLd={akceLd(nadchazejici, Astro.site!)} title="Akce klubu" description="Kalendář akcí a událostí Spolku leteckých modelářů.">
   <PageHead label="Akce klubu" title="Kalendář akcí">
     <p class="sub in">
-      <a class="btn btn--yellow" href={webcal}>Odebírat kalendář akcí</a>
-      <a class="btn btn--line" href={google} target="_blank" rel="noopener">Odebírat v Google Kalendáři ↗</a>
+      <a class="btn btn--yellow" id="odber" href={webcal} data-google={google}>Přidat do kalendáře</a>
     </p>
-    <p class="pozn in">Změny termínů se do kalendáře v telefonu propíšou samy.</p>
+    <p class="pozn in">Změny termínů a nové akce se do kalendáře v telefonu propíšou samy.</p>
+    <!-- Android neumí odkazy webcal:// otevřít, odebírané kalendáře přidává jen Google Kalendář na webu. iPhone, Mac a Outlook berou webcal přímo. -->
+    <script is:inline>if(/Android/i.test(navigator.userAgent)){var o=document.getElementById('odber');o.href=o.dataset.google;o.target='_blank';o.rel='noopener'}</script>
   </PageHead>
 
   <section class="wrap block">
