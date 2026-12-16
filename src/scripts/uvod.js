@@ -574,9 +574,13 @@ export function uvod(area) {
     new IntersectionObserver((es) => {
       const e = es[es.length - 1];
       vis = e.isIntersecting;
-      if (e.intersectionRatio >= 0.35) go = true;
+      if (!go && e.intersectionRatio >= 0.25) {
+        go = true;
+        // Spuštěno až po doscrollování (mobil): bez úvodní pauzy ve 2D, plánek se rovnou začne naklápět.
+        if (t < 2) { t = 2; jf = null; }
+      }
       wake();
-    }, { threshold: [0, 0.35] }).observe(area);
+    }, { threshold: [0, 0.25] }).observe(area);
   } else go = true;
   document.addEventListener('visibilitychange', wake);
   new MutationObserver(wake).observe(html, { attributes: true, attributeFilter: ['class'] });
