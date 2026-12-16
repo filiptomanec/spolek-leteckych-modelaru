@@ -41,9 +41,11 @@ await writeFile(pub('favicon.ico'), Buffer.concat([hlavicka, ...pngs]));
 const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 if (existsSync(chrome)) {
   const tmp = root + 'scripts/.og-tmp.png';
-  execFileSync(chrome, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
-    '--window-size=1200,630', `--screenshot=${tmp}`, 'file://' + root + 'scripts/og.html'], { stdio: 'ignore' });
-  await sharp(tmp).resize(1200, 630).jpeg({ quality: 86, mozjpeg: true }).toFile(pub('og.jpg'));
+  for (const [html, out] of [['og.html', 'og.jpg'], ['og-pl.html', 'og-pl.jpg']]) {
+    execFileSync(chrome, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
+      '--window-size=1200,630', `--screenshot=${tmp}`, 'file://' + root + 'scripts/' + html], { stdio: 'ignore' });
+    await sharp(tmp).resize(1200, 630).jpeg({ quality: 86, mozjpeg: true }).toFile(pub(out));
+  }
   execFileSync('rm', [tmp]);
 } else console.warn('Chrome nenalezen – og.jpg se nepřegeneroval.');
 console.log('Hotovo.');

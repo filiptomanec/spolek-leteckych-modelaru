@@ -37,8 +37,8 @@ const canonical = new URL(path, Astro.site);
 const cestaCs = bezJazyka(path);
 const alt = { cs: new URL(cestaCs, Astro.site), pl: new URL(odkaz('pl', cestaCs), Astro.site) };
 const jeStranka = !Astro.props.noAlternate;
-// Bez vlastního obrázku se sdílí výchozí public/og.jpg (generuje scripts/ikony.mjs).
-const ogImage = new URL(image ?? '/og.jpg', Astro.site);
+// Bez vlastního obrázku se sdílí výchozí public/og.jpg, v polštině og-pl.jpg (generuje scripts/ikony.mjs).
+const ogImage = new URL(image ?? (lang === 'pl' ? '/og-pl.jpg?v=2' : '/og.jpg?v=2'), Astro.site);
 const ogAlt = image ? fullTitle : `${t.nazev} – ${t.ogAlt}`;
 const ldData = [].concat((jsonLd ?? []) as never);
 
