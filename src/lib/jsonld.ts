@@ -18,6 +18,7 @@ export function spolek(site: URL) {
     telephone: k.phone.replace(/\s/g, ''),
     address: { '@type': 'PostalAddress', streetAddress: k.address.split(',')[0], postalCode: '735 14', addressLocality: 'Orlová', addressCountry: 'CZ' },
     sport: 'Letecké modelářství',
+    ...(k.facebook ? { sameAs: [k.facebook] } : {}),
   };
 }
 

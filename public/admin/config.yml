@@ -210,5 +210,6 @@ collections:
               - { name: account, label: Bankovní účet, widget: string }
               - { name: email, label: E-mail, widget: string }
               - { name: phone, label: Telefon, widget: string }
+              - { name: facebook, label: Facebook (odkaz na skupinu), widget: string, required: false }
               - { name: gps, label: GPS, widget: string }
               - { name: mapUrl, label: Odkaz na mapu, widget: string }

@@ -111,6 +111,7 @@ const year = new Date().getFullYear();
           <div class="foot-contact">
             <a class="lk" href={`tel:${web.kontakt.phone.replace(/\s/g, '')}`}>{web.kontakt.phone.replace(/ /g, '\u00a0')}</a>
             <a class="lk" href={`mailto:${web.kontakt.email}`}>{web.kontakt.email}</a>
+            {web.kontakt.facebook && <a class="lk" href={web.kontakt.facebook} target="_blank" rel="noopener">Facebook ↗</a>}
           </div>
         </div>
         <div class="foot-bottom">

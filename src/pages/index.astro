@@ -148,6 +148,7 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
           <h3>Kontakt</h3>
           <a class="lk phone" href={`tel:${k.phone.replace(/\s/g, '')}`}>{k.phone.replace(/ /g, '\u00a0')}</a>
           <a class="lk mail" href={`mailto:${k.email}`}>{k.email}</a>
+          {k.facebook && <a class="lk mail" href={k.facebook} target="_blank" rel="noopener">Facebook ↗</a>}
           <dl>
             <dt>GPS</dt><dd>{k.gps}</dd>
             <dt>Bankovní spojení</dt><dd>{k.account}</dd>

@@ -19,6 +19,7 @@ import { spolek } from '../lib/jsonld';
     <div class="box">
       <p class="mono">E-mail</p>
       <a class="big mail" href={`mailto:${k.email}`}>{k.email}</a>
+      {k.facebook && <p class="fb"><a class="lk" href={k.facebook} target="_blank" rel="noopener">Facebook ↗</a></p>}
     </div>
     <div class="box">
       <p class="mono">Spolek</p>
@@ -51,6 +52,9 @@ import { spolek } from '../lib/jsonld';
   }
   .big.mail { font-family: var(--sans); font-weight: 600; font-size: clamp(1.25rem, 2vw, 1.5rem); text-decoration: underline; text-underline-offset: 5px; }
   .big:hover { text-decoration: underline; }
+  .fb { margin: 18px 0 0; font-weight: 600; font-size: 1.125rem; }
+  .fb a { text-underline-offset: 5px; }
+  .fb a:hover { color: var(--yellow); }
   dl { margin: 14px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; font-size: 1rem; }
   dt { color: var(--mint); }
   dd { margin: 0; overflow-wrap: anywhere; }
