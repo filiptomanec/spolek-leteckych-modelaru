@@ -145,6 +145,13 @@ collections:
         fields:
           - { name: title, label: Název, widget: string }
           - { name: body, label: Text, widget: markdown }
+      - name: ochrana-osobnich-udaju
+        label: Ochrana osobních údajů
+        file: src/content/stranky/ochrana-osobnich-udaju.md
+        preview_path: /ochrana-osobnich-udaju/
+        fields:
+          - { name: title, label: Název, widget: string }
+          - { name: body, label: Text, widget: markdown }
 
   - name: nastaveni
     label: Nastavení webu
@@ -198,6 +205,7 @@ collections:
               - { name: name, label: Název spolku, widget: string }
               - { name: address, label: Sídlo, widget: string }
               - { name: ico, label: IČO, widget: string }
+              - { name: rejstrik, label: Spisová značka (spolkový rejstřík), widget: string }
               - { name: registration, label: Registrační číslo, widget: string }
               - { name: account, label: Bankovní účet, widget: string }
               - { name: email, label: E-mail, widget: string }

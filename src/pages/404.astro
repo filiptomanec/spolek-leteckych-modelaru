@@ -5,6 +5,10 @@ import PageHead from '../components/PageHead.astro';
 
 <Layout title="Stránka nenalezena">
   <PageHead label="404" title="Tahle stránka tu není">
-    <p class="lead"><a href="/">Zpět na úvod</a> · <a href="/aktuality/">Aktuality</a> · <a href="/akce/">Plán letu</a></p>
+    <p class="links in"><a class="btn btn--yellow" href="/">Zpět na úvod</a> <a class="btn btn--line" href="/akce/">Kalendář akcí</a> <a class="btn btn--line" href="/aktuality/">Aktuality</a></p>
   </PageHead>
 </Layout>
+
+<style>
+  .links { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0 0; animation-delay: .25s; }
+</style>

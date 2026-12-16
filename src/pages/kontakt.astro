@@ -12,37 +12,47 @@ import { spolek } from '../lib/jsonld';
   <PageHead label="Kontakt" title={k.name} />
 
   <section class="wrap cards">
-    <div class="card box">
-      <p class="label">E-mail</p>
-      <a class="big" href={`mailto:${k.email}`}>{k.email}</a>
+    <div class="box box--yellow">
+      <p class="mono">Telefon</p>
+      <a class="big" href={`tel:${k.phone.replace(/\s/g, '')}`}>{k.phone.replace(/ /g, '\u00a0')}</a>
     </div>
-    <div class="card box">
-      <p class="label">Telefon</p>
-      <a class="big" href={`tel:${k.phone.replace(/\s/g, '')}`}>{k.phone}</a>
+    <div class="box">
+      <p class="mono">E-mail</p>
+      <a class="big mail" href={`mailto:${k.email}`}>{k.email}</a>
     </div>
-    <div class="card box">
-      <p class="label">Spolek</p>
+    <div class="box">
+      <p class="mono">Spolek</p>
       <dl>
         <dt>Sídlo</dt><dd>{k.address}</dd>
         <dt>IČO</dt><dd>{k.ico}</dd>
+        <dt>Spolkový rejstřík</dt><dd>{k.rejstrik}</dd>
         <dt>Registrační číslo</dt><dd>{k.registration}</dd>
         <dt>Bankovní spojení</dt><dd>{k.account}</dd>
       </dl>
     </div>
   </section>
 
-  <section class="wrap section">
-    <p class="label">Kde nás najdete?</p>
-    <h2 class="h2">Jak se k nám dostat</h2>
+  <section class="wrap route">
+    <span class="marker" aria-hidden="true"></span>
+    <h2 class="h2" id="cesta">Jak se k nám dostat</h2>
     <Prijezd />
   </section>
 </Layout>
 
 <style>
-  .cards { padding-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
-  .box { padding: 28px; }
-  .big { display: block; margin-top: 10px; font-size: clamp(20px, 2.2vw, 26px); font-weight: 600; word-break: break-word; }
-  dl { margin: 12px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 15px; }
-  dt { color: var(--muted); }
-  dd { margin: 0; }
+  .cards { padding-top: clamp(48px, 6vw, 80px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; }
+  .box { padding: 30px; border-radius: var(--r); background: var(--bg); color: var(--paper); }
+  .box .mono { color: var(--mint); }
+  .box--yellow { background: var(--yellow); color: var(--deep); }
+  .box--yellow .mono { color: var(--deep); }
+  .big {
+    display: block; margin-top: 12px; font-family: var(--cond); font-weight: 800; font-size: clamp(2.125rem, 3.4vw, 2.75rem);
+    line-height: 1.05; text-decoration: none; overflow-wrap: anywhere;
+  }
+  .big.mail { font-family: var(--sans); font-weight: 600; font-size: clamp(1.25rem, 2vw, 1.5rem); text-decoration: underline; text-underline-offset: 5px; }
+  .big:hover { text-decoration: underline; }
+  dl { margin: 14px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; font-size: 1rem; }
+  dt { color: var(--mint); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .route { padding-top: clamp(72px, 9vw, 104px); display: flex; flex-direction: column; gap: 26px; }
 </style>

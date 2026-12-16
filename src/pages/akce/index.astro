@@ -8,26 +8,26 @@ const { nadchazejici, probehle } = await akce();
 import { akceLd } from '../../lib/jsonld';
 ---
 
-<Layout jsonLd={akceLd(nadchazejici, Astro.site!)} title="Plán letu" description="Kalendář akcí a událostí Spolku leteckých modelářů.">
-  <PageHead label="01 — Plán letu" title="Kalendář akcí a událostí">
-    <p class="sub"><a href="/akce.ics">Přidat celý plán letu do kalendáře v telefonu</a></p>
+<Layout jsonLd={akceLd(nadchazejici, Astro.site!)} title="Akce klubu" description="Kalendář akcí a událostí Spolku leteckých modelářů.">
+  <PageHead label="Akce klubu" title="Kalendář akcí">
+    <p class="sub in"><a class="btn btn--yellow" href="/akce.ics">Přidat všechny akce do kalendáře v telefonu</a></p>
   </PageHead>
 
   <section class="wrap block">
-    <h2>Následující události</h2>
+    <h2 class="mono">Následující události</h2>
     {nadchazejici.length > 0 ? <AkceTimeline items={nadchazejici} limit={0} /> : <p>Termíny zatím nejsou zveřejněné.</p>}
   </section>
 
   {probehle.length > 0 && (
     <section class="wrap block">
-      <h2>Proběhlé události</h2>
+      <h2 class="mono">Proběhlé události</h2>
       <AkceTimeline items={probehle} past highlightFirst={false} />
     </section>
   )}
 </Layout>
 
 <style>
-  .sub { margin: 20px 0 0; font-weight: 600; }
-  .block { padding-top: 56px; max-width: 980px; margin-left: auto; margin-right: auto; }
-  .block h2 { margin: 0 0 24px; font-size: 28px; }
+  .sub { margin: 6px 0 0; animation-delay: .25s; }
+  .block { padding-top: clamp(48px, 6vw, 80px); }
+  .block h2 { margin: 0 0 20px; }
 </style>

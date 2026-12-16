@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const pub = (p) => root + 'public/' + p;
 const logo = await readFile(pub('favicon.svg'));
-const POZADI = '#F4F4F1';
+const POZADI = '#0F3D24';
 
 const vykresli = (size) => sharp(logo, { density: Math.ceil((size / 48) * 72 * 2) }).resize(size, size).png().toBuffer();
 async function naPodklad(size, pomer, out) {
@@ -37,7 +37,7 @@ pngs.forEach((png, i) => {
 });
 await writeFile(pub('favicon.ico'), Buffer.concat([hlavicka, ...pngs]));
 
-// Obrázek pro sdílení 1200×630 (Chrome headless vyrenderuje scripts/og.html s písmem Figtree).
+// Obrázek pro sdílení 1200×630 (Chrome headless vyrenderuje scripts/og.html s písmy Barlow Condensed a JetBrains Mono).
 const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 if (existsSync(chrome)) {
   const tmp = root + 'scripts/.og-tmp.png';

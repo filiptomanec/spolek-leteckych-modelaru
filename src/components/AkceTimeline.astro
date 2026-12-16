@@ -1,35 +1,36 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { casAkce } from '../lib/datum';
+import { rozlozCas } from '../lib/datum';
 
 interface Props {
   items: CollectionEntry<'akce'>[];
-  /** Zvýraznit první akci (nejbližší). */
-  highlightFirst?: boolean;
   past?: boolean;
   /** Kolik nadcházejících akcí ukázat (zbytek se skryje); bez limitu všechny. */
   limit?: number;
+  /** Na úvodu vede celý řádek na detail v kalendáři akcí. */
+  link?: boolean;
 }
-const { items, highlightFirst = true, past = false, limit = 0 } = Astro.props;
+const { items, past = false, limit = 0, link = false } = Astro.props;
+const dvoj = (n: number) => String(n).padStart(2, '0');
 ---
 
-<ol class:list={['timeline', { past }]} data-upcoming={past ? undefined : String(limit)}>
-  {items.map((a, i) => (
-    <li class="wp card" id={a.id} data-day={a.data.start.slice(0, 10)} hidden={limit > 0 && i >= limit}>
-      <span class:list={['dot', { on: highlightFirst && i === 0 }]} aria-hidden="true"></span>
-      <span class="what">
-        <time class="when" datetime={a.data.start}>{casAkce(a.data.start)}</time>
-        <span class="title">{a.data.title}</span>
-        {a.data.note && <span class="note">{a.data.note}</span>}
-      </span>
-      <span class="side">
-        <span class="place">{a.data.place}</span>
-        {!past && (
-          <a class="ics" href={`/akce/${a.id}.ics`} download>Přidat do kalendáře</a>
-        )}
-      </span>
-    </li>
-  ))}
+<ol class:list={['rows', { past }]} data-upcoming={past ? undefined : String(limit)}>
+  {items.map((a, i) => {
+    const c = rozlozCas(a.data.start);
+    return (
+      <li class="row" id={link ? undefined : a.id} data-day={a.data.start.slice(0, 10)} hidden={limit > 0 && i >= limit}>
+        <time class="date" datetime={a.data.start}>{c.day}.&nbsp;{c.m}.<span>{c.y}</span></time>
+        <span class="what">
+          {link ? <a class="title" href={`/akce/#${a.id}`}>{a.data.title}</a> : <span class="title">{a.data.title}</span>}
+          {a.data.note && <span class="note">{a.data.note}</span>}
+        </span>
+        <span class="side">
+          <span class="meta">{c.den} · {c.hh}:{dvoj(c.mm)} · {a.data.place}</span>
+          {!past && !link && <a class="ics" href={`/akce/${a.id}.ics`} download>Přidat do kalendáře</a>}
+        </span>
+      </li>
+    );
+  })}
 </ol>
 
 <script>
@@ -41,41 +42,53 @@ const { items, highlightFirst = true, past = false, limit = 0 } = Astro.props;
     ol.querySelectorAll<HTMLLIElement>('li[data-day]').forEach((li) => {
       const ok = (li.dataset.day ?? '') >= dnes && shown < limit;
       li.hidden = !ok;
-      li.querySelector('.dot')?.classList.toggle('on', ok && shown === 0);
       if (ok) shown++;
     });
   });
 </script>
 
 <style>
-  .timeline {
-    list-style: none; margin: 0; padding: 0 0 0 28px; border-left: 2px dashed var(--accent);
-    display: flex; flex-direction: column; gap: 14px; min-width: 0;
+  .rows { list-style: none; margin: 0; padding: 0; border-bottom: 2px solid var(--line-dark); }
+  :global(.light) .rows { border-bottom-color: var(--line-light); }
+  .row {
+    position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 40px;
+    padding: 26px 0; border-top: 2px solid var(--line-dark); scroll-margin-top: 24px;
+    transition: padding .35s, background .35s;
   }
-  .past { border-left-color: var(--line); }
-  .wp {
-    position: relative; padding: 22px 26px; display: flex; flex-wrap: wrap;
-    justify-content: space-between; gap: 12px; align-items: center;
-    transition: transform .3s var(--ease), box-shadow .3s; scroll-margin-top: 24px;
+  :global(.light) .row { border-top-color: var(--line-light); }
+  .row:hover { padding-left: 24px; background: rgba(255, 214, 10, .1); }
+  :global(.light) .row:hover { background: rgba(11, 46, 27, .05); }
+  .row[hidden] { display: none; }
+  .row:target { background: rgba(255, 214, 10, .22); padding-left: 24px; }
+  .date {
+    flex: 0 0 auto; min-width: 3.9em; font-family: var(--cond); font-weight: 800; font-size: min(4.75rem, 17vw); line-height: 1;
+    color: var(--yellow); transition: transform .35s var(--ease);
   }
-  .wp:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(0, 0, 0, .08); }
-  .wp[hidden] { display: none; }
-  .wp:target { border-color: var(--accent); box-shadow: 0 0 0 3px var(--field); }
-  .dot {
-    position: absolute; left: -38px; top: 30px; width: 14px; height: 14px; border-radius: 50%;
-    background: #fff; border: 3px solid var(--accent);
-  }
-  .dot.on { background: var(--accent); border-color: var(--bg); }
-  .past .dot { border-color: var(--line); }
-  .when { display: block; font-size: 13px; color: var(--accent); }
-  .title { display: block; margin-top: 4px; font-size: clamp(21px, 2.2vw, 26px); font-weight: 600; line-height: 1.2; }
-  .note { display: block; margin-top: 4px; font-size: 15px; color: var(--muted); }
-  .side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; }
-  .place { font-size: 15px; color: var(--muted); }
-  .ics { font-size: 13px; font-weight: 600; }
-  .past .title { font-size: 20px; }
-  @media (max-width: 600px) {
-    .wp { padding: 18px 20px; }
-    .side { align-items: flex-start; text-align: left; }
+  .row:hover .date { transform: translateX(6px); }
+  :global(.light) .date { color: var(--deep); }
+  .date span { font-size: 1.5rem; color: var(--mint); margin-left: 10px; }
+  :global(.light) .date span { color: var(--moss); }
+  .what { flex: 1 1 320px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .title { font-family: var(--cond); font-weight: 700; font-size: 2.625rem; line-height: 1.1; text-decoration: none; }
+  a.title::after { content: ''; position: absolute; inset: 0; }
+  .note { font-size: 1.0625rem; color: var(--soft); }
+  :global(.light) .note { color: var(--moss); }
+  .side { flex: 0 1 330px; display: flex; flex-direction: column; gap: 6px; }
+  .meta { color: var(--soft); }
+  :global(.light) .meta { color: var(--moss); }
+  .ics { position: relative; z-index: 1; font-weight: 600; font-size: 1rem; text-underline-offset: 4px; align-self: flex-start; }
+  .past .date { font-size: min(3.25rem, 14vw); min-width: 4.2em; }
+  .past .title { font-size: 1.875rem; }
+
+  @media (max-width: 47.5em) {
+    .row { gap: 6px 20px; padding: 20px 0; }
+    .row:hover, .row:target { padding-left: 12px; }
+    .date { min-width: 0; font-size: min(3.25rem, 15vw); }
+    .date span { font-size: 1.25rem; }
+    .what { flex-basis: 100%; }
+    .side { flex-basis: 100%; }
+    .past .date { font-size: min(2.5rem, 12vw); min-width: 0; }
+    .past .title { font-size: 1.625rem; }
+    .title { font-size: min(2rem, 10vw); }
   }
 </style>

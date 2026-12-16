@@ -1,92 +1,292 @@
 ---
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
+import NejblizsiAkce from '../components/NejblizsiAkce.astro';
 import AkceTimeline from '../components/AkceTimeline.astro';
 import AktualitaCard from '../components/AktualitaCard.astro';
-import PlanLetiste from '../components/PlanLetiste.astro';
 import Prijezd from '../components/Prijezd.astro';
 import web from '../data/web.json';
 import { akce, aktuality } from '../lib/obsah';
-
-const { nadchazejici } = await akce();
-const posty = (await aktuality()).slice(0, 3);
+import { datumKratce } from '../lib/datum';
 import { spolek, akceLd } from '../lib/jsonld';
+
+const { all, nadchazejici } = await akce();
+const posty = await aktuality();
+const karty = posty.slice(0, 3);
+const starsi = posty.slice(3, 6);
+const alba = await getCollection('galerie');
+const k = web.kontakt;
+
+// Běžící pás: druhy akcí z kalendáře (bez schůzí), seřazené podle měsíce, bez čísel a ročníků.
+const druhy = [...new Map(
+  [...all]
+    .filter((a) => !/schůze|setkání/i.test(a.data.title))
+    .sort((a, b) => a.data.start.slice(5).localeCompare(b.data.start.slice(5)))
+    .map((a) => a.data.title.replace(/^[IVXLC]+\.\s*ročník\s+/i, '').replace(/\s+\d+$/, '').trim())
+    .map((t) => [t.toLowerCase(), t] as const),
+).values()];
+
+// Čísla ze stránky O spolku (současný stav a historie).
+const cisla = [
+  { n: '1997', u: '', t: 'založení klubu' },
+  { n: '40', u: '', t: 'členů ke konci roku 2024' },
+  { n: '1,25', u: ' ha', t: 'plocha letiště 50 × 252 m' },
+  { n: '300', u: ' m', t: 'nejvyšší povolená výška letu (DO2)' },
+];
+const dvoj = (n: number) => String(n).padStart(2, '0');
 ---
 
-<Layout jsonLd={[spolek(Astro.site!), ...akceLd(nadchazejici, Astro.site!)]}>
+<Layout tone="dark" jsonLd={[spolek(Astro.site!), ...akceLd(nadchazejici, Astro.site!)]}>
   <Hero />
+  <NejblizsiAkce items={nadchazejici} />
 
-  <section class="wrap section split">
-    <div class="intro">
-      <p class="label">01 — Plán letu</p>
-      <h2 class="h2">Následující události</h2>
-      <a class="more" href="/akce/">Celý plán letu →</a>
+  <section class="section" id="akce">
+    <div class="wrap">
+      <div class="sec-head sv">
+        <div>
+          <span class="marker" aria-hidden="true"></span>
+          <h2 class="h2">Kalendář akcí</h2>
+        </div>
+        <a class="more lk" href="/akce/">Zobrazit všechny události →</a>
+      </div>
+      {nadchazejici.length > 0 ? (
+        <AkceTimeline items={nadchazejici.slice(0, 12)} limit={4} link />
+      ) : (
+        <p class="lead">Termíny na další sezónu zatím nejsou zveřejněné.</p>
+      )}
     </div>
-    {nadchazejici.length > 0 ? (
-      <AkceTimeline items={nadchazejici.slice(0, 12)} limit={4} />
-    ) : (
-      <p class="lead">Termíny na další sezónu zatím nejsou zveřejněné.</p>
+  </section>
+
+  <section class="photo">
+    <img src="/media/stary-web/pilatus-porter.jpg" alt="Model letadla Pilatus Porter stojící na trávě" loading="lazy" decoding="async" />
+    <p class="mono tag">Pilatus Porter</p>
+    {druhy.length > 0 && (
+      <div class="marq" aria-hidden="true">
+        <div class="marq-in loop">
+          {[0, 1].map(() => (
+            <span>{druhy.map((d) => <>{d} <b>•</b> </>)}</span>
+          ))}
+        </div>
+      </div>
     )}
   </section>
 
-  <section class="wrap section">
-    <p class="label">02 — Hlášení</p>
-    <h2 class="h2">Aktuality</h2>
-    <div class="cards">
-      {posty.map((p) => <AktualitaCard post={p} />)}
-    </div>
-    <a class="more" href="/aktuality/">Všechny aktuality a archiv →</a>
-  </section>
-
-  <section class="wrap section split letiste">
-    <div class="intro">
-      <p class="label">03 — Letiště</p>
-      <h2 class="h2">{web.letiste.title}</h2>
-      <p class="lead">{web.letiste.text}</p>
-      <a class="more" href="/letiste/">Historie klubu →</a>
-    </div>
-    <PlanLetiste />
-  </section>
-
-  <section class="wrap section">
-    <div class="dark">
-      <div class="dark-head">
-        <p class="label">04 — Před vzletem</p>
-        <h2 class="h2">{web.pilot.title}</h2>
-        <a class="more" href="/pravidla/">Celá pravidla provozu →</a>
+  <section class="section light" id="aktuality">
+    <div class="wrap">
+      <div class="sec-head sv">
+        <div>
+          <span class="marker" aria-hidden="true"></span>
+          <h2 class="h2">Aktuality</h2>
+        </div>
       </div>
-      <ul>
-        {web.pilot.items.map((t) => <li><span aria-hidden="true">☐</span>{t}</li>)}
-      </ul>
+      <div class="cards">
+        {karty.map((p) => <div class="sv"><AktualitaCard post={p} /></div>)}
+      </div>
+      <div class="list sv">
+        {starsi.map((p) => (
+          <a class="list-row" href={`/aktuality/${p.id}/`}>
+            <span>{p.data.title}</span>
+            <span class="list-date">{datumKratce(p.data.date).replace(/\./g, '. ').trim()}</span>
+          </a>
+        ))}
+        <a class="more lk" href="/aktuality/">Starší příspěvky – archiv →</a>
+      </div>
     </div>
   </section>
 
-  <section class="wrap section">
-    <p class="label">05 — Příletová trasa</p>
-    <h2 class="h2">Jak se k nám dostat</h2>
-    <Prijezd />
+  <section class="section stripes" id="o-klubu">
+    <div class="wrap about">
+      <div class="about-head sv">
+        <div>
+          <span class="marker" aria-hidden="true"></span>
+          <h2 class="h2">O klubu</h2>
+        </div>
+        <div class="about-text">
+          <p>{web.letiste.text}</p>
+          <a class="more lk" href="/letiste/">Historie klubu a plánek letiště →</a>
+        </div>
+      </div>
+      <dl class="stats">
+        {cisla.map((c) => (
+          <div class="sv"><dt><span data-nabeh={c.n}>{c.n}</span>{c.u && <small>{c.u}</small>}</dt><dd>{c.t}</dd></div>
+        ))}
+      </dl>
+      <div class="strips">
+        <img class="sv" src="/media/stary-web/letiste-pruh-1.jpg" alt="Letiště mezi poli při pohledu z dálky" loading="lazy" decoding="async" />
+        <img class="sv" src="/media/stary-web/letiste-pruh-2.jpg" alt="Travnatá plocha letiště se stojánkou a slunečníkem" loading="lazy" decoding="async" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section deep" id="pravidla">
+    <div class="wrap">
+      <div class="sec-head sv">
+        <div>
+          <span class="marker" aria-hidden="true"></span>
+          <h2 class="h2">{web.pilot.title}</h2>
+        </div>
+        <a class="more lk" href="/pravidla/">Úplné znění pravidel →</a>
+      </div>
+      <ol class="rules">
+        {web.pilot.items.map((t, i) => (
+          <li class="sv"><span class="num" aria-hidden="true">{dvoj(i + 1)}</span><p>{t}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section light" id="kontakt">
+    <div class="wrap contact">
+      <div class="route">
+        <span class="marker" aria-hidden="true"></span>
+        <h2 class="h2 sv" id="cesta">Jak se k nám dostat</h2>
+        <Prijezd />
+      </div>
+      <div class="side">
+        <div class="kcard sv">
+          <h3>Kontakt</h3>
+          <a class="lk phone" href={`tel:${k.phone.replace(/\s/g, '')}`}>{k.phone.replace(/ /g, '\u00a0')}</a>
+          <a class="lk mail" href={`mailto:${k.email}`}>{k.email}</a>
+          <dl>
+            <dt>GPS</dt><dd>{k.gps}</dd>
+            <dt>Bankovní spojení</dt><dd>{k.account}</dd>
+            <dt>Registrační číslo</dt><dd>{k.registration}</dd>
+            <dt>Sídlo</dt><dd>{k.address}</dd>
+            <dt>IČO</dt><dd>{k.ico}</dd>
+          </dl>
+        </div>
+        <a class="gcard btn" href="/galerie/">
+          <span><strong>Galerie</strong><span>{alba[0]?.data.title ?? 'Fotky a plakáty z akcí'}</span></span>
+          <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9" /></svg>
+        </a>
+      </div>
+    </div>
   </section>
 </Layout>
 
 <style>
-  .split { display: flex; flex-wrap: wrap; gap: clamp(32px, 5vw, 64px); }
-  .split > .intro { flex: 1 1 300px; }
-  .split > :global(ol), .split > .lead { flex: 999 1 560px; }
-  .letiste { align-items: center; }
-  .letiste > .intro { flex-basis: 380px; }
-  .letiste > :global(figure) { flex: 1 1 520px; max-width: 620px; margin-left: auto; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 24px; margin-top: 36px; }
+  #akce, #aktuality, #o-klubu, #pravidla, #kontakt, #cesta { scroll-margin-top: 16px; }
 
-  .dark {
-    background: var(--ink); color: #fff; border-radius: var(--r);
-    padding: clamp(28px, 5vw, 56px); display: flex; flex-wrap: wrap; gap: 48px;
+  /* Fotka a běžící pás s druhy akcí */
+  .photo { position: relative; }
+  .photo > img { width: 100%; height: clamp(320px, 44vw, 640px); object-fit: cover; object-position: 50% 45%; }
+  .tag {
+    position: absolute; left: var(--pad); top: 28px; background: var(--deep); color: var(--paper);
+    padding: 8px 14px; border-radius: var(--r-btn);
   }
-  .dark-head { flex: 1 1 300px; }
-  .dark .label { color: var(--dark-label); }
-  .dark .h2 { font-size: clamp(32px, 4vw, 48px); line-height: 1; }
-  .dark .more { color: #fff; }
-  .dark ul { flex: 2 1 480px; list-style: none; margin: 0; padding: 0; font-size: 17px; line-height: 1.5; }
-  .dark li { display: flex; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--dark-line); }
-  .dark li:last-child { border-bottom: 0; }
-  .dark li span { color: var(--dark-label); }
+  .marq { background: var(--deep); overflow: hidden; padding: 18px 0; }
+  .marq-in {
+    display: flex; width: max-content; animation: marq 36s linear infinite;
+    font-family: var(--cond); font-weight: 800; font-size: clamp(1.875rem, 3.4vw, 2.75rem); line-height: 1;
+    text-transform: uppercase; letter-spacing: .02em; white-space: nowrap;
+  }
+  .marq-in > span { padding-right: 40px; }
+  .marq b { color: var(--yellow); font-weight: inherit; }
+  @keyframes marq { to { transform: translateX(-50%); } }
+
+  /* Aktuality */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 28px; }
+  .cards > div { display: flex; }
+  .cards > div > :global(*) { flex: 1; }
+  .list { margin-top: 36px; display: flex; flex-direction: column; }
+  .list-row {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px;
+    padding: 16px 0; border-top: 2px solid var(--line-light); text-decoration: none;
+    font-weight: 600; font-size: 1.25rem; transition: color .2s, padding .35s;
+  }
+  .list-row:last-of-type { border-bottom: 2px solid var(--line-light); }
+  .list-row:hover { color: var(--hover-light); padding-left: 12px; }
+  .list-date { font-weight: 400; color: var(--moss); }
+  .list .more { align-self: flex-start; margin-top: 24px; }
+
+  /* O klubu */
+  .about { display: flex; flex-direction: column; gap: 60px; }
+  .about-head { display: flex; flex-wrap: wrap; gap: 28px 64px; }
+  .about-head > div:first-child { flex: 1 1 380px; display: flex; flex-direction: column; gap: 18px; }
+  .about-text { flex: 1.4 1 420px; display: flex; flex-direction: column; gap: 18px; font-size: 1.3125rem; line-height: 1.5; color: var(--soft); }
+  .about-text p { margin: 0; text-wrap: pretty; }
+  .about-text .more { color: var(--paper); align-self: flex-start; }
+  .stats {
+    margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    border-top: 2px solid var(--paper); border-bottom: 2px solid var(--paper);
+  }
+  .stats > div { padding: 26px 24px 26px 0; display: flex; flex-direction: column; gap: 6px; }
+  .stats dt { font-family: var(--cond); font-weight: 900; font-size: clamp(min(5rem, 17vw), 7.8vw, 7rem); line-height: .9; color: var(--yellow); }
+  .stats small { font-size: .43em; }
+  .stats dd { margin: 0; }
+  .strips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 20px; }
+  .strips img { width: 100%; aspect-ratio: 884 / 116; object-fit: cover; border-radius: var(--r-btn); }
+
+  /* Pravidla */
+  .rules {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    border-top: 2px solid var(--line-dark); border-left: 2px solid var(--line-dark);
+  }
+  .rules li {
+    padding: 30px 30px 34px; display: flex; flex-direction: column; gap: 10px;
+    border-right: 2px solid var(--line-dark); border-bottom: 2px solid var(--line-dark);
+  }
+  .num { font-family: var(--cond); font-weight: 900; font-size: 3.5rem; line-height: 1; color: var(--yellow); }
+  .rules p { margin: 0; font-size: 1.1875rem; color: var(--soft); text-wrap: pretty; }
+
+  /* Kontakt a příjezd */
+  .contact { display: flex; flex-wrap: wrap; gap: 56px 72px; }
+  .route { flex: 1.3 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 26px; }
+  .side { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+  .kcard { background: var(--bg); color: var(--paper); border-radius: var(--r); padding: 34px; display: flex; flex-direction: column; gap: 20px; }
+  .kcard h3 { margin: 0; font-family: var(--cond); font-weight: 900; font-size: min(3rem, 12vw); line-height: 1; text-transform: uppercase; }
+  .phone { font-family: var(--cond); font-weight: 800; font-size: min(2.75rem, 11vw); line-height: 1; text-decoration: none; color: var(--yellow); }
+  .mail { font-size: 1.375rem; font-weight: 600; text-underline-offset: 5px; overflow-wrap: anywhere; }
+  .kcard :global(.lk:hover) { color: var(--yellow); }
+  .kcard dl { margin: 8px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; font-size: 1rem; }
+  .kcard dt { color: var(--mint); }
+  .kcard dd { margin: 0; overflow-wrap: anywhere; }
+  .gcard {
+    background: var(--yellow); color: var(--deep); border-radius: var(--r); padding: 28px 34px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  .gcard > span { display: flex; flex-direction: column; gap: 4px; font-weight: 500; font-size: 1.125rem; }
+  .gcard strong { font-family: var(--cond); font-weight: 900; font-size: min(2.5rem, 11vw); line-height: 1; text-transform: uppercase; }
+
+  @media (max-width: 37.5em) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stats > div { padding: 20px 12px 20px 0; }
+    .stats dt { font-size: min(4rem, 14vw); }
+    .stats dd { font-size: 1rem; line-height: 1.35; }
+    .strips img { aspect-ratio: 3 / 1; }
+    .kcard { padding: 26px; }
+    .kcard dl { grid-template-columns: 1fr; gap: 2px; }
+    .kcard dd { margin-bottom: 8px; }
+    .phone { font-size: 2.375rem; }
+    .rules li { padding: 24px 22px 28px; }
+  }
 </style>
+
+<script>
+  // Čísla v „O klubu“ při najetí na obrazovku naběhnou (hodnota v HTML zůstává pro čtečky i bez JS).
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((zaznamy) => {
+      for (const z of zaznamy) {
+        if (!z.isIntersecting) continue;
+        io.unobserve(z.target);
+        const el = z.target as HTMLElement;
+        const cil = el.dataset.nabeh ?? '';
+        const cislo = parseFloat(cil.replace(',', '.'));
+        if (!isFinite(cislo)) continue;
+        const des = (cil.split(',')[1] ?? '').length;
+        const od = cislo >= 1000 ? cislo - 60 : 0;
+        el.setAttribute('aria-hidden', 'true');
+        const t0 = performance.now(), delka = 1400;
+        const krok = (t: number) => {
+          const p = Math.min(1, (t - t0) / delka), e = 1 - Math.pow(1 - p, 3);
+          el.textContent = (od + (cislo - od) * e).toFixed(des).replace('.', ',');
+          if (p < 1) requestAnimationFrame(krok); else { el.textContent = cil; el.removeAttribute('aria-hidden'); }
+        };
+        requestAnimationFrame(krok);
+      }
+    }, { threshold: 0.6 });
+    document.querySelectorAll('[data-nabeh]').forEach((el) => io.observe(el));
+  }
+</script>

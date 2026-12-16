@@ -1,72 +1,157 @@
-/* Návrh B1 · Tráva */
+/* Návrh E · Dráha 50 × 252 */
 :root {
-  --bg: #f4f4f1;
-  --bg-hero: #e9ede6;
-  --ink: #1f2b24;
-  --accent: #3d7a4f;
-  --muted: #55615a;
-  --line: #d5dad2;
-  --dark-line: #3a4a40;
-  --dark-label: #a9d7b4;
-  --contour: #c9d3c4;
-  --grid: #dce2d8;
-  --coord: #7a857d;
-  --field: #d7e6d2;
-  --r: 16px;
-  --r-btn: 12px;
-  --wrap: 1320px;
-  --pad: clamp(20px, 4vw, 40px);
-  --font: 'Figtree Variable', 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --ease: cubic-bezier(.16, 1, .3, 1);
+  --bg: #0F3D24;        /* tráva – hlavní pozadí */
+  --deep: #0B2E1B;      /* tmavší pruhy, text na světlém */
+  --field: #17512F;     /* dráha */
+  --shadow: #04170C;
+  --paper: #F2F4EE;     /* světlé sekce, text na tmavém */
+  --yellow: #FFD60A;
+  --red: #E5372B;
+  --mint: #BFD3C4;      /* popisky na tmavém */
+  --soft: #DCE6DD;      /* běžný text na tmavém */
+  --moss: #3F5B49;      /* popisky na světlém */
+  --hover-light: #1F6B3A;
+  --line-dark: rgba(242, 244, 238, .3);
+  --line-light: rgba(11, 46, 27, .2);
+  --r: 6px;
+  --r-btn: 4px;
+  --wrap: 1680px;
+  --pad: clamp(20px, 4vw, 56px);
+  --sans: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --cond: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --ease: cubic-bezier(.2, .7, .2, 1);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; background: var(--bg); }
 body {
   margin: 0;
   background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font);
-  font-size: 17px;
+  color: var(--paper);
+  font-family: var(--sans);
+  font-size: 1.125rem;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 img { max-width: 100%; height: auto; display: block; }
-a { color: var(--ink); }
-a:hover { color: var(--accent); }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; border-radius: 2px; }
+.light :focus-visible { outline-color: var(--hover-light); }
 
 .wrap { max-width: var(--wrap); margin: 0 auto; padding-left: var(--pad); padding-right: var(--pad); }
 .skip { position: absolute; left: -9999px; }
-.skip:focus { left: 16px; top: 16px; z-index: 10; background: #fff; padding: 10px 16px; border-radius: var(--r-btn); }
+.skip:focus { left: 16px; top: 16px; z-index: 30; background: var(--yellow); color: var(--deep); padding: 10px 16px; border-radius: var(--r-btn); }
 
-.label { margin: 0; font-size: 12px; letter-spacing: .04em; color: var(--accent); text-transform: uppercase; }
-.h2 { margin: 12px 0 0; font-size: clamp(32px, 4vw, 44px); line-height: 1.05; letter-spacing: -.01em; font-weight: 700; }
-.lead { margin: 18px 0 0; font-size: 17px; line-height: 1.6; color: var(--muted); }
-.section { padding-top: clamp(64px, 9vw, 110px); }
+/* Sekce a pozadí */
+.section { padding-top: clamp(72px, 9vw, 104px); padding-bottom: clamp(72px, 9vw, 104px); }
+.light { background: var(--paper); color: var(--deep); }
+.deep { background: var(--deep); }
+.stripes { background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, .035) 0 96px, transparent 96px 192px); }
 
-.btn {
-  display: inline-block; padding: 14px 22px; border-radius: var(--r-btn);
-  font-weight: 600; text-decoration: none; border: 1px solid var(--ink);
-  transition: background .2s, color .2s, transform .3s var(--ease);
+/* Typografie */
+.mono {
+  margin: 0; font-family: var(--mono); font-size: 0.8125rem; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--mint);
 }
-.btn:hover { transform: translateY(-2px); }
-.btn--solid { background: var(--ink); color: #fff; }
-.btn--solid:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
-.btn--line:hover { background: #fff; }
+.light .mono { color: var(--moss); }
+/* Přerušovaná čára jako značení dráhy nad nadpisem; barva = currentColor. */
+.marker {
+  display: block; width: 216px; max-width: 60%; height: 30px;
+  background: repeating-linear-gradient(90deg, currentColor 0 12px, transparent 12px 24px);
+}
+.deep .marker { color: var(--yellow); }
+/* Dlouhé slovo se při velkém písmu raději zalomí, než aby přeteklo z obrazovky. */
+h1, h2, h3, h4, p, li, dd, dt, a { overflow-wrap: break-word; }
+.h1, .h2 {
+  margin: 0; font-family: var(--cond); font-weight: 900; line-height: 1.06;
+  text-transform: uppercase; text-wrap: balance;
+}
+/* Velké nadpisy rostou s nastavením písma, ale nikdy nepřerostou šířku displeje (min s vw). */
+.h1 { font-size: clamp(min(3.25rem, 13vw), 9vw, 8.5rem); line-height: 1.06; }
+.h2 { font-size: clamp(min(2.75rem, 11vw), 6.6vw, 6rem); }
+.sec-head {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: 20px 40px; margin-bottom: 44px;
+}
+.sec-head > div { display: flex; flex-direction: column; gap: 18px; }
+.lead { margin: 0; max-width: 40rem; font-size: 1.3125rem; line-height: 1.5; color: var(--soft); text-wrap: pretty; }
+.light .lead { color: var(--moss); }
 
-.card { background: #fff; border: 1px solid var(--line); border-radius: var(--r); }
-.more { display: inline-block; margin-top: 18px; font-weight: 600; }
+/* Odkazy a tlačítka */
+.lk { transition: color .2s; }
+.lk:hover { color: var(--yellow); }
+.light .lk:hover { color: var(--hover-light); }
+.more {
+  font-weight: 600; font-size: 1.1875rem; text-underline-offset: 6px; padding: 10px 0; display: inline-block;
+  transition: color .2s, text-underline-offset .3s var(--ease), letter-spacing .3s var(--ease);
+}
+.more:hover { text-underline-offset: 10px; letter-spacing: .01em; }
+.btn {
+  display: inline-block; padding: 14px 26px; border-radius: var(--r-btn);
+  font: 600 1.1875rem/1.3 var(--sans); text-decoration: none; border: 2px solid transparent; cursor: pointer;
+  transition: transform .25s, box-shadow .25s, background .2s, color .2s;
+}
+.btn:hover { transform: translateY(-3px); box-shadow: 0 10px 0 rgba(0, 0, 0, .25); }
+.btn:active { transform: translateY(1px); box-shadow: 0 2px 0 rgba(0, 0, 0, .25); transition-duration: .08s; }
+.btn--yellow { background: var(--yellow); color: var(--deep); border-color: var(--yellow); }
+.btn--line { border-color: currentColor; color: inherit; }
+.btn--small { font-size: 1.0625rem; padding: 11px 22px; }
 
-/* Text z Markdownu (aktuality, pravidla, o spolku) */
-.prose { max-width: 760px; font-size: 17px; line-height: 1.7; }
-.prose h2 { font-size: 28px; line-height: 1.15; margin: 48px 0 12px; }
-.prose h3 { font-size: 20px; line-height: 1.3; margin: 32px 0 8px; }
+/* Text z Markdownu (aktuality, pravidla, o spolku) – na světlém pozadí */
+.prose { max-width: 46rem; font-size: 1.125rem; line-height: 1.7; }
+.prose h2 {
+  font-family: var(--cond); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(1.875rem, 3.4vw, 2.5rem); line-height: 1.05; margin: 56px 0 14px;
+}
+.prose h2:first-child { margin-top: 0; }
+.prose h3 { font-family: var(--cond); font-weight: 700; font-size: 1.625rem; line-height: 1.15; margin: 36px 0 8px; }
 .prose p, .prose ul, .prose ol { margin: 0 0 14px; }
-.prose img { border-radius: var(--r); border: 1px solid var(--line); margin: 24px 0; }
-.prose hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+.prose a { color: var(--hover-light); font-weight: 600; text-underline-offset: 3px; }
+.prose img { border-radius: var(--r); margin: 24px 0; }
+.prose hr { border: 0; border-top: 2px solid var(--line-light); margin: 36px 0; }
 .prose li { margin: 4px 0; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 1rem; margin: 0 0 18px; display: block; overflow-x: auto; }
+.prose th, .prose td { border: 1px solid var(--line-light); padding: 8px 10px; text-align: left; vertical-align: top; }
 
+/* Animace: nástup v úvodu (.in) a při scrollování (.sv).
+   .sv skrývá obsah jen se zapnutým JavaScriptem (třída .js na <html>), bez něj je vše vidět hned.
+   Skript v Layout.astro přidá .is-in, když prvek vjede do obrazovky; sousedé dostanou postupné zpoždění. */
+@keyframes rise { from { opacity: 0; transform: translateY(48px); } }
+.in { animation: rise .9s var(--ease) both; }
+.js .sv { opacity: 0; transform: translateY(44px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: var(--d, 0s); }
+.js .sv.is-in { opacity: 1; transform: none; }
+
+/* Plynulý přechod mezi stránkami (prohlížeče, které to umí; ostatní normálně přejdou). */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: vt-out .25s ease-in both; }
+::view-transition-new(root) { animation: vt-in .45s var(--ease) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-12px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(18px); } }
+.site-header { view-transition-name: hlavicka; }
+
+/* Uživatel vypnul pohyb v systému: žádné animace ani přechody. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .js .sv { opacity: 1; transform: none; }
+  @view-transition { navigation: none; }
 }
+/* Tlačítko „Zastavit animace“ (WCAG 2.2.2): zastaví vše, co se samo stále pohybuje. */
+.pauza .loop, .pauza .loop::before, .pauza .loop::after { animation-play-state: paused !important; }
+.motion-toggle {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px;
+  border: 2px solid currentColor; border-radius: var(--r-btn); background: transparent; color: inherit;
+  font: 600 0.9375rem/1.2 var(--sans); cursor: pointer; transition: background .2s, color .2s;
+}
+.motion-toggle:hover { background: var(--paper); color: var(--deep); }
+.motion-toggle .ico { width: 10px; height: 12px; border: solid currentColor; border-width: 0 3px; box-sizing: border-box; }
+/* Varianta jen s ikonou (roh plánku v úvodu): 40 px kruh, popisek jen pro čtečky. */
+.motion-toggle--ico {
+  position: absolute; top: 0; left: 0; z-index: 2; width: 40px; height: 40px; min-height: 0; padding: 0;
+  justify-content: center; border-radius: 50%; border-width: 1.5px; color: var(--soft); background: rgba(11, 46, 27, .6);
+}
+.motion-toggle--ico .ico { width: 9px; height: 11px; border-width: 0 2.5px; }
+.pauza .motion-toggle--ico .ico { border-width: 5.5px 0 5.5px 9px; margin-left: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pauza .motion-toggle .ico { border-width: 6px 0 6px 10px; border-color: transparent transparent transparent currentColor; }

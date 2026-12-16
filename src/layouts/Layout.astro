@@ -1,5 +1,12 @@
 ---
-import '@fontsource-variable/figtree';
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/500.css';
+import '@fontsource/barlow/600.css';
+import '@fontsource/barlow-condensed/700.css';
+import '@fontsource/barlow-condensed/800.css';
+import '@fontsource/barlow-condensed/900.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
 import '../styles/global.css';
 import web from '../data/web.json';
 import Logo from '../components/Logo.astro';
@@ -10,9 +17,11 @@ interface Props {
   image?: string;
   /** Strukturovaná data schema.org pro tuto stránku (objekt nebo pole objektů). */
   jsonLd?: object | object[];
+  /** Podstránky mají obsah na světlém pozadí (lépe se čte delší text), úvod si sekce barví sám. */
+  tone?: 'light' | 'dark';
 }
 
-const { title, description = web.hero.text, image, jsonLd } = Astro.props;
+const { title, description = web.hero.text, image, jsonLd, tone = 'light' } = Astro.props;
 const fullTitle = title ? `${title} · ${web.kontakt.name}` : web.kontakt.name;
 const path = Astro.url.pathname;
 const canonical = new URL(path, Astro.site);
@@ -23,11 +32,10 @@ const ldData = [].concat((jsonLd ?? []) as never);
 
 const nav = [
   { href: '/aktuality/', label: 'Aktuality' },
-  { href: '/akce/', label: 'Plán letu' },
+  { href: '/akce/', label: 'Akce klubu' },
   { href: '/galerie/', label: 'Galerie' },
-  { href: '/letiste/', label: 'Letiště' },
-  { href: '/pravidla/', label: 'Pravidla' },
-  { href: '/kontakt/', label: 'Kontakt' },
+  { href: '/letiste/', label: 'O klubu' },
+  { href: '/pravidla/', label: 'Pravidla pro létání' },
 ];
 const year = new Date().getFullYear();
 ---
@@ -35,6 +43,7 @@ const year = new Date().getFullYear();
 <!doctype html>
 <html lang="cs">
   <head>
+    <script is:inline>document.documentElement.classList.add('js');try{if(localStorage.getItem('animace')==='vyp')document.documentElement.classList.add('pauza')}catch(e){}</script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
@@ -45,7 +54,7 @@ const year = new Date().getFullYear();
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="theme-color" content="#F4F4F1" />
+    <meta name="theme-color" content="#0F3D24" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="cs_CZ" />
     <meta property="og:site_name" content={web.kontakt.name} />
@@ -61,106 +70,204 @@ const year = new Date().getFullYear();
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     {ldData.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
-    <link rel="alternate" type="text/calendar" title="Plán letu (kalendář)" href="/akce.ics" />
+    <link rel="alternate" type="text/calendar" title="Akce klubu (kalendář)" href="/akce.ics" />
   </head>
   <body>
     <a class="skip" href="#obsah">Přeskočit na obsah</a>
-    <header class="wrap site-header">
-      <a href="/" class="brand" aria-label={`${web.kontakt.name} – úvod`}>
-        <Logo size={44} id="hlavicka" />
-        <span>SPOLEK LETECKÝCH MODELÁŘŮ</span>
-      </a>
-      <details class="menu" open>
-        <summary aria-label="Menu">Menu</summary>
-        <nav aria-label="Hlavní menu">
-          {nav.map((n) => (
-            <a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
-          ))}
-        </nav>
-      </details>
+    <header class="site-header stripes">
+      <div class="wrap bar">
+        <a href="/" class="brand" aria-label={`${web.kontakt.name} – úvod`}>
+          <Logo size={40} />
+          <span>Spolek leteckých modelářů</span>
+        </a>
+        <details class="menu" open>
+          <summary aria-label="Menu"><span class="burger" aria-hidden="true"></span>Menu</summary>
+          <nav aria-label="Hlavní menu">
+            {nav.map((n, i) => (
+              <a class="lk" style={`--i:${i}`} href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
+            ))}
+            <a class="btn btn--yellow btn--small" style={`--i:${nav.length}`} href="/kontakt/" aria-current={path.startsWith('/kontakt/') ? 'page' : undefined}>Kontakt</a>
+          </nav>
+        </details>
+      </div>
     </header>
 
-    <main id="obsah">
+    <main id="obsah" class:list={[{ light: tone === 'light', page: tone === 'light' }]}>
       <slot />
     </main>
 
-    <footer class="wrap site-footer">
-      <div class="foot-top">
-        <div>
-          <p class="foot-name">{web.kontakt.name}</p>
-          <p class="foot-muted">{web.kontakt.address} · IČO {web.kontakt.ico} · účet {web.kontakt.account}</p>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p class="foot-name" aria-hidden="true">Spolek leteckých modelářů</p>
+        <div class="foot-grid">
+          <div>
+            <p>{web.kontakt.address}</p>
+            <p>IČO {web.kontakt.ico} · účet {web.kontakt.account}</p>
+            <p class="foot-legal">Spolek zapsaný ve spolkovém rejstříku, spisová značka {web.kontakt.rejstrik}</p>
+          </div>
+          <div class="foot-contact">
+            <a class="lk" href={`tel:${web.kontakt.phone.replace(/\s/g, '')}`}>{web.kontakt.phone.replace(/ /g, '\u00a0')}</a>
+            <a class="lk" href={`mailto:${web.kontakt.email}`}>{web.kontakt.email}</a>
+          </div>
         </div>
-        <div class="foot-contact">
-          <a href={`mailto:${web.kontakt.email}`}>{web.kontakt.email}</a>
-          <p><a href={`tel:${web.kontakt.phone.replace(/\s/g, '')}`}>{web.kontakt.phone}</a></p>
+        <div class="foot-bottom">
+          <span>© {web.kontakt.name} 1997–{year} · Registrační číslo spolku: {web.kontakt.registration}</span>
+          <span class="foot-links">
+            <button type="button" class="motion-toggle" aria-pressed="false" data-motion><span class="ico" aria-hidden="true"></span><span data-motion-label>Zastavit animace</span></button>
+            <a class="lk" href="/ochrana-osobnich-udaju/">Ochrana osobních údajů</a>
+            <a class="lk" href="/admin/">Přihlášení pro členy →</a>
+          </span>
         </div>
-      </div>
-      <div class="foot-bottom">
-        <span>SPOLEKLETECKYCHMODELARU.CZ · 1997–{year}</span>
-        <a href="/admin/">PŘIHLÁŠENÍ PRO ČLENY →</a>
       </div>
     </footer>
   </body>
 </html>
 
 <style>
-  .site-header {
-    padding-top: 24px; padding-bottom: 24px;
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+  .site-header { position: relative; z-index: 20; }
+  .bar {
+    padding-top: 22px; padding-bottom: 22px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px;
   }
-  .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; }
-  .brand span { font-weight: 700; font-size: 20px; letter-spacing: .01em; }
+  .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; min-height: 44px; min-width: 0; }
+  .brand :global(svg) { flex: none; transition: transform .6s var(--ease); }
+  .brand:hover :global(svg) { transform: rotate(-8deg); }
+  .brand span {
+    font-family: var(--cond); font-weight: 800; font-size: 1.5rem; letter-spacing: .04em;
+    text-transform: uppercase; line-height: 1;
+  }
   .menu summary { display: none; }
-  .menu nav { display: flex; flex-wrap: wrap; gap: 24px; font-size: 15px; font-weight: 500; }
-  .menu nav a { text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
-  .menu nav a[aria-current='page'] { border-bottom-color: var(--accent); }
+  .menu nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 28px; font-weight: 500; font-size: 1.0625rem; }
+  .menu nav a.lk { text-decoration: none; padding: 10px 0; border-bottom: 2px solid transparent; }
+  .menu nav a.lk[aria-current='page'] { border-bottom-color: var(--yellow); }
 
   /* Na desktopu je <details> vždy otevřené (řeší skript níže), na mobilu je to rozbalovací menu. */
-  @media (max-width: 860px) {
-    .site-header { flex-wrap: nowrap; }
-    .brand span { font-size: 15px; line-height: 1.15; max-width: 13ch; }
-    .menu { position: relative; }
+  @media (max-width: 67.5em) {
+    .brand span { font-size: 1.25rem; max-width: 12ch; }
     .menu summary {
-      display: block; list-style: none; cursor: pointer; padding: 10px 16px;
-      border: 1px solid var(--ink); border-radius: var(--r-btn); font-weight: 600; font-size: 15px;
+      display: flex; align-items: center; gap: 10px; list-style: none; cursor: pointer;
+      min-height: 44px; padding: 10px 18px; border: 2px solid var(--paper); border-radius: var(--r-btn);
+      font-weight: 600; font-size: 1.0625rem;
     }
     .menu summary::-webkit-details-marker { display: none; }
+    .burger, .burger::before, .burger::after { display: block; width: 18px; height: 2px; background: currentColor; position: relative; }
+    .burger::before, .burger::after { content: ''; position: absolute; left: 0; }
+    .burger::before { top: -6px; }
+    .burger::after { top: 6px; }
+    .menu[open] summary { background: var(--paper); color: var(--deep); }
     .menu nav {
-      position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; min-width: 220px;
-      flex-direction: column; gap: 0; padding: 8px; background: #fff;
-      border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 24px 60px rgba(31, 43, 36, .14);
+      position: absolute; left: 0; right: 0; top: 100%;
+      flex-direction: column; align-items: stretch; gap: 0;
+      padding: 8px var(--pad) 28px; background: var(--deep);
+      border-bottom: 4px solid var(--yellow); box-shadow: 0 30px 60px rgba(4, 23, 12, .5);
     }
-    .menu nav a { padding: 12px 14px; border-radius: 10px; border: 0; font-size: 17px; }
-    .menu nav a[aria-current='page'] { background: var(--bg-hero); }
-  }
+    .menu nav a.lk {
+      font-family: var(--cond); font-weight: 800; font-size: 2.125rem; text-transform: uppercase; line-height: 1.1;
+      padding: 12px 0; border-bottom: 2px solid var(--line-dark);
+    }
+    .menu nav a.lk[aria-current='page'] { color: var(--yellow); border-bottom-color: var(--line-dark); }
+    .menu nav .btn { margin-top: 20px; text-align: center; font-size: 1.1875rem; padding: 14px 22px; }
 
-  .site-footer { padding-top: clamp(64px, 9vw, 96px); padding-bottom: 40px; }
-  .foot-top {
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px;
-    padding-top: 24px; border-top: 1px solid var(--ink); font-size: 15px; line-height: 1.6;
+    /* Animace menu: panel se rozvine shora, odkazy najedou postupně zleva, hamburger se změní v křížek. */
+    .burger { transition: background .2s; }
+    .burger::before, .burger::after { transition: top .25s var(--ease), transform .3s var(--ease) .05s; }
+    .menu[open]:not(.closing) .burger { background: transparent; }
+    .menu[open]:not(.closing) .burger::before { top: 0; transform: rotate(45deg); }
+    .menu[open]:not(.closing) .burger::after { top: 0; transform: rotate(-45deg); }
+    .menu summary { transition: background .2s, color .2s; }
+    .menu[open] nav { animation: menu-in .5s var(--ease) both; }
+    .menu[open] nav > * { animation: menu-item .55s var(--ease) both; animation-delay: calc(90ms + var(--i, 0) * 45ms); }
+    .menu.closing nav { animation: menu-out .28s cubic-bezier(.5, 0, .75, 0) both; }
+    .menu[open]::before {
+      content: ''; position: fixed; inset: 0; z-index: -1; background: rgba(4, 23, 12, .6);
+      animation: menu-fade .4s ease both;
+    }
+    .menu.closing::before { animation: menu-fade .28s ease reverse both; }
   }
-  .foot-name { margin: 0; font-weight: 700; font-size: 18px; }
-  .foot-muted { margin: 4px 0 0; color: var(--muted); }
-  .foot-contact { text-align: right; }
-  .foot-contact a:first-child { font-weight: 600; }
-  .foot-contact p { margin: 0; }
+  @keyframes menu-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -100px 0); } }
+  @keyframes menu-out { from { clip-path: inset(0 0 -100px 0); } to { clip-path: inset(0 0 100% 0); } }
+  @keyframes menu-item { from { opacity: 0; transform: translateX(-28px); } }
+  @keyframes menu-fade { from { opacity: 0; } }
+  @media (max-width: 23.75em) { .brand span { font-size: 1.0625rem; } .menu summary { padding: 10px 14px; } }
+
+  .page { padding-bottom: clamp(72px, 9vw, 104px); }
+
+  .site-footer { padding: 72px 0 40px; color: var(--paper); }
+  .foot-name {
+    margin: 0 0 40px; font-family: var(--cond); font-weight: 900; text-transform: uppercase;
+    font-size: clamp(2.5rem, 7.8vw, 7rem); line-height: 1.06;
+  }
+  .foot-grid {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 40px;
+    padding-top: 24px; border-top: 2px solid var(--line-dark); font-size: 1.0625rem; color: var(--soft);
+  }
+  .foot-grid p { margin: 0; }
+  .foot-legal { margin-top: 6px !important; font-size: 0.9375rem; color: var(--mint); }
+  .foot-contact { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .foot-contact a:first-child { font-family: var(--cond); font-weight: 800; font-size: 1.875rem; line-height: 1.1; color: var(--yellow); text-decoration: none; }
+  .foot-contact a { overflow-wrap: anywhere; }
   .foot-bottom {
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px;
-    margin-top: 32px; font-size: 12px; color: var(--muted);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px;
+    margin-top: 32px; font-size: 0.9375rem; color: var(--mint);
   }
-  .foot-bottom a { text-decoration: none; color: var(--muted); }
-  .foot-bottom a:hover { color: var(--accent); }
-  @media (max-width: 600px) { .foot-contact { text-align: left; } }
+  .foot-bottom a { text-underline-offset: 4px; }
+  .foot-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+  @media (max-width: 40em) { .foot-contact { align-items: flex-start; } }
 </style>
 
 <script>
-  // Na širokém displeji je menu vždy rozbalené, na mobilu se zavře po kliknutí mimo.
+  const klid = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Menu: na širokém displeji vždy rozbalené, na mobilu rozbalovací (s animací otevření i zavření).
   const menu = document.querySelector<HTMLDetailsElement>('.menu');
-  const mq = window.matchMedia('(min-width: 861px)');
-  const sync = () => { if (menu) menu.open = mq.matches; };
+  const nav = menu?.querySelector('nav');
+  const mq = window.matchMedia('(min-width: 67.5625em)');
+  const sync = () => { if (menu) { menu.classList.remove('closing'); menu.open = mq.matches; } };
   sync();
   mq.addEventListener('change', sync);
-  document.addEventListener('click', (e) => {
-    if (menu && !mq.matches && menu.open && !menu.contains(e.target as Node)) menu.open = false;
+  const zavrit = (focus = false) => {
+    if (!menu || !nav || mq.matches || !menu.open || menu.classList.contains('closing')) return;
+    const hotovo = () => { menu.classList.remove('closing'); menu.open = false; if (focus) menu.querySelector('summary')?.focus(); };
+    if (klid.matches) return hotovo();
+    menu.classList.add('closing');
+    const t = setTimeout(hotovo, 400);
+    nav.addEventListener('animationend', (e) => { if (e.target === nav) { clearTimeout(t); hotovo(); } }, { once: true });
+  };
+  menu?.querySelector('summary')?.addEventListener('click', (e) => {
+    if (!mq.matches && menu.open) { e.preventDefault(); zavrit(); }
   });
+  document.addEventListener('click', (e) => {
+    // klik mimo menu nebo na ztmavené pozadí (pseudo-prvek ::before patří k <details>)
+    if (menu && (!menu.contains(e.target as Node) || e.target === menu)) zavrit();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') zavrit(true); });
+
+  // Nástup obsahu při scrollování; sousední prvky najedou postupně.
+  const sv = document.querySelectorAll<HTMLElement>('.sv');
+  if ('IntersectionObserver' in window && !klid.matches) {
+    const io = new IntersectionObserver((zaznamy) => {
+      for (const z of zaznamy) if (z.isIntersecting) { z.target.classList.add('is-in'); io.unobserve(z.target); }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    sv.forEach((el) => {
+      const sourozenci = [...(el.parentElement?.children ?? [])].filter((x) => x.classList.contains('sv'));
+      const i = sourozenci.indexOf(el);
+      if (i > 0) el.style.setProperty('--d', `${Math.min(i, 6) * 90}ms`);
+      io.observe(el);
+    });
+  } else sv.forEach((el) => el.classList.add('is-in'));
+
+  // Zastavit / spustit animace (letadlo, větrný rukáv, běžící pás). Volba se pamatuje.
+  const tlacitka = document.querySelectorAll<HTMLButtonElement>('[data-motion]');
+  const nastavit = (vyp: boolean) => {
+    document.documentElement.classList.toggle('pauza', vyp);
+    tlacitka.forEach((b) => {
+      b.setAttribute('aria-pressed', String(vyp));
+      const l = b.querySelector('[data-motion-label]');
+      if (l) l.textContent = vyp ? 'Spustit animace' : 'Zastavit animace';
+      if (b.classList.contains('motion-toggle--ico')) b.title = vyp ? 'Spustit animace' : 'Zastavit animace';
+    });
+    try { localStorage.setItem('animace', vyp ? 'vyp' : 'zap'); } catch {}
+  };
+  nastavit(document.documentElement.classList.contains('pauza'));
+  tlacitka.forEach((b) => b.addEventListener('click', () => nastavit(!document.documentElement.classList.contains('pauza'))));
 </script>

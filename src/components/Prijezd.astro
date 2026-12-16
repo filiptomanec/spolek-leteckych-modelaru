@@ -1,26 +1,96 @@
 ---
 import web from '../data/web.json';
 const { prijezd, kontakt } = web;
+
+// Poslední položka popisu cesty („Přes Novou Ves“) je společný konec obou tras.
+// Text se rozdělí na kroky po větách; data zůstávají stejná jako v CMS.
+// Krátké věty („Jste na místě.“) se připojí k sousední, aby kroky odpovídaly úsekům cesty.
+const kroky = (t: string) => {
+  const vety = t.split(/(?<=\.)\s+(?=[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ])/).map((s) => s.trim()).filter(Boolean);
+  const out: string[] = [];
+  let cekajici = '';
+  vety.forEach((v, i) => {
+    const veta = cekajici ? `${cekajici} ${v}` : v;
+    cekajici = '';
+    if (veta.length < 30 && i < vety.length - 1) cekajici = veta;
+    else if (veta.length < 30 && out.length) out[out.length - 1] += ` ${veta}`;
+    else out.push(veta);
+  });
+  if (cekajici) out.push(cekajici);
+  return out;
+};
+const spolecne = prijezd.length > 1 ? kroky(prijezd[prijezd.length - 1].text) : [];
+const trasy = (prijezd.length > 1 ? prijezd.slice(0, -1) : prijezd).map((p) => ({ title: p.title, steps: [...kroky(p.text), ...spolecne] }));
+const { id = 'cesta' } = Astro.props as { id?: string };
+// Poloha letiště pro mapu (z odkazu na Mapy.com, který se edituje v CMS: center=lon,lat).
+const [lon, lat] = (new URL(kontakt.mapUrl).searchParams.get('center') ?? '18.3788858,49.9260839').split(',').map(Number);
 ---
 
-<div class="grid">
-  {prijezd.map((p, i) => (
-    <div class:list={['step', { last: i === prijezd.length - 1 }]}>
-      <p class="t">{p.title}</p>
-      <p class="d">{p.text}</p>
+<div class="prijezd" data-prijezd>
+  <div class="tabs" role="group" aria-label="Odkud jedete">
+    {trasy.map((t, i) => (
+      <button type="button" class="tab" aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`${id}-${i}`} data-tab={i}>{t.title}</button>
+    ))}
+  </div>
+  {trasy.map((t, i) => (
+    <div class="panel" id={`${id}-${i}`} data-panel={i}>
+      <p class="panel-title">{t.title}</p>
+      <ol>{t.steps.map((s) => <li>{s}</li>)}</ol>
     </div>
   ))}
+  <p class="gps">
+    GPS {kontakt.gps} · <a href={kontakt.mapUrl} target="_blank" rel="noopener">Otevřít v Mapy.com ↗</a>
+  </p>
+  <div class="mapa" data-mapa>
+    <iframe
+      title="Mapa okolí letiště s vyznačenou polohou"
+      src={`https://www.openstreetmap.org/export/embed.html?bbox=${lon - 0.018},${lat - 0.006},${lon + 0.018},${lat + 0.006}&layer=mapnik&marker=${lat},${lon}`}
+      loading="lazy" referrerpolicy="no-referrer"></iframe>
+    <button type="button" class="mapa-kryt" data-mapa-kryt>Klepnutím mapu posunete a přiblížíte</button>
+  </div>
 </div>
-<p class="gps">
-  GPS: {kontakt.gps} · <a href={kontakt.mapUrl} target="_blank" rel="noopener">Otevřít v Mapy.com ↗</a>
-</p>
+
+<script>
+  document.querySelectorAll('[data-mapa-kryt]').forEach((b) => b.addEventListener('click', () => b.closest('[data-mapa]')?.classList.add('aktivni')));
+  // Bez JavaScriptu jsou vidět obě trasy pod sebou; se skriptem se přepínají tlačítky.
+  document.querySelectorAll<HTMLElement>('[data-prijezd]').forEach((box) => {
+    const tabs = [...box.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const panels = [...box.querySelectorAll<HTMLElement>('[data-panel]')];
+    const vyber = (i: number) => {
+      tabs.forEach((t, j) => t.setAttribute('aria-pressed', String(i === j)));
+      panels.forEach((p, j) => { p.hidden = i !== j; });
+    };
+    box.classList.add('js');
+    tabs.forEach((t, i) => t.addEventListener('click', () => vyber(i)));
+    vyber(0);
+  });
+</script>
 
 <style>
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 36px; }
-  .step { border-top: 2px solid var(--ink); padding-top: 18px; }
-  .step.last { border-top-color: var(--accent); }
-  .t { margin: 0; font-size: 22px; font-weight: 600; }
-  .d { margin: 8px 0 0; line-height: 1.6; color: var(--muted); font-size: 16px; }
-  .gps { margin: 28px 0 0; font-size: 15px; }
-  .gps a { font-weight: 600; }
+  .prijezd { display: flex; flex-direction: column; gap: 26px; }
+  .tabs { display: none; flex-wrap: wrap; gap: 10px; }
+  .js .tabs { display: flex; }
+  .tab {
+    cursor: pointer; font: 600 1.1875rem var(--sans); padding: 13px 24px; border-radius: var(--r-btn);
+    border: 2px solid currentColor; background: transparent; color: inherit; min-height: 44px;
+    transition: background .2s, color .2s;
+  }
+  .tab[aria-pressed='true'] { background: var(--deep); border-color: var(--deep); color: var(--paper); }
+  .panel-title { margin: 0 0 12px; font-family: var(--cond); font-weight: 800; font-size: 1.75rem; text-transform: uppercase; }
+  .js .panel-title { display: none; }
+  .panel[hidden] { display: none; }
+  ol { margin: 0; padding-left: 26px; display: flex; flex-direction: column; gap: 12px; font-size: 1.1875rem; max-width: 46rem; }
+  li::marker { font-family: var(--cond); font-weight: 800; }
+  .gps { margin: 0; font-size: 1rem; }
+  .gps a { font-weight: 600; text-underline-offset: 4px; }
+  /* Mapa: dokud ji uživatel neaktivuje, nepřebírá scroll stránky (kolečko ani tah prstem). */
+  .mapa { position: relative; border-radius: var(--r); overflow: hidden; background: var(--soft); border: 2px solid var(--line-light); }
+  .mapa iframe { display: block; width: 100%; height: clamp(300px, 46vw, 460px); border: 0; }
+  .mapa-kryt {
+    position: absolute; inset: 0; width: 100%; border: 0; cursor: pointer; background: transparent;
+    display: flex; align-items: flex-end; justify-content: center; padding: 16px;
+    font: 600 0.9375rem/1.3 var(--sans); color: transparent; transition: background .3s, color .3s;
+  }
+  .mapa-kryt:hover, .mapa-kryt:focus-visible { background: rgba(11, 46, 27, .35); color: var(--paper); }
+  .mapa.aktivni .mapa-kryt, :global(html:not(.js)) .mapa-kryt { display: none; }
 </style>

@@ -1,6 +1,6 @@
 # Spolek leteckých modelářů – web
 
-Statický web (Astro) pro spolekleteckychmodelaru.cz podle návrhu **B1 · Tráva**.
+Statický web (Astro) pro spolekleteckychmodelaru.cz podle návrhu **E · Dráha 50 × 252** (vybrali ho členové 16. 12. 2026; písma Barlow, Barlow Condensed a JetBrains Mono).
 Obsah je v Markdownu a JSON, členové ho upravují přes **/admin** (Decap CMS, přihlášení e-mailem přes DecapBridge → commit do GitHubu → Vercel web znovu nasadí). Velké fotky se zmenšují při buildu (`astro.config.mjs`).
 
 ## Kde je co

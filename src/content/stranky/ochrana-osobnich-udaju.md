@@ -1,0 +1,31 @@
+---
+title: "Ochrana osobních údajů"
+---
+
+## Kdo údaje zpracovává
+
+Správcem je **Spolek leteckých modelářů**, IČO 08891761, se sídlem Těšínská 138, Poruba, 735 14 Orlová, zapsaný ve spolkovém rejstříku pod spisovou značkou L 19062 vedenou u Krajského soudu v Ostravě. Spojit se s námi můžete e-mailem na molinek.m@seznam.cz nebo telefonicky na +420 732 469 551.
+
+## Co tento web o návštěvnících ukládá
+
+Web nepoužívá analytické, reklamní ani sledovací cookies, a proto se vás na souhlas s nimi neptá. Nemá formuláře. Jediný cizí obsah je mapa okolí letiště ze serveru OpenStreetMap, který přitom zpracuje vaši IP adresu. Odkaz na Mapy.com otevřete jen sami.
+
+Pokud kliknete na tlačítko „Zastavit animace“, prohlížeč si tuto volbu uloží ve svém místním úložišti. Nikam se neodesílá a smažete ji vymazáním dat webu v prohlížeči.
+
+Web provozujeme u poskytovatele hostingu Vercel Inc. Jeho servery při každé návštěvě technicky zpracují IP adresu a údaje o prohlížeči. Je to nutné pro doručení stránky a ochranu proti útokům a záznamy se po krátké době mažou.
+
+## Když nás kontaktujete
+
+Když nám napíšete nebo zavoláte, použijeme vaše jméno, kontakt a obsah zprávy jen k vyřízení vašeho dotazu. Ukládáme je jen po dobu, kterou to vyžaduje.
+
+## Fotografie z akcí
+
+V aktualitách a galerii zveřejňujeme fotografie z klubových akcí. Pokud jste na některé z nich a nepřejete si to, napište nám a fotografii odstraníme.
+
+## Přihlášení pro členy
+
+Správu webu používají jen členové spolku. Přihlášení zajišťuje služba DecapBridge, která pro ten účel zpracovává e-mail a heslo člena.
+
+## Vaše práva
+
+Máte právo na přístup ke svým údajům, jejich opravu nebo výmaz, omezení zpracování a právo vznést námitku. Stačí nám napsat. Pokud se domníváte, že s údaji nezacházíme správně, můžete podat stížnost u Úřadu pro ochranu osobních údajů ([www.uoou.gov.cz](https://www.uoou.gov.cz)).

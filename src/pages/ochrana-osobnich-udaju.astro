@@ -1,0 +1,20 @@
+---
+import { getEntry, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import PageHead from '../components/PageHead.astro';
+
+const stranka = await getEntry('stranky', 'ochrana-osobnich-udaju');
+if (!stranka) throw new Error('Chybí src/content/stranky/ochrana-osobnich-udaju.md');
+const { Content } = await render(stranka);
+---
+
+<Layout title={stranka.data.title} description="Jak Spolek leteckých modelářů zachází s osobními údaji a co web ukládá v prohlížeči.">
+  <PageHead label="Právní informace" title={stranka.data.title} />
+  <section class="wrap body">
+    <div class="prose"><Content /></div>
+  </section>
+</Layout>
+
+<style>
+  .body { padding-top: clamp(48px, 6vw, 80px); }
+</style>

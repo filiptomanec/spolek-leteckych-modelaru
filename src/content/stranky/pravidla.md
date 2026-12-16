@@ -39,8 +39,7 @@ a) sms zprávy členům klubu , whatsapp skupina
 
 b) e-mailové zprávy členům klubu
 
-c) informace vyvěšená na webu spolku Leteckých modelářů (https://www.modelklub-
-orlova.cz)
+c) informace vyvěšená na webu spolku Leteckých modelářů (https://www.modelklub-orlova.cz)
 
 ### 3.2 Osobní komunikace vedení Spolku leteckých modelářů a členské základny
 

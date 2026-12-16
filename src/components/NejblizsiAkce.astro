@@ -1,0 +1,71 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { rozlozCas } from '../lib/datum';
+
+interface Props { items: CollectionEntry<'akce'>[] }
+// Bere několik nadcházejících akcí; skript v prohlížeči vybere první, která ještě neproběhla.
+const seznam = Astro.props.items.slice(0, 12).map((a) => {
+  const c = rozlozCas(a.data.start);
+  return {
+    id: a.id, den: a.data.start.slice(0, 10), title: a.data.title, place: a.data.place,
+    when: `${c.day}. ${c.m}. ${c.y} · ${c.hh}:${String(c.mm).padStart(2, '0')}`,
+  };
+});
+const prvni = seznam[0];
+---
+
+{prvni && (
+  <a class="next" href={`/akce/#${prvni.id}`} data-akce={JSON.stringify(seznam)}>
+    <span class="lbl">Nejbližší <br />akce</span>
+    <span class="name">{prvni.title}</span>
+    <span class="when"><span data-when>{prvni.when}</span><br /><span data-place>{prvni.place}</span></span>
+    <span class="count" data-count hidden></span>
+  </a>
+)}
+
+<script>
+  type Akce = { id: string; den: string; title: string; place: string; when: string };
+  const el = document.querySelector<HTMLAnchorElement>('a.next[data-akce]');
+  if (el) {
+    const dnes = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague' }).format(new Date());
+    const akce = (JSON.parse(el.dataset.akce ?? '[]') as Akce[]).find((a) => a.den >= dnes);
+    if (!akce) {
+      el.hidden = true;
+    } else {
+      el.href = `/akce/#${akce.id}`;
+      el.querySelector('.name')!.textContent = akce.title;
+      el.querySelector('[data-when]')!.textContent = akce.when;
+      el.querySelector('[data-place]')!.textContent = akce.place;
+      const utc = (d: string) => { const [y, m, dd] = d.split('-').map(Number); return Date.UTC(y, m - 1, dd); };
+      const dni = Math.round((utc(akce.den) - utc(dnes)) / 86400000);
+      const count = el.querySelector<HTMLElement>('[data-count]')!;
+      count.textContent = dni === 0 ? 'dnes' : dni === 1 ? 'zítra' : dni < 5 ? `za ${dni} dny` : `za ${dni} dní`;
+      count.hidden = false;
+    }
+  }
+</script>
+
+<style>
+  .next {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px 44px;
+    background: var(--yellow); color: var(--deep); text-decoration: none;
+    padding: 26px var(--pad);
+  }
+  .next[hidden] { display: none; }
+  .lbl { font-family: var(--mono); font-size: 0.8125rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 500; }
+  .name { font-family: var(--cond); font-weight: 900; font-size: clamp(min(2.5rem, 11vw), 5.4vw, 4.75rem); line-height: 1.06; text-transform: uppercase; }
+  .when { font-weight: 600; font-size: 1.1875rem; line-height: 1.35; }
+  .count {
+    margin-left: auto; background: var(--deep); color: var(--yellow);
+    font-family: var(--cond); font-weight: 800; font-size: 1.75rem; text-transform: uppercase; letter-spacing: .03em;
+    padding: 10px 20px; border-radius: var(--r-btn); white-space: nowrap; transition: transform .25s;
+  }
+  .next:hover .count { transform: translateX(-6px); }
+  .count[hidden] { display: none; }
+  @media (max-width: 43.75em) {
+    .next { gap: 10px 24px; padding-top: 22px; padding-bottom: 22px; }
+    .lbl br { display: none; }
+    .lbl { flex-basis: 100%; }
+    .count { margin-left: 0; font-size: 1.5rem; }
+  }
+</style>
