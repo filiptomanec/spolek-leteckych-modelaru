@@ -21,15 +21,13 @@ const model = 'M50 6c4 0 6 8 6 18v46c0 10-3 22-6 26-3-4-6-16-6-26V24c0-10 2-18 6
     <div class="in plan">
     <figure>
       <button type="button" class="motion-toggle motion-toggle--ico" aria-pressed="false" data-motion><span class="ico" aria-hidden="true"></span><span class="sr" data-motion-label>Zastavit animace</span></button>
-      <div class="area" role="img" aria-label="Plán letiště shora podle situačního plánku: vzletová a přistávací plocha 252 × 50 metrů, příjezdová komunikace, stojánka modelů s ochrannou sítí, prostor pro diváky, parkoviště P1 pro piloty a P2 pro diváky, stožár s kamerovým systémem a větrným rukávem a dvě informační tabule">
+      <div class="area" role="img" aria-label="Plán letiště shora podle situačního plánku: vzletová a přistávací plocha 252 × 50 metrů, příjezdová komunikace, stojánka modelů s ochrannou sítí, prostor pro diváky, parkoviště P1 pro piloty a P2 pro diváky, stožár s kamerovým systémem a větrným rukávem">
         <div class="road"></div>
         <div class="crowd"></div>
         <div class="park p1">P<sub>1</sub></div>
         <div class="park p2">P<sub>2</sub></div>
         <div class="mast"></div>
         <div class="sock loop"></div>
-        <div class="info i1" title="Informační tabule">2</div>
-        <div class="info i2" title="Informační tabule">2</div>
         <div class="runway">
           <div class="net"></div>
           <div class="stand"></div>
@@ -101,12 +99,6 @@ const model = 'M50 6c4 0 6 8 6 18v46c0 10-3 22-6 26-3-4-6-16-6-26V24c0-10 2-18 6
     clip-path: polygon(0 28%, 100% 0, 100% 100%, 0 72%);
     background: repeating-linear-gradient(90deg, var(--red) 0 9.6px, var(--paper) 9.6px 19.2px);
   }
-  .info {
-    width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--red); background: var(--paper);
-    color: var(--red); font: 700 10px/12px var(--sans); text-align: center;
-  }
-  .i1 { left: 118px; top: 22px; }
-  .i2 { left: 118px; top: 506px; }
   .runway {
     left: 150px; top: 20px; width: 106px; height: 502px; border: 3px solid var(--paper);
     background: var(--field) repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 28px, transparent 28px 56px);
