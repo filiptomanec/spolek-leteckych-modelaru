@@ -4,6 +4,7 @@ import PageHead from '../components/PageHead.astro';
 import Prijezd from '../components/Prijezd.astro';
 import { jazyk, slovnik, texty } from '../i18n';
 import { spolek } from '../lib/jsonld';
+import FbIkona from '../components/FbIkona.astro';
 
 const lang = jazyk(Astro.url);
 const t = slovnik(lang);
@@ -21,8 +22,13 @@ const k = texty(lang).kontakt;
     <div class="box">
       <p class="mono">{t.email}</p>
       <a class="big mail" href={`mailto:${k.email}`}>{k.email}</a>
-      {k.facebook && <p class="fb"><a class="lk" href={k.facebook} target="_blank" rel="noopener">Facebook ↗</a></p>}
     </div>
+    {k.facebook && (
+      <div class="box">
+        <p class="mono">{t.fbSpolku}</p>
+        <a class="big mail" href={k.facebook} target="_blank" rel="noopener"><FbIkona size={22} />{t.nazev} ↗</a>
+      </div>
+    )}
     <div class="box">
       <p class="mono">{t.spolek}</p>
       <dl>
@@ -54,9 +60,6 @@ const k = texty(lang).kontakt;
   }
   .big.mail { font-family: var(--sans); font-weight: 600; font-size: clamp(1.25rem, 2vw, 1.5rem); text-decoration: underline; text-underline-offset: 5px; }
   .big:hover { text-decoration: underline; }
-  .fb { margin: 18px 0 0; font-weight: 600; font-size: 1.125rem; }
-  .fb a { text-underline-offset: 5px; }
-  .fb a:hover { color: var(--yellow); }
   dl { margin: 14px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; font-size: 1rem; }
   dt { color: var(--mint); }
   dd { margin: 0; overflow-wrap: anywhere; }

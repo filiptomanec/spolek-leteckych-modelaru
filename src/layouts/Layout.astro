@@ -11,6 +11,7 @@ import '../styles/global.css';
 import { jazyk, odkaz, bezJazyka, slovnik, texty } from '../i18n';
 import Analytics from '@vercel/analytics/astro';
 import Logo from '../components/Logo.astro';
+import FbIkona from '../components/FbIkona.astro';
 
 interface Props {
   title?: string;
@@ -136,11 +137,11 @@ const year = new Date().getFullYear();
             <p>{web.kontakt.address}</p>
             <p>{t.ico} {web.kontakt.ico} · {t.ucet} {web.kontakt.account}</p>
             <p class="foot-legal">{t.rejstrik} {web.kontakt.rejstrik}</p>
+            {web.kontakt.facebook && <p class="foot-fb"><a class="btn btn--line btn--small" href={web.kontakt.facebook} target="_blank" rel="noopener"><FbIkona size={18} />{t.fbSpolku} ↗</a></p>}
           </div>
           <div class="foot-contact">
             <a class="lk" href={`tel:${web.kontakt.phone.replace(/\s/g, '')}`}>{web.kontakt.phone.replace(/ /g, '\u00a0')}</a>
             <a class="lk" href={`mailto:${web.kontakt.email}`}>{web.kontakt.email}</a>
-            {web.kontakt.facebook && <a class="lk" href={web.kontakt.facebook} target="_blank" rel="noopener">Facebook ↗</a>}
           </div>
         </div>
         <div class="foot-bottom">
@@ -257,6 +258,7 @@ const year = new Date().getFullYear();
   }
   .foot-grid p { margin: 0; }
   .foot-legal { margin-top: 6px !important; font-size: 0.9375rem; color: var(--mint); }
+  .foot-grid .foot-fb { margin-top: 18px; }
   .foot-contact { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
   .foot-contact a:first-child { font-family: var(--cond); font-weight: 800; font-size: 1.875rem; line-height: 1.1; color: var(--yellow); text-decoration: none; }
   .foot-contact a { overflow-wrap: anywhere; }

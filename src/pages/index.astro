@@ -10,6 +10,7 @@ import { jazyk, odkaz, slovnik, texty } from '../i18n';
 import { akce, aktuality, nazevAkce, nazevAktuality } from '../lib/obsah';
 import { datumKratce } from '../lib/datum';
 import { spolek, akceLd } from '../lib/jsonld';
+import FbIkona from '../components/FbIkona.astro';
 
 const { all, nadchazejici } = await akce();
 const posty = await aktuality();
@@ -153,7 +154,6 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
           <h3>{t.kontakt}</h3>
           <a class="lk phone" href={`tel:${k.phone.replace(/\s/g, '')}`}>{k.phone.replace(/ /g, '\u00a0')}</a>
           <a class="lk mail" href={`mailto:${k.email}`}>{k.email}</a>
-          {k.facebook && <a class="lk mail" href={k.facebook} target="_blank" rel="noopener">Facebook ↗</a>}
           <dl>
             <dt>GPS</dt><dd>{k.gps}</dd>
             <dt>{t.bankovniSpojeni}</dt><dd>{k.account}</dd>
@@ -161,6 +161,7 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
             <dt>{t.sidlo}</dt><dd>{k.address}</dd>
             <dt>{t.ico}</dt><dd>{k.ico}</dd>
           </dl>
+          {k.facebook && <a class="btn btn--line fb" href={k.facebook} target="_blank" rel="noopener"><FbIkona />{t.fbSpolku} ↗</a>}
         </div>
         <a class="gcard btn" href={o('/galerie/')}>
           <span><strong>{t.galerie}</strong><span>{nazevAlba ?? t.galerieZaloha}</span></span>
@@ -249,6 +250,7 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
   .kcard dl { margin: 8px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; font-size: 1rem; }
   .kcard dt { color: var(--mint); }
   .kcard dd { margin: 0; overflow-wrap: anywhere; }
+  .kcard .fb { margin-top: 8px; align-self: flex-start; }
   .gcard {
     background: var(--yellow); color: var(--deep); border-radius: var(--r); padding: 28px 34px;
     display: flex; align-items: center; justify-content: space-between; gap: 20px;
