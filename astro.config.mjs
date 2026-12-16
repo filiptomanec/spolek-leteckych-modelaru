@@ -5,6 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { join, extname, relative, sep } from 'node:path';
 import sharp from 'sharp';
 import sitemap from '@astrojs/sitemap';
+import { satteri } from '@astrojs/markdown-satteri';
+import { readFileSync } from 'node:fs';
+import { bezpecnyMarkdown, jeHttpsOdkaz } from './src/lib/bezpecnost.mjs';
 
 /**
  * Fotky nahrané členy přes správu webu (public/media/uploads) bývají přímo z telefonu (5–10 MB).
@@ -125,6 +128,35 @@ function webpObrazky() {
   };
 }
 
+/**
+ * Kontrola obsahu ze správy webu před sestavením. Když člen zadá do odkazu na Facebook nebo mapu
+ * něco jiného než https:// adresu, nebo nahraje soubor, který není obrázek, sestavení skončí chybou
+ * a na webu zůstane předchozí verze (správa webu ukáže neúspěšné nasazení).
+ */
+function kontrolaObsahu() {
+  const OBRAZKY = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif'];
+  return {
+    name: 'kontrola-obsahu',
+    hooks: {
+      'astro:config:setup': async () => {
+        const chyby = [];
+        for (const soubor of ['src/data/web.json']) {
+          const { kontakt = {} } = JSON.parse(readFileSync(new URL(soubor, import.meta.url), 'utf8'));
+          for (const pole of ['facebook', 'mapUrl']) {
+            if (kontakt[pole] && !jeHttpsOdkaz(kontakt[pole])) chyby.push(`${soubor}: kontakt.${pole} musí začínat https://`);
+          }
+        }
+        let nahrane = [];
+        try { nahrane = await readdir(new URL('./public/media/uploads/', import.meta.url)); } catch {}
+        for (const nazev of nahrane) {
+          if (!OBRAZKY.includes(extname(nazev).toLowerCase())) chyby.push(`public/media/uploads/${nazev}: povolené jsou jen obrázky (${OBRAZKY.join(', ')})`);
+        }
+        if (chyby.length) throw new Error(`Obsah webu neprošel kontrolou:\n- ${chyby.join('\n- ')}`);
+      },
+    },
+  };
+}
+
 // https://astro.build/config
 export default defineConfig({
   // Hlavní adresa webu (doména připojená ve Vercelu 16. 12. 2026; www přesměrovává sem).
@@ -132,5 +164,7 @@ export default defineConfig({
   site: 'https://spolekleteckychmodelaru.cz',
   trailingSlash: 'ignore',
   // Polská verze webu je pod /pl/ se stejnými adresami (src/i18n.ts); sitemap k nim doplní hreflang.
-  integrations: [sitemap({ i18n: { defaultLocale: 'cs', locales: { cs: 'cs-CZ', pl: 'pl-PL' } } }), zmensitFotky(), webpObrazky()],
+  integrations: [kontrolaObsahu(), sitemap({ i18n: { defaultLocale: 'cs', locales: { cs: 'cs-CZ', pl: 'pl-PL' } } }), zmensitFotky(), webpObrazky()],
+  // Texty ze správy webu: HTML se nevykreslí (zobrazí se jako text) a nebezpečné odkazy se zahodí.
+  markdown: { processor: satteri({ hastPlugins: [bezpecnyMarkdown] }) },
 });

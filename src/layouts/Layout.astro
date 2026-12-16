@@ -88,7 +88,8 @@ const year = new Date().getFullYear();
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    {ldData.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+    {/* \u003c místo „<“: text ze správy webu nesmí ukončit značku </script>. */}
+    {ldData.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d).replace(/</g, '\\u003c')} />)}
     <link rel="alternate" type="text/calendar" title={t.kalendarFeed} href={odkaz(lang, '/akce.ics')} />
   </head>
   <body>
