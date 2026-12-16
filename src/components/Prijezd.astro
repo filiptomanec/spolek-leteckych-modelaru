@@ -22,8 +22,9 @@ const kroky = (t: string) => {
 const spolecne = prijezd.length > 1 ? kroky(prijezd[prijezd.length - 1].text) : [];
 const trasy = (prijezd.length > 1 ? prijezd.slice(0, -1) : prijezd).map((p) => ({ title: p.title, steps: [...kroky(p.text), ...spolecne] }));
 const { id = 'cesta' } = Astro.props as { id?: string };
-// Poloha letiště pro mapu (z odkazu na Mapy.com, který se edituje v CMS: center=lon,lat).
-const [lon, lat] = (new URL(kontakt.mapUrl).searchParams.get('center') ?? '18.3788858,49.9260839').split(',').map(Number);
+// Cíl navigace: konec ulice Martinovská u statku. Cíl přímo na letišti si navigace (Google i Mapy.com)
+// přichytí k dálnici D1 a vede přes Polsko, protože polní cesta k mostu je v mapách soukromá. Ověřeno 16. 12. 2026.
+const navCil = '49.91735,18.37832';
 ---
 
 <div class="prijezd" data-prijezd>
@@ -39,11 +40,9 @@ const [lon, lat] = (new URL(kontakt.mapUrl).searchParams.get('center') ?? '18.37
     </div>
   ))}
   <div class="cil">
-    <!-- Na telefonu otevře aplikaci Mapy.com a spustí navigaci (navigate=true), jinak plánovač tras na webu.
-         Aplikace na iPhonu bez startu navigaci nespustí, proto skript po klepnutí doplní aktuální polohu
-         jako start (s povolením uživatele). Bez polohy nebo bez JS se otevře jen cíl. -->
-    <a class="btn btn--yellow navigace" data-navigace href={`https://mapy.com/fnc/v1/route?mapset=traffic&end=${lon},${lat}&routeType=car_fast&navigate=true`} target="_blank" rel="noopener"><span data-nav-label>Navigovat v Mapy.com ↗</span></a>
-    <p class="gps">GPS {kontakt.gps}<span class="nav-pozn">Navigace vyjede z místa, kde právě jste. Po klepnutí proto povolte zjištění polohy.</span></p>
+    <!-- Bez výchozího bodu spustí Google Maps navigaci z aktuální polohy (na telefonu v aplikaci). -->
+    <a class="btn btn--yellow navigace" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(navCil)}&travelmode=driving&dir_action=navigate`} target="_blank" rel="noopener">Navigovat v Google Maps ↗</a>
+    <p class="gps">GPS {kontakt.gps}<span class="nav-pozn">Navigace vás dovede na konec ulice Martinovská ke statku. Odtud podle mapky: doleva na polní cestu a rovně přes most nad dálnicí.</span></p>
   </div>
   <!-- Statická mapka (návrh z Claude Design, podklad © přispěvatelé OpenStreetMap). Nic nenačítá z cizích serverů. -->
   <figure class="mapa">
@@ -55,41 +54,11 @@ const [lon, lat] = (new URL(kontakt.mapUrl).searchParams.get('center') ?? '18.37
         width="1200" height="1033" loading="lazy" decoding="async"
         alt="Mapka příjezdu: z Ostravy po D1 a exitem Nový Bohumín, z Karviné a Orlové po hlavní silnici, obojí na kruhový objezd s výjezdem na Bohumín-Nová Ves. Dál po Opletalově do ulice Martinovská, před statkem doleva na polní cestu, přes most nad dálnicí D1 až k letišti." />
     </a>
-    <figcaption>Mapku zvětšíte klepnutím. Mapová data © <a href="https://www.openstreetmap.org/copyright">přispěvatelé OpenStreetMap</a>.</figcaption>
+    <figcaption>Mapku zvětšíte klepnutím.</figcaption>
   </figure>
 </div>
 
 <script>
-  // Navigace: doplní aktuální polohu jako start, aby aplikace Mapy.com mohla hned navigovat.
-  document.querySelectorAll<HTMLAnchorElement>('[data-navigace]').forEach((a) => {
-    a.addEventListener('click', (e) => {
-      if (!('geolocation' in navigator) || a.dataset.start) return;
-      e.preventDefault();
-      const label = a.querySelector('[data-nav-label]');
-      const puvodni = label?.textContent ?? '';
-      if (label) label.textContent = 'Zjišťuji polohu…';
-      a.setAttribute('aria-busy', 'true');
-      let hotovo = false;
-      const jdi = (start?: string) => {
-        if (hotovo) return;
-        hotovo = true;
-        if (start) {
-          const u = new URL(a.href);
-          u.searchParams.set('start', start);
-          a.href = u.toString();
-          a.dataset.start = '1';
-        }
-        if (label) label.textContent = puvodni;
-        a.removeAttribute('aria-busy');
-        window.location.href = a.href;
-      };
-      navigator.geolocation.getCurrentPosition(
-        (p) => jdi(`${p.coords.longitude.toFixed(6)},${p.coords.latitude.toFixed(6)}`),
-        () => jdi(),
-        { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 },
-      );
-    });
-  });
   // Bez JavaScriptu jsou vidět obě trasy pod sebou; se skriptem se přepínají tlačítky.
   document.querySelectorAll<HTMLElement>('[data-prijezd]').forEach((box) => {
     const tabs = [...box.querySelectorAll<HTMLButtonElement>('[data-tab]')];
@@ -121,7 +90,6 @@ const [lon, lat] = (new URL(kontakt.mapUrl).searchParams.get('center') ?? '18.37
   li::marker { font-family: var(--cond); font-weight: 800; }
   .cil { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
   .navigace { text-align: center; }
-  .navigace[aria-busy='true'] { opacity: .75; cursor: progress; }
   .nav-pozn { display: block; margin-top: 4px; font-size: 0.9375rem; color: var(--moss); }
   .gps { margin: 0; font-size: 1rem; }
   .gps a { font-weight: 600; text-underline-offset: 4px; }
