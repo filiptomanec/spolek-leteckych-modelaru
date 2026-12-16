@@ -42,7 +42,7 @@ export function kalendar(items: CollectionEntry<'akce'>[], site: URL, name = 'Sp
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Spolek leteckych modelaru//Plan letu//CS', 'CALSCALE:GREGORIAN',
     `X-WR-CALNAME:${esc(name)}`, `X-WR-TIMEZONE:${TZ}`,
     // Doporučený interval obnovy pro odebírané kalendáře (Apple: X-PUBLISHED-TTL, RFC 7986: REFRESH-INTERVAL).
-    'REFRESH-INTERVAL;VALUE=DURATION:PT12H', 'X-PUBLISHED-TTL:PT12H',
+    'REFRESH-INTERVAL;VALUE=DURATION:PT1H', 'X-PUBLISHED-TTL:PT1H',
     ...VTIMEZONE,
   ];
   for (const a of items) {
