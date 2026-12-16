@@ -37,14 +37,15 @@ const model = 'M50 6c4 0 6 8 6 18v46c0 10-3 22-6 26-3-4-6-16-6-26V24c0-10 2-18 6
           <div class="thr bottom"></div>
           <div class="center"></div>
         </div>
-        <div class="sky" aria-hidden="true">
-          <svg class="shade loop" viewBox="0 0 100 100"><path d={model} fill="#04170C" /></svg>
-          <svg class="plane loop" viewBox="0 0 100 100"><path d={model} fill="#FFD60A" /></svg>
-        </div>
         <div class="dim-v"><div></div></div>
         <div class="dim-v-label">252 m</div>
         <div class="dim-h"><div></div></div>
         <div class="dim-h-label">50 m</div>
+        <!-- Letadlo až za kótami, aby přes ně létalo (vyšší vrstva). -->
+        <div class="sky" aria-hidden="true">
+          <svg class="shade loop" viewBox="0 0 100 100"><path d={model} fill="#04170C" /></svg>
+          <svg class="plane loop" viewBox="0 0 100 100"><path d={model} fill="#FFD60A" /></svg>
+        </div>
       </div>
       <figcaption>
         <span><i class="k-stand"></i>Stojánka modelů</span>
