@@ -106,6 +106,7 @@ const cs = {
 
   // akce
   pridatDoKalendare: 'Přidat do kalendáře',
+  odebiratKalendar: 'Odebírat kalendář',
   akceTitle: 'Akce klubu',
   akceDesc: 'Kalendář akcí a událostí Spolku leteckých modelářů.',
   akcePozn: 'Změny termínů a nové akce se do kalendáře v telefonu propíšou samy.',
@@ -251,6 +252,7 @@ const pl: Slovnik = {
   galerieZaloha: 'Zdjęcia i plakaty z wydarzeń',
 
   pridatDoKalendare: 'Dodaj do kalendarza',
+  odebiratKalendar: 'Subskrybuj kalendarz',
   akceTitle: 'Wydarzenia klubu',
   akceDesc: 'Kalendarz wydarzeń Stowarzyszenia Modelarzy Lotniczych.',
   akcePozn: 'Zmiany terminów i nowe wydarzenia same pojawią się w kalendarzu w telefonie.',

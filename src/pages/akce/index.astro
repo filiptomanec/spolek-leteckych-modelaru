@@ -18,7 +18,7 @@ const google = `https://calendar.google.com/calendar/render?cid=${encodeURICompo
 <Layout jsonLd={akceLd(nadchazejici, Astro.site!, lang)} title={t.akceTitle} description={t.akceDesc}>
   <PageHead label={t.akceTitle} title={t.kalendarAkci}>
     <p class="sub in">
-      <a class="btn btn--yellow" id="odber" href={webcal} data-google={google}>{t.pridatDoKalendare}</a>
+      <a class="btn btn--yellow" id="odber" href={webcal} data-google={google}>{t.odebiratKalendar}</a>
     </p>
     <p class="pozn in">{t.akcePozn}</p>
     <!-- Android neumí odkazy webcal:// otevřít, odebírané kalendáře přidává jen Google Kalendář na webu. iPhone, Mac a Outlook berou webcal přímo. -->

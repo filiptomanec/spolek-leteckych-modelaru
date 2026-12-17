@@ -1,5 +1,4 @@
 ---
-import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
 import NejblizsiAkce from '../components/NejblizsiAkce.astro';
@@ -16,13 +15,11 @@ const { all, nadchazejici } = await akce();
 const posty = await aktuality();
 const karty = posty.slice(0, 3);
 const starsi = posty.slice(3, 6);
-const alba = await getCollection('galerie');
 const lang = jazyk(Astro.url);
 const t = slovnik(lang);
 const web = texty(lang);
 const k = web.kontakt;
 const o = (cesta: string) => odkaz(lang, cesta);
-const nazevAlba = alba[0] && ((lang === 'pl' && alba[0].data.title_pl) || alba[0].data.title);
 
 // Běžící pás: druhy akcí z kalendáře (bez schůzí), seřazené podle měsíce, bez čísel a ročníků.
 const druhy = [...new Map(
@@ -164,7 +161,7 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
           {k.facebook && <a class="btn btn--line fb" href={k.facebook} target="_blank" rel="noopener"><FbIkona />{t.fbSpolku} ↗</a>}
         </div>
         <a class="gcard btn" href={o('/galerie/')}>
-          <span><strong>{t.galerie}</strong><span>{nazevAlba ?? t.galerieZaloha}</span></span>
+          <strong>{t.galerie}</strong>
           <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9" /></svg>
         </a>
       </div>
@@ -255,7 +252,6 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
     background: var(--yellow); color: var(--deep); border-radius: var(--r); padding: 28px 34px;
     display: flex; align-items: center; justify-content: space-between; gap: 20px;
   }
-  .gcard > span { display: flex; flex-direction: column; gap: 4px; font-weight: 500; font-size: 1.125rem; }
   .gcard strong { font-family: var(--cond); font-weight: 900; font-size: min(2.5rem, 11vw); line-height: 1; text-transform: uppercase; }
 
   @media (max-width: 37.5em) {
