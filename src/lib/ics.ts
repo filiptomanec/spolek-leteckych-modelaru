@@ -61,6 +61,9 @@ export function kalendar(items: CollectionEntry<'akce'>[], site: URL, name?: str
       `LOCATION:${esc(mistoAkce(a, lang))}`,
       ...(poznamkaAkce(a, lang) ? [`DESCRIPTION:${esc(poznamkaAkce(a, lang)!)}`] : []),
       `URL:${new URL(odkaz(lang, `/akce/${a.id}/`), site)}`,
+      // Připomínka den předem ve stejný čas. Převezme ji iPhone/Mac (u odběru jen s vypnutým „Odstranit upozornění“)
+      // a ICSx⁵ na Androidu; Google Kalendář připomínky z cizích kalendářů ignoruje.
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(nazevAkce(a, lang))}`, 'TRIGGER:-P1D', 'END:VALARM',
       'END:VEVENT',
     );
   }
