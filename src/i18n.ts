@@ -71,6 +71,8 @@ const cs = {
 
   // úvod
   heroH1: ['Spolek', 'leteckých', 'modelářů'],
+  // slogan na obloze v úvodní animaci (dva řádky); prázdné = nezobrazí se
+  slogan: ['Každý let,', 'jiný příběh.'] as string[],
   kalendarAkci: 'Kalendář akcí',
   jakSeDostat: 'Jak se k nám dostat',
   fazeAria: 'Ukázky v animaci',
@@ -218,6 +220,8 @@ const pl: Slovnik = {
   ogAlt: 'lotnisko RC Bohumín – Nová Ves',
 
   heroH1: ['Stowarzyszenie', 'modelarzy', 'lotniczych'],
+  // polský překlad sloganu zatím není schválený, proto se na /pl/ nezobrazuje
+  slogan: [],
   kalendarAkci: 'Kalendarz wydarzeń',
   jakSeDostat: 'Jak do nas dojechać',
   fazeAria: 'Pokazy w animacji',

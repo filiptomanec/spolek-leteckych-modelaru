@@ -455,10 +455,11 @@ export function uvod(area) {
   const $ = (k) => svg.querySelector('[data-k="' + k + '"]');
   const el = {
     gnd: $('gnd'), txt: $('txt'), th1: $('th1'), field: $('field'), heat: $('heat'), sh: $('sh'), th2: $('th2'), col: $('col'), sink: $('sink'),
-    obj: $('obj'), cl: $('cl'), rise: $('rise'), wind: $('wind'), trail: $('trail'), pl: $('pl'),
+    obj: $('obj'), cl: $('cl'), rise: $('rise'), wind: $('wind'), trail: $('trail'), pl: $('pl'), slogan: $('slogan'),
     fv: [$('fv0'), $('fva'), $('fvb'), $('fv1')], fh: [$('fh0'), $('fhc'), $('fhd'), $('fh1')],
   };
   const btns = faze ? [...faze.querySelectorAll('button')] : [];
+  const sl = el.slogan ? [...el.slogan.querySelectorAll('tspan')] : [];
   const bars = btns.map((b) => b.querySelector('b'));
   const html = document.documentElement;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -498,6 +499,13 @@ export function uvod(area) {
     // měkké okraje plánku: ve 2D žádné, ve 3D se kraje rozplynou
     [v.fe.o, v.fe.a, v.fe.b, v.fe.o].forEach((x, i) => setA(el.fv[i], i === 0 || i === 3 ? { 'stop-opacity': x } : { offset: x }));
     [v.fe.o, v.fe.c, v.fe.d, v.fe.o].forEach((x, i) => setA(el.fh[i], i === 0 || i === 3 ? { 'stop-opacity': x } : { offset: x }));
+    // Slogan na obloze: při naklápění do 3D se písmeno po písmenu „dopíše“, při návratu do 2D zmizí.
+    if (el.slogan) {
+      const u = t < L.H ? 0 : cl((t - L.H) / 1.9), op = t < L.bk0 ? 1 : 1 - sm((t - L.bk0) / (L.bk1 - L.bk0 - 0.6));
+      setA(el.slogan, { opacity: f2(u > 0 ? op : 0) });
+      const n = sl.length, p = u * (n + 4);
+      sl.forEach((x, i) => { const o = f2(cl((p - i) / 4)); if (x._o !== o) { x._o = o; x.setAttribute('opacity', String(o)); } });
+    }
     // ukazatel fáze
     const ph = [[L.th0, L.th1], [L.ak0, L.ak1], [L.ok0, L.ok1]];
     const cur = ph.findIndex((q) => t >= q[0] && t < q[1]);
@@ -539,6 +547,13 @@ export function uvod(area) {
     svg.style.left = -nl + 'px'; svg.style.width = W + 'px';
     svg.querySelectorAll('mask, mask rect').forEach((e) => { e.setAttribute('x', String(-nl)); e.setAttribute('width', String(W)); });
     VIEW.dx = (nr - nl) / 2; VIEW.s = 1 + 0.15 * cl((W - 340) / 400);
+    // slogan v levém horním rohu scény, šířka asi 38 % scény (vpravo nahoře bývá mrak a okruh)
+    if (el.slogan) {
+      el.slogan.removeAttribute('transform');
+      const w = el.slogan.getBBox().width || 600;
+      const k = cl((W * 0.38 - 16) / w, 0.24, 0.5);
+      el.slogan.setAttribute('transform', 'translate(' + (-nl + 16) + ' 14) scale(' + f2(k) + ')');
+    }
     if (live) draw();
   };
   fit();
@@ -546,7 +561,7 @@ export function uvod(area) {
   if (document.fonts) document.fonts.ready.then(fit);
 
   // Zapne SVG scénu místo statického HTML plánku (vypadá v čase 0 stejně).
-  const activate = () => { if (live) return; live = true; area.classList.add('is-3d'); draw(); };
+  const activate = () => { if (live) return; live = true; area.classList.add('is-3d'); fl = -1; fit(); draw(); };
   const running = () => live && go && vis && !reduce && !document.hidden && !html.classList.contains('pauza');
   const tick = (now) => {
     if (!running()) { raf = 0; return; }
