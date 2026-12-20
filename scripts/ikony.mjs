@@ -1,5 +1,6 @@
 // Vygeneruje ikony (záložka, záložky, plocha telefonu) ze znaku spolku a obrázek pro sdílení ze scripts/og.html.
-// Zdroj ikon: scripts/znak-ikona.png = logo spolku bez nápisů (dráha + letadlo), aby bylo čitelné i v 16 px.
+// Zdroje: scripts/logo-ikona.png = logo s nápisem (bez webové adresy) pro velké ikony na plochu telefonu,
+// scripts/znak-ikona.png = logo bez nápisů (dráha + letadlo) pro malou ikonu záložky, kde by nápis byl jen šum.
 // Spuštění: node scripts/ikony.mjs  (OG obrázek potřebuje Google Chrome; BEZ_OG=1 ho přeskočí)
 import sharp from 'sharp';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -10,21 +11,22 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const pub = (p) => root + 'public/' + p;
 const znak = await readFile(root + 'scripts/znak-ikona.png');
+const logo = await readFile(root + 'scripts/logo-ikona.png');
 const POZADI = '#0F3D24';
 
-// Znak na tmavě zeleném čtverci; `pomer` = šířka znaku vůči ikoně, `kulate` = zaoblené rohy (jinak plný čtverec).
-async function ikona(size, pomer, kulate = true) {
+// Obrázek na tmavě zeleném čtverci; `pomer` = šířka obrázku vůči ikoně, `kulate` = zaoblené rohy (jinak plný čtverec).
+async function ikona(size, pomer, kulate = true, zdroj = znak) {
   const sirka = Math.round(size * pomer);
-  const img = await sharp(znak).resize({ width: sirka }).png().toBuffer();
+  const img = await sharp(zdroj).resize({ width: sirka }).png().toBuffer();
   const rx = kulate ? (size * 11) / 48 : 0;
   const podklad = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${rx}" fill="${POZADI}"/></svg>`);
   return sharp(podklad).composite([{ input: img, gravity: 'center' }]).png().toBuffer();
 }
 
-await writeFile(pub('icon-192.png'), await ikona(192, 0.8));
-await writeFile(pub('icon-512.png'), await ikona(512, 0.8));
-await writeFile(pub('icon-maskable-512.png'), await ikona(512, 0.6, false)); // znak uvnitř bezpečné zóny (kruh 80 %)
-await writeFile(pub('apple-touch-icon.png'), await ikona(180, 0.78, false));
+await writeFile(pub('icon-192.png'), await ikona(192, 0.8, true, logo));
+await writeFile(pub('icon-512.png'), await ikona(512, 0.8, true, logo));
+await writeFile(pub('icon-maskable-512.png'), await ikona(512, 0.62, false, logo)); // logo uvnitř bezpečné zóny (kruh 80 %)
+await writeFile(pub('apple-touch-icon.png'), await ikona(180, 0.84, false, logo));
 
 // favicon.svg: čtverec + znak vložený jako PNG (znak je kreslený, ne vektor).
 const svgZnak = (await sharp(znak).resize({ width: 192 }).png({ compressionLevel: 9, palette: true }).toBuffer()).toString('base64');
