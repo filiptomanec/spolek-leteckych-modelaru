@@ -1,0 +1,6 @@
+---
+title: "Zavírání nebe 1"
+title_pl: "Zamknięcie nieba 1"
+start: 2027-10-09T12:00
+place: "Klubové letiště - Nová Ves"
+---
