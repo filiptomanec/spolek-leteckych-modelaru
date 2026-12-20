@@ -68,10 +68,11 @@ const year = new Date().getFullYear();
     {jeStranka && <link rel="alternate" hreflang="x-default" href={alt.cs} />}
     {/* Dlouhý polský název se náhradním písmem nevejde vedle tlačítka Menu a po načtení písma hlavička poskočí (CLS 0,25 na 360 px). Česká verze to nepotřebuje. */}
     {lang === 'pl' && <link rel="preload" href={pismoNazvu} as="font" type="font/woff2" crossorigin />}
-    <link rel="icon" href="/favicon.ico" sizes="32x32" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
+    {/* ?v= u ikon: prohlížeče (hlavně Safari) si ikony pamatují podle adresy, po změně ikon číslo zvyšte. */}
+    <link rel="icon" href="/favicon.ico?v=2" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+    <link rel="manifest" href="/site.webmanifest?v=2" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#0F3D24" />
     <meta property="og:type" content="website" />
