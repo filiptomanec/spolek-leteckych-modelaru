@@ -241,7 +241,7 @@ collections:
                 widget: select
                 default: auto
                 options:
-                  - { label: Automaticky (1. 12. – 6. 1.), value: auto }
+                  - { label: Automaticky každý rok 24. – 26. 12., value: auto }
                   - { label: Zapnuto pořád, value: zapnuto }
                   - { label: Vypnuto, value: vypnuto }
               - name: program
