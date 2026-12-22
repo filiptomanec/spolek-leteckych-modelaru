@@ -21,6 +21,7 @@ export function texty(lang: Jazyk) {
   return {
     ...web,
     hero: { ...web.hero, ...webPl.hero },
+    vanoce: { ...web.vanoce, ...webPl.vanoce },
     letiste: { ...web.letiste, ...webPl.letiste },
     pilot: { ...web.pilot, ...webPl.pilot },
     prijezd: webPl.prijezd?.length ? webPl.prijezd : web.prijezd,
@@ -71,6 +72,7 @@ const cs = {
 
   // úvod
   heroH1: ['Spolek', 'leteckých', 'modelářů'],
+  vanoceH1: ['Šťastné', 'a veselé', 'přistání'],
   kalendarAkci: 'Kalendář akcí',
   jakSeDostat: 'Jak se k nám dostat',
   fazeAria: 'Ukázky v animaci',
@@ -218,6 +220,7 @@ const pl: Slovnik = {
   ogAlt: 'lotnisko RC Bohumín – Nová Ves',
 
   heroH1: ['Stowarzyszenie', 'modelarzy', 'lotniczych'],
+  vanoceH1: ['Wesołych', 'i miękkich', 'lądowań'],
   kalendarAkci: 'Kalendarz wydarzeń',
   jakSeDostat: 'Jak do nas dojechać',
   fazeAria: 'Pokazy w animacji',

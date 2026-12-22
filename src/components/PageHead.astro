@@ -1,11 +1,13 @@
 ---
 /** Hlavička podstránky: tmavý pruh s přerušovanou čárou a velkým nadpisem (návrh E). */
 import LogoSpolku from './LogoSpolku.astro';
+import Snih from './Snih.astro';
 interface Props { label: string; title: string; lead?: string; titleLang?: string; logo?: boolean }
 const { label, title, lead, titleLang, logo } = Astro.props;
 ---
 
 <section class="head stripes">
+  <Snih />
   <div class="wrap inner">
     <p class="mono in">{label}</p>
     <span class="marker in" aria-hidden="true"></span>
@@ -17,7 +19,7 @@ const { label, title, lead, titleLang, logo } = Astro.props;
 </section>
 
 <style>
-  .head { background-color: var(--bg); color: var(--paper); }
+  .head { position: relative; background-color: var(--bg); color: var(--paper); }
   .inner { padding-top: clamp(24px, 4vw, 48px); padding-bottom: clamp(56px, 7vw, 88px); display: flex; flex-direction: column; gap: 22px; }
   .inner { position: relative; }
   .inner :global(.head-logo) { width: 150px; }

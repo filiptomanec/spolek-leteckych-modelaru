@@ -1,0 +1,194 @@
+---
+/**
+ * Vánoční úvod „Noční přistání“. Zobrazuje se místo Hero.astro jen s třídou .vanoce na <html>.
+ * Letadlo, saně a dárky rozpohybuje src/lib/letadlo.ts (načítá se jen ve vánočním režimu);
+ * bez JavaScriptu nebo s omezeným pohybem stojí letadlo na místě před měsícem.
+ * Kresba má souřadnice 1440 × 960; krajina přesahuje do stran kvůli širokým displejům.
+ */
+import { jazyk, odkaz, slovnik, texty } from '../i18n';
+import Snih from './Snih.astro';
+
+const lang = jazyk(Astro.url);
+const t = slovnik(lang);
+const web = texty(lang);
+const { label } = web.hero;
+const [h1a, h1b, h1c] = t.vanoceH1;
+const { prani, program } = web.vanoce;
+
+// Hvězdy: pokaždé stejné „náhodné“ rozmístění. Část je nad kresbou (vysoké displeje), na mobilu se tam skrývá – je tam text.
+let x = 7;
+const nahoda = () => (x = (x * 16807) % 2147483647) / 2147483647;
+const hvezdy = Array.from({ length: 190 }, () => ({
+  cx: Math.round(-900 + nahoda() * 3240), cy: Math.round(-1250 + nahoda() * 1880), r: [1, 1.3, 1.8][Math.floor(nahoda() * 3)],
+})).filter((h) => !(h.cx > -60 && h.cx < 640 && h.cy > 100 && h.cy < 740)); // za textem by hvězdy vypadaly jako háčky a čárky
+
+// Světla dráhy: řady se k obzoru zhušťují. Liché a sudé se střídavě rozsvěcují.
+const barvy = ['#FF5A4D', '#FFB800', '#1FA463'];
+const svetla = Array.from({ length: 9 }, (_, k) => {
+  const t = (k / 8) ** 1.9;
+  return [[972, 770], [1036, 1284]].map(([a, b], s) => ({ cx: a + (b - a) * t, cy: 806 + t * 150, r: 2.2 + t * 6, f: barvy[(k + s) % 3], sk: (k + s) % 2 }));
+}).flat();
+
+const smrky = [[28, 905, .85], [112, 925, .62], [560, 838, .5], [610, 846, .36], [1400, 846, 1.25], [1325, 850, .8], [-240, 880, 1.1], [-150, 870, .7], [-620, 890, 1.2], [1640, 862, .9], [1730, 880, 1.3], [2080, 872, 1]];
+const darky = [
+  { krabice: '#E5372B', stuha: '#FFD60A', padak: '#E5372B' }, { krabice: '#FFD60A', stuha: '#B3241B', padak: '#FFD60A' },
+  { krabice: '#1F8A50', stuha: '#F4F8F7', padak: '#E5372B' }, { krabice: '#E5372B', stuha: '#F4F8F7', padak: '#1FA463' },
+  { krabice: '#FFD60A', stuha: '#1F8A50', padak: '#E5372B' },
+];
+---
+
+<section class="hero-v v-jen" data-let={program}>
+  <Snih zavej={false} />
+  <div class="wrap copy">
+    <p class="mono in">{label}</p>
+    {/* Hlavní <h1> s názvem spolku je v Hero.astro; tady jen stejná role pro čtečky. */}
+    <p class="titul in" role="heading" aria-level="1">{h1a} <span>{h1b}</span> {h1c}</p>
+    {prani && <p class="text in">{prani}</p>}
+    <div class="actions in">
+      <a class="btn btn--yellow" href={odkaz(lang, '/akce/')}>{t.kalendarAkci}</a>
+      <a class="btn btn--line" href="#cesta">{t.jakSeDostat}</a>
+    </div>
+  </div>
+
+  <div class="scena">
+    <svg viewBox="0 0 1440 960" aria-hidden="true">
+      {[false, true].map((nad) => (
+        <g class:list={{ nad }} fill="#DCE6DD" opacity=".7">{hvezdy.filter((h) => (h.cy < 90) === nad).map((h) => <circle cx={h.cx} cy={h.cy} r={h.r} />)}</g>
+      ))}
+      <circle cx="1075" cy="290" r="150" fill="#FFF1A8" />
+      <g fill="#EFDD86"><circle cx="1010" cy="380" r="20" /><circle cx="1150" cy="215" r="13" /><circle cx="1165" cy="350" r="26" /></g>
+      <path d="M-1000 742Q-500 790 0 760 240 690 520 752T1010 742 1440 716Q1900 690 2440 740V961H-1000z" fill="#0E3B2A" />
+      <path d="M-1000 812Q-400 852 0 838 260 790 560 812T1040 802 1440 822Q1900 850 2440 806V961H-1000z" fill="#F4F8F7" />
+      <path d="M-1000 880Q-500 930 0 900 300 850 640 900T1440 880Q1950 905 2440 870V961H-1000z" fill="#DCE8E4" />
+      <path d="M972 806h64l248 155H770z" fill="#C6D6D0" />
+      <g fill="#5F7F70"><path d="M1002.5 816h3l.3 8h-3.6zM1001.5 834h5l.4 14h-5.8zM1000 862h8l.7 22h-9.4zM998 902h12l1 34h-14z" /></g>
+      {[0, 1].map((sk) => (
+        <g class={`svetla loop sk${sk}`}>
+          {svetla.filter((s) => s.sk === sk).map((s) => <><circle cx={s.cx} cy={s.cy} r={s.r * 2.1} fill={s.f} opacity=".28" /><circle cx={s.cx} cy={s.cy} r={s.r} fill={s.f} /></>)}
+        </g>
+      ))}
+      <path data-k="koleje" fill="#9FB5AC" />
+      {smrky.map(([sx, sy, m]) => (
+        <g transform={`translate(${sx} ${sy}) scale(${m})`}>
+          <path d="M-5 0h10v-16h-10z" fill="#3A2716" /><path d="M0-150L30-100H16L42-56H24L54-12H-54L-24-56H-42L-16-100H-30z" fill="#0C3A28" />
+          <path d="M0-150L30-100Q14-108 4-99T-30-100zM16-100L42-56Q24-66 6-56T-42-56L-34-70Q0-84 16-100z" fill="#F4F8F7" opacity=".92" />
+        </g>
+      ))}
+      <path d="M700 846v-104" stroke="#07241A" stroke-width="5" stroke-linecap="round" />
+      <g class="rukav loop"><path d="M698 744l-64 8v18l64 8z" fill="#F4F8F7" /><path d="M698 744l-14 1.7v30.6l14 1.7zM670 747.5l-14 1.8v23.4l14 1.8z" fill="#E5372B" /></g>
+
+      <g data-k="darky">
+        {darky.map((d, i) => (
+          <g data-k={`darek${i}`} style="display:none">
+            <ellipse data-k={`dstin${i}`} fill="#07241A" opacity="0" />
+            <path data-k={`snury${i}`} stroke="#DCE6DD" stroke-width="1.2" fill="none" />
+            <g data-k={`padak${i}`}>
+              <path d="M-38 0Q-36-40 0-42T38 0Q28-10 19 0 9-10 0 0-9-10-19 0-28-10-38 0z" fill={d.padak} />
+              <path d="M-19 0Q-18-32 0-42 18-32 19 0 9-10 0 0-9-10-19 0z" fill="#F4F8F7" />
+            </g>
+            <g data-k={`krab${i}`}>
+              <rect x="-15" y="-28" width="30" height="28" fill={d.krabice} /><path d="M0-28V0M-15-14h30" stroke={d.stuha} stroke-width="5" />
+              <path d="M0-28q-12-14-13-3 4 5 13 3 12-14 13-3-4 5-13 3" fill={d.stuha} />
+            </g>
+            <ellipse data-k={`zavej${i}`} fill="#FFFFFF" rx="0" ry="0" />
+          </g>
+        ))}
+      </g>
+
+      {/* Let z boku. Výchozí poloha = obrázek pro omezený pohyb. */}
+      <g data-k="bok" class="letka">
+        {[1, 2, 3].map((i) => <path data-k={`stopa${i}`} fill="none" stroke="#F4F8F7" stroke-linejoin="round" />)}
+        <g data-k="sane" transform="translate(905 316) rotate(-4) scale(.72) translate(-113 -6)">
+          <path d="M18-16h26v32H18zM74-8h20v24H74z" fill="#1F8A50" /><path d="M44-28h30v44H44z" fill="#FFD60A" />
+          <path d="M31-16v32M84-8v24" stroke="#F4F8F7" stroke-width="4" /><path d="M59-28v44M44-10h30" stroke="#B3241B" stroke-width="4" />
+          <path d="M0-6Q4 28 24 30H88Q108 28 114 6L102 4Q96 14 84 14H30Q14 12 12-6z" fill="#8A5A2E" />
+          <path d="M32 30v12M82 30v12M4 43h98q16 0 16-14" stroke="#FFD60A" stroke-width="4" fill="none" stroke-linecap="round" />
+        </g>
+        <path data-k="lano" d="M905 316Q940 312 964 294" stroke="#DCE6DD" stroke-width="1.6" fill="none" />
+        <g data-k="letadlo" transform="translate(1030 290) rotate(-7) scale(.72) translate(-85 -32)">
+          <rect data-k="kridloZ" x="72" y="3" width="76" height="8" rx="4" fill="#D5DED9" />
+          <rect data-k="vyskaZ" x="-14" y="19" width="30" height="5" rx="2.5" fill="#D5DED9" />
+          <g data-k="nahoru">
+            <path d="M2 27L-9-8H11L32 24z" fill="#B3241B" />
+            <path d="M112 44v16M140 44v16M108 20l-6-12M134 20l4-12" stroke="#F4F8F7" stroke-width="3" />
+            <path d="M86 62h66q9 0 11-8" stroke="#FFD60A" stroke-width="4" fill="none" stroke-linecap="round" />
+          </g>
+          <path d="M-4 27Q58 16 112 15 168 15 181 32 168 49 112 49 58 47-4 36z" fill="#E5372B" />
+          <path d="M-3 33.5Q70 36 178 34" stroke="#F4F8F7" stroke-width="2.4" fill="none" />
+          <g data-k="kabina"><path d="M103 17.5Q128 13 142 18L153 28H103z" fill="#07241A" /></g>
+          <rect data-k="vyskaP" x="-14" y="19" width="30" height="0" rx="2.5" fill="#F4F8F7" />
+          <rect data-k="kridloP" x="72" y="3" width="76" height="8" rx="4" fill="#F4F8F7" />
+          <ellipse cx="183" cy="32" rx="3.5" ry="27" fill="#DCE6DD" opacity=".28" />
+          <rect data-k="vrtule" x="181.5" y="6" width="3.5" height="52" rx="1.7" fill="#DCE6DD" />
+        </g>
+      </g>
+
+      {/* Přistání: pohled zezadu v perspektivě dráhy. */}
+      <g data-k="zezadu" style="display:none">
+        <ellipse data-k="stinL" fill="#07241A" /><ellipse data-k="stinS" fill="#07241A" />
+        <g data-k="zlyze"><path d="M-27-3L-15-34M27-3L15-34" stroke="#5B3A1E" stroke-width="5" /><path d="M-36-3h18M18-3h18" stroke="#FFD60A" stroke-width="7" stroke-linecap="round" /></g>
+        <g data-k="zletadlo">
+          <circle cy="-42" r="38" fill="#BFD3C4" opacity=".24" /><rect data-k="zvrtule" x="-38" y="-44" width="76" height="4" rx="2" fill="#BFD3C4" opacity=".6" />
+          <circle cy="-43" r="24" fill="#E5372B" /><rect x="-100" y="-76" width="200" height="12" rx="6" fill="#E5372B" />
+          <path d="M-94-76h22v12h-22q-6-6 0-12zM94-76H72v12h22q6-6 0-12z" fill="#F4F8F7" /><rect x="-40" y="-52" width="80" height="8" rx="4" fill="#B3241B" />
+          <path d="M-5-46L-3-104H4L6-46z" fill="#B3241B" /><circle cx="-99" cy="-70" r="5" fill="#FF5A4D" /><circle cx="99" cy="-70" r="5" fill="#35B874" /><circle data-k="majak" cy="-104" r="5" fill="#FFF1A8" />
+        </g>
+        <path data-k="zlano" stroke="#5B3A1E" stroke-width="1.6" fill="none" />
+        <g data-k="zsane">
+          <path d="M-30-62h28v32h-28z" fill="#1F8A50" /><path d="M-16-62v32" stroke="#F4F8F7" stroke-width="5" /><path d="M-6-78h36v48H-6z" fill="#FFD60A" /><path d="M12-78v48M-6-56h36" stroke="#B3241B" stroke-width="5" />
+          <path d="M-36-36h72l-6 26h-60z" fill="#8A5A2E" /><path d="M-28-10v7M28-10v7" stroke="#5B3A1E" stroke-width="5" /><path d="M-36-3h16M20-3h16" stroke="#FFD60A" stroke-width="6" stroke-linecap="round" />
+        </g>
+      </g>
+      <g data-k="castice" fill="#FFFFFF">{Array.from({ length: 90 }, () => <circle r="0" />)}</g>
+    </svg>
+  </div>
+  <button type="button" class="motion-toggle motion-toggle--ico stop" aria-pressed="false" data-motion data-stop={t.animaceStop} data-start={t.animaceStart}><span class="ico" aria-hidden="true"></span><span class="sr" data-motion-label>{t.animaceStop}</span></button>
+</section>
+
+<style>
+  .hero-v { position: relative; overflow: hidden; background: #061A14; color: var(--paper); }
+  /* Hlavička leží přes noční oblohu. */
+  :global(.vanoce body:has(.hero-v) .site-header) { position: absolute; left: 0; right: 0; background-image: none; }
+  .copy { position: relative; z-index: 1; padding-top: 156px; padding-bottom: 220px; }
+  .copy > * { max-width: 36rem; }
+  .copy > * + * { margin-top: 26px; }
+  .titul {
+    margin-bottom: 0; max-width: 5em; font-family: var(--cond); font-weight: 900; text-transform: uppercase;
+    font-size: clamp(min(4.25rem, 18vw), 9.4vw, 8.5rem); line-height: 1.04; animation-delay: .1s;
+  }
+  .titul span { color: var(--yellow); white-space: nowrap; }
+  .text { margin-bottom: 0; max-width: 31rem; font-size: 1.3125rem; line-height: 1.5; color: var(--soft); animation-delay: .25s; text-wrap: pretty; }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; animation-delay: .4s; }
+  .scena { position: absolute; inset: 0; pointer-events: none; }
+  /* Měřítko určuje výška úvodu, do stran kresba přesahuje. */
+  .scena svg { position: absolute; bottom: 0; right: 0; height: 100%; width: auto; aspect-ratio: 3 / 2; overflow: visible; display: block; }
+  .hero-v .stop { top: auto; left: auto; right: var(--pad); bottom: 24px; width: 44px; height: 44px; color: #07241A; background: var(--paper); }
+
+  .svetla { animation: blik 3.2s ease-in-out infinite alternate; }
+  .sk1 { animation-delay: -3.2s; }
+  .rukav { transform-origin: 698px 761px; animation: rukav 3.6s ease-in-out infinite; }
+  @keyframes blik { from { opacity: .35; } to { opacity: 1; } }
+  @keyframes rukav { 0%, 100% { transform: rotate(-5deg) scaleX(.95); } 50% { transform: rotate(4deg) scaleX(1.03); } }
+
+  /* Než skript letadlo spustí, není vidět; s omezeným pohybem nebo bez skriptu zůstane před měsícem. */
+  @media (prefers-reduced-motion: no-preference) { :global(.js) .hero-v:not([data-leti]) .letka { visibility: hidden; } }
+
+  @media (min-width: 90em) { .scena svg { right: 50%; transform: translateX(50%); } }
+  /* Mobil a tablet: text nahoře, pod ním výřez scény s měsícem a dráhou (x 640–1380). */
+  @media (max-width: 62.5em) {
+    .copy { padding-top: 136px; padding-bottom: 8px; }
+    .nad { display: none; }
+    .text { font-size: 1.1875rem; }
+    .scena { position: relative; inset: auto; aspect-ratio: 740 / 850; max-height: none; }
+    .scena svg { right: auto; left: -86.5%; width: 194.6%; height: auto; }
+  }
+  /* Na nejužších displejích se tlačítko Menu zalomí pod název a hlavička je vyšší. */
+  @media (max-width: 22em) { .copy { padding-top: 196px; } }
+  @media (max-width: 24em) { :global(html[lang='pl']) .copy { padding-top: 196px; } }
+  @media (max-width: 43.75em) { .actions .btn { flex: 1 1 220px; text-align: center; } }
+</style>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('.hero-v');
+  if (hero && document.documentElement.classList.contains('vanoce')) import('../lib/letadlo').then((m) => m.spustit(hero));
+</script>

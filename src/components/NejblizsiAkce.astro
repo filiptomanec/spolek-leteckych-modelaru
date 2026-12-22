@@ -69,6 +69,8 @@ const prvni = seznam[0];
   }
   .next:hover .count { transform: translateX(-6px); }
   .count[hidden] { display: none; }
+  :global(.vanoce) .next { background: var(--cervena); color: var(--paper); }
+  :global(.vanoce) .count { background: var(--paper); color: var(--cervena); }
   @media (max-width: 43.75em) {
     .next { gap: 10px 24px; padding-top: 22px; padding-bottom: 22px; }
     .lbl br { display: none; }

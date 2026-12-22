@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
+import HeroVanoce from '../components/HeroVanoce.astro';
 import NejblizsiAkce from '../components/NejblizsiAkce.astro';
 import AkceTimeline from '../components/AkceTimeline.astro';
 import AktualitaCard from '../components/AktualitaCard.astro';
@@ -42,6 +43,7 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
 
 <Layout tone="dark" jsonLd={[spolek(Astro.site!, lang), ...akceLd(nadchazejici, Astro.site!, lang)]}>
   <Hero />
+  <HeroVanoce />
   <NejblizsiAkce items={nadchazejici} />
 
   <section class="section" id="akce">

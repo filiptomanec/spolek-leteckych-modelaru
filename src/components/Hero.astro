@@ -204,5 +204,6 @@ const [h1a, h1b, h1c] = t.heroH1;
 <script>
   import { uvod } from '../scripts/uvod.js';
   const area = document.querySelector<HTMLElement>('[data-uvod]');
-  if (area) uvod(area);
+  // Ve vánočním režimu je místo plánku HeroVanoce.astro.
+  if (area && !document.documentElement.classList.contains('vanoce')) uvod(area);
 </script>

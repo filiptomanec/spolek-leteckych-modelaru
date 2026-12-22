@@ -1,0 +1,9 @@
+/* Vánoční režim. Zapíná ho třída .vanoce na <html> (skript v Layout.astro):
+   automaticky 1. 12. – 6. 1., nebo natvrdo podle Nastavení webu. Náhled kdykoli: ?vanoce=1 / ?vanoce=0. */
+.v-jen { display: none !important; }
+.vanoce .v-jen { display: block !important; }
+
+/* Na úvodu nahradí Hero.astro noční scéna HeroVanoce.astro. */
+.vanoce .hero { display: none; }
+
+.vanoce { --bg: #0A3021; --deep: #07241A; --paper: #F4F8F7; --cervena: #B3241B; }

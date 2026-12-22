@@ -232,6 +232,29 @@ collections:
                 min: 5
                 max: 5
                 field: { name: text, label: Zastávka, widget: string }
+          - name: vanoce
+            label: Vánoční vzhled
+            widget: object
+            fields:
+              - name: rezim
+                label: Kdy se má zobrazit
+                widget: select
+                default: auto
+                options:
+                  - { label: Automaticky (1. 12. – 6. 1.), value: auto }
+                  - { label: Zapnuto pořád, value: zapnuto }
+                  - { label: Vypnuto, value: vypnuto }
+              - name: program
+                label: Co předvádí letadlo v úvodu
+                widget: select
+                default: stridat
+                options:
+                  - { label: Střídat všechno, value: stridat }
+                  - { label: Přemet a výkrut, value: akrobacie }
+                  - { label: Shoz dárků, value: shoz }
+                  - { label: Přistání na dráze, value: pristani }
+                  - { label: Celý letový program, value: cely }
+              - { name: prani, label: Přání pod titulkem, widget: text, required: false }
           - name: letiste
             label: Blok Letiště
             widget: object
@@ -283,6 +306,11 @@ collections:
             fields:
               - { name: label, label: Malý nadpis nad titulkem, widget: string }
               - { name: text, label: Text pod titulkem, widget: text }
+          - name: vanoce
+            label: Vánoční vzhled
+            widget: object
+            fields:
+              - { name: prani, label: Přání pod titulkem, widget: text, required: false }
           - name: letiste
             label: Blok O klubu
             widget: object
