@@ -8,7 +8,7 @@ const { label, title, lead, titleLang, logo } = Astro.props;
 
 <section class="head stripes">
   <Snih />
-  <div class="wrap inner">
+  <div class="wrap inner" data-snih-text>
     <p class="mono in">{label}</p>
     <span class="marker in" aria-hidden="true"></span>
     <h1 class:list={['h1 in', { long: title.length > 32 }]} lang={titleLang}>{title}</h1>

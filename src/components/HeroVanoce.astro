@@ -38,8 +38,7 @@ const darky = [
 ---
 
 <section class="hero-v v-jen" data-let={program}>
-  <Snih zavej={false} />
-  <div class="wrap copy">
+  <div class="wrap copy" data-snih-text>
     <p class="mono in">{label}</p>
     {/* Hlavní <h1> s názvem spolku je v Hero.astro; tady jen stejná role pro čtečky. */}
     <p class="titul in" role="heading" aria-level="1">{h1a} <span>{h1b}</span> {h1c}</p>
@@ -142,6 +141,8 @@ const darky = [
       <g data-k="castice" fill="#FFFFFF">{Array.from({ length: 90 }, () => <circle r="0" />)}</g>
     </svg>
   </div>
+  {/* Sníh padá před letadlem i krajinou, text je nad ním. */}
+  <Snih zavej={false} />
   <button type="button" class="motion-toggle motion-toggle--ico stop" aria-pressed="false" data-motion data-stop={t.animaceStop} data-start={t.animaceStart}><span class="ico" aria-hidden="true"></span><span class="sr" data-motion-label>{t.animaceStop}</span></button>
 </section>
 
