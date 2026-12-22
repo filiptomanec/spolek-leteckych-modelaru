@@ -119,6 +119,7 @@ const { rezim } = web.vanoce;
       </>
     )}
     <header class="site-header stripes">
+      <div class="retez loop v-jen" aria-hidden="true"></div>
       <div class="wrap bar">
         <a href={odkaz(lang, '/')} class="brand" aria-label={`${t.nazev} – ${t.uvodAria}`}>
           <picture class="znak">
@@ -207,6 +208,8 @@ const { rezim } = web.vanoce;
     padding-top: 22px; padding-bottom: 22px;
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px;
   }
+  /* Místo pro vánoční světelný řetěz. */
+  :global(.vanoce) .bar { padding-top: 42px; }
   .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; min-height: 44px; min-width: 0; }
   .znak { display: flex; flex: none; }
   .znak img { height: 64px; width: auto; }

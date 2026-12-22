@@ -261,13 +261,13 @@ function namirit(let_: Snimek[], [cil, y, m]: number[]): Darek {
 type Polozka = { f: JmenoFigury } | { f: 'pristani' } | { f: 'dopad' } | { f: 'uklid' } | { f: 'cekej'; d: number };
 const cekej = (d: number): Polozka => ({ f: 'cekej', d });
 const PROGRAMY: Record<Program, Polozka[]> = {
-  akrobacie: [{ f: 'smycka' }, cekej(0.8), { f: 'vykrut' }],
+  akrobacie: [{ f: 'smycka' }, cekej(0.2), { f: 'vykrut' }],
   shoz: [{ f: 'shoz' }, { f: 'dopad' }],
-  pristani: [{ f: 'prulet' }, cekej(0.8), { f: 'pristani' }],
-  cely: [{ f: 'smycka' }, cekej(0.8), { f: 'shoz' }, { f: 'dopad' }, { f: 'vykrut' }, cekej(0.8), { f: 'pristani' }],
+  pristani: [{ f: 'prulet' }, cekej(0.2), { f: 'pristani' }],
+  cely: [{ f: 'smycka' }, cekej(0.2), { f: 'shoz' }, { f: 'dopad' }, { f: 'vykrut' }, cekej(0.2), { f: 'pristani' }],
 };
 const PORADI: Program[] = ['akrobacie', 'shoz', 'pristani', 'cely'];
-const PAUZA = 6; // s mezi programy
+const PAUZA = 0.8; // s mezi programy (navíc k úklidu dráhy a k příletu)
 
 interface Castice { x: number; y: number; vx: number; vy: number; g: number; r: number; t: number; zivot: number; zem: number }
 
@@ -340,11 +340,11 @@ class Letka {
       let a = z.findIndex((q) => videt(q[0], q[1])), b = z.length - 1;
       while (b > a && !videt(z[b][zad], z[b][zad + 1])) b--;
       a = Math.max(0, a);
-      this.od = a / ZAZNAM; this.do_ = b / ZAZNAM + 0.9;
+      this.od = a / ZAZNAM; this.do_ = b / ZAZNAM + 0.6;
       if (p.f === 'shoz') { CILE.forEach((_, i) => this.darek(i)); this.tShoz = this.od; }
     } else if (p.f === 'pristani') { this.pristani_ ??= pristani(); this.do_ = this.pristani_.zaznam.length / ZAZNAM; }
     else if (p.f === 'cekej') this.do_ = p.d;
-    else if (p.f === 'uklid') this.do_ = 1;
+    else if (p.f === 'uklid') this.do_ = this.tShoz >= 0 || this.k.koleje.hasAttribute('d') ? 1 : 0;
     else this.do_ = 1e9;
   }
 
@@ -359,7 +359,7 @@ class Letka {
     if (p.f === 'uklid') this.k.koleje.style.opacity = String(1 - mez(this.t));
     this.kresliCastice(dt);
 
-    const lezi = p.f === 'dopad' && this.tShoz > Math.max(...this.darky_.map((d) => d.od + d.lehne)) + 1.6;
+    const lezi = p.f === 'dopad' && this.tShoz > Math.max(...this.darky_.map((d) => d.od + d.lehne)) + 1.2;
     if (t >= this.do_ || lezi) {
       if (p.f === 'uklid') { this.tShoz = -1; this.k.koleje.removeAttribute('d'); this.k.koleje.style.opacity = '1'; }
       this.fronta.shift();
@@ -374,7 +374,8 @@ class Letka {
     const f = FIGURY[jm], z = this.let(jm), q = snimekV(z, t), [x, y, naklon, fi] = q, zad = q.length - 2;
     const co = Math.cos(fi), si = Math.sin(fi);
     // Na mobilu letadlo se saněmi zmizí ve tmě dřív, než by vletělo za text.
-    this.k.bok.style.opacity = this.mobil ? f1(mez((Math.min(y, q[zad + 1]) + 70) / 90)) : '1';
+    // Na konci figury se rozplyne i zbytek kouřové stopy.
+    this.k.bok.style.opacity = f1((this.mobil ? mez((Math.min(y, q[zad + 1]) + 70) / 90) : 1) * mez((this.do_ - t) / 0.5));
     this.atr('letadlo', { transform: `translate(${f1(x)} ${f1(y)}) rotate(${f1(st(naklon))}) scale(${K} ${K * f.smer}) translate(-85 -32)` });
     // Výkrut: trup je válec, mění se jen to, co z něj vyčnívá. Bližší půlka křídla jde před trup, vzdálenější za něj.
     const svisle = `translate(0 32) scale(1 ${co.toFixed(3)}) translate(0 -32)`;
