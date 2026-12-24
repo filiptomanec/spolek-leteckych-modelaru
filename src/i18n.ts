@@ -22,6 +22,7 @@ export function texty(lang: Jazyk) {
     ...web,
     hero: { ...web.hero, ...webPl.hero },
     vanoce: { ...web.vanoce, ...webPl.vanoce },
+    silvestr: { ...web.silvestr, ...webPl.silvestr },
     letiste: { ...web.letiste, ...webPl.letiste },
     pilot: { ...web.pilot, ...webPl.pilot },
     prijezd: webPl.prijezd?.length ? webPl.prijezd : web.prijezd,
@@ -73,6 +74,11 @@ const cs = {
   // úvod
   heroH1: ['Spolek', 'leteckých', 'modelářů'],
   vanoceH1: ['Šťastné', 'a veselé', 'přistání'],
+  silvestrH1: ['Odpalujeme', 'rok {rok}'],
+  novyRokH1: ['Šťastný', 'nový', 'rok'],
+  doPulnoci: 'Čas do půlnoci',
+  odpocet: ['hodin', 'minut', 'sekund'],
+  transparent: ['NASHLE', 'PF'], // za letadlem, doplní se starý a nový rok
   kalendarAkci: 'Kalendář akcí',
   jakSeDostat: 'Jak se k nám dostat',
   fazeAria: 'Ukázky v animaci',
@@ -225,6 +231,11 @@ const pl: Slovnik = {
 
   heroH1: ['Stowarzyszenie', 'modelarzy', 'lotniczych'],
   vanoceH1: ['Wesołych', 'i miękkich', 'lądowań'],
+  silvestrH1: ['Odpalamy', 'rok {rok}'],
+  novyRokH1: ['Szczęścia', 'w nowym', 'roku'],
+  doPulnoci: 'Czas do północy',
+  odpocet: ['godzin', 'minut', 'sekund'],
+  transparent: ['ŻEGNAJ', 'WITAJ'],
   kalendarAkci: 'Kalendarz wydarzeń',
   jakSeDostat: 'Jak do nas dojechać',
   fazeAria: 'Pokazy w animacji',

@@ -2,12 +2,14 @@
 /** Hlavička podstránky: tmavý pruh s přerušovanou čárou a velkým nadpisem (návrh E). */
 import LogoSpolku from './LogoSpolku.astro';
 import Snih from './Snih.astro';
+import SilvestrHlavicka from './SilvestrHlavicka.astro';
 interface Props { label: string; title: string; lead?: string; titleLang?: string; logo?: boolean }
 const { label, title, lead, titleLang, logo } = Astro.props;
 ---
 
 <section class="head stripes">
   <Snih />
+  <SilvestrHlavicka />
   <div class="wrap inner" data-snih-text>
     <p class="mono in">{label}</p>
     <span class="marker in" aria-hidden="true"></span>

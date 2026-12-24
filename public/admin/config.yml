@@ -266,6 +266,20 @@ collections:
                   - { label: Přistání na dráze, value: pristani }
                   - { label: Celý letový program, value: cely }
               - { name: prani, label: Přání pod titulkem, widget: text, required: false }
+          - name: silvestr
+            label: Silvestrovský vzhled
+            widget: object
+            fields:
+              - name: rezim
+                label: Kdy se má zobrazit
+                hint: Náhled kdykoli předem – za adresu webu připište ?silvestr=1 (Silvestr), ?silvestr=pulnoc (odpal) nebo ?silvestr=rano (Nový rok).
+                widget: select
+                default: auto
+                options:
+                  - { label: Automaticky každý rok 31. 12. a 1. 1., value: auto }
+                  - { label: Vypnuto, value: vypnuto }
+              - { name: textSilvestr, label: Text 31. 12., widget: text, required: false }
+              - { name: textNovyRok, label: Text 1. 1., hint: "Místo {rok} se doplní nový rok. Zkontrolujte čas a místo novoročního setkání.", widget: text, required: false }
           - name: letiste
             label: Blok Letiště
             widget: object
@@ -322,6 +336,12 @@ collections:
             widget: object
             fields:
               - { name: prani, label: Přání pod titulkem, widget: text, required: false }
+          - name: silvestr
+            label: Silvestrovský vzhled
+            widget: object
+            fields:
+              - { name: textSilvestr, label: Text 31. 12., widget: text, required: false }
+              - { name: textNovyRok, label: Text 1. 1., hint: "Místo {rok} se doplní nový rok. Zkontrolujte čas a místo novoročního setkání.", widget: text, required: false }
           - name: letiste
             label: Blok O klubu
             widget: object

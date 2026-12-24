@@ -1,0 +1,30 @@
+---
+/** Silvestrovský režim na podstránkách: letadlo s transparentem a závěj. Rodič musí mít position: relative.
+    Mimo silvestrovský režim (třída .silvestr na <html>) se nic nezobrazuje. */
+import { jazyk, slovnik } from '../i18n';
+const [, novy] = slovnik(jazyk(Astro.url)).transparent;
+---
+<div class="sil-pod s-jen" aria-hidden="true">
+  <svg class="zavej" viewBox="0 0 1440 60" preserveAspectRatio="none">
+    <path d="M0 22C160 40 300 6 480 12S800 44 980 24 1300 6 1440 20V60H0z" fill="#A9C0CB" opacity=".45" />
+    <path d="M0 40C140 18 280 20 420 34S720 54 880 38 1200 14 1440 40V61H0z" fill="var(--paper)" />
+  </svg>
+  <div class="vlecka" data-novy={novy}></div>
+</div>
+
+<style>
+  .sil-pod { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .zavej { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: clamp(28px, 4vw, 60px); }
+  /* Letí v řádku s malým nadpisem, takže nikdy nepřekryje titulek, ať je jakkoli dlouhý. */
+  .vlecka { position: absolute; top: clamp(18px, 1.4vw, 24px); right: max(var(--pad), 50% - var(--wrap) / 2 + var(--pad)); width: clamp(130px, 34vw, 440px); }
+  /* Mobil: vedle přerušované čáry (ta má 216 px), nad ní bývá místo celé zabrané textem. */
+  @media (max-width: 43.75em) { .vlecka { top: 60px; width: clamp(84px, 100vw - 270px, 34vw); } }
+  /* Na stránce s velkým logem vpravo letí vedle něj. */
+  @media (min-width: 75em) { :global(.head:has(.head-logo)) .vlecka { margin-right: 290px; } }
+  .vlecka :global(svg) { display: block; width: 100%; height: auto; overflow: visible; }
+</style>
+
+<script>
+  const vlecka = document.querySelector<HTMLElement>('.sil-pod .vlecka');
+  if (vlecka && document.documentElement.classList.contains('silvestr')) import('../lib/silvestr').then((m) => m.spustitHlavicku(vlecka));
+</script>

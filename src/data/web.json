@@ -16,6 +16,11 @@
     "program": "stridat",
     "prani": "Krásné Vánoce všem modelářům i fanouškům. Na dráze se potkáme hned na Nový rok."
   },
+  "silvestr": {
+    "rezim": "auto",
+    "textSilvestr": "Raketa stojí na dráze a doutnák hoří. O půlnoci to vypukne!",
+    "textNovyRok": "Raketa odpálena, rok {rok} je ve vzduchu. Dnes ve 12:00 se potkáme na letišti."
+  },
   "letiste": {
     "title": "Současný stav",
     "text": "V současné době máme vybudované parkoviště pro osobní auta, odvodňovací příkop, stožár s kamerama a větrným rukávem. Plochu si udržujeme svépomocně vlastním traktorem. Plocha letiště činí 50 x 252 m (1,25 Ha). Počet členů ke konci roku 2024 činí 40."

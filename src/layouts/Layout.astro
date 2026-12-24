@@ -9,6 +9,7 @@ import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 import '../styles/global.css';
 import '../styles/vanoce.css';
+import '../styles/silvestr.css';
 import { jazyk, odkaz, bezJazyka, slovnik, texty } from '../i18n';
 import Analytics from '@vercel/analytics/astro';
 import Logo from '../components/Logo.astro';
@@ -53,7 +54,6 @@ const nav = [
 ];
 const kontaktHref = odkaz(lang, '/kontakt/');
 const year = new Date().getFullYear();
-const { rezim } = web.vanoce;
 ---
 
 <!doctype html>
@@ -61,14 +61,32 @@ const { rezim } = web.vanoce;
   <head>
     <script is:inline>if(window.CSS&&CSS.supports&&CSS.supports('selector(:is(a))'))document.documentElement.classList.add('js');try{if(localStorage.getItem('animace')==='vyp')document.documentElement.classList.add('pauza')}catch(e){}</script>
     <meta charset="utf-8" />
-    {/* Vánoční režim se rozhoduje v prohlížeči, takže se zapne i vypne bez nového sestavení webu.
-        Automaticky každý rok 24. 12. 0:00 – 26. 12. 24:00 pražského času. */}
-    <script is:inline define:vars={{ rezim }}>
+    {/* Sváteční režimy se rozhodují v prohlížeči, takže se zapnou i vypnou bez nového sestavení webu (pražský čas):
+        Vánoce 24. 12. 0:00 – 26. 12. 24:00, Silvestr 31. 12. a 1. 1. (do 8:00 noc, pak ráno). Fáze viz src/lib/cas.ts.
+        Náhledy: ?vanoce=1|0, ?silvestr=1|pulnoc|rano|0, libovolný okamžik ?cas=2026-12-31T23:59:50. */}
+    <script is:inline define:vars={{ vanoce: web.vanoce.rezim, silvestr: web.silvestr.rezim }}>
       try {
-        const den = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague' }).format(new Date()).slice(5);
-        const nahled = new URLSearchParams(location.search).get('vanoce');
-        const zapnout = nahled ? nahled === '1' : rezim === 'zapnuto' || (rezim === 'auto' && den >= '12-24' && den <= '12-26');
-        document.documentElement.classList.toggle('vanoce', zapnout);
+        const html = document.documentElement, adresa = new URLSearchParams(location.search), start = Date.now();
+        const nv = adresa.get('vanoce'), ns = adresa.get('silvestr');
+        const f = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const praha = () => f.format(new Date()).replace(' ', 'T') + '.' + String(Date.now() % 1000).padStart(3, '0');
+        // Zkušební čas z adresy běží dál od načtení stránky.
+        const r = Number(praha().slice(0, 4)) - (praha().slice(5, 7) === '01' ? 1 : 0);
+        const okamzik = { 1: r + '-12-31T18:17:42', pulnoc: r + '-12-31T23:59:50', rano: r + 1 + '-01-01T10:00:00' }[ns] || adresa.get('cas');
+        const zkusebni = okamzik ? Date.parse(okamzik + 'Z') : NaN;
+        window.casWebu = () => (isNaN(zkusebni) ? praha() : new Date(zkusebni + Date.now() - start).toISOString().slice(0, 23));
+        window.nastavRezim = () => {
+          const cas = window.casWebu(), den = cas.slice(5, 10);
+          let faze = '';
+          if (ns !== '0' && nv === null && (silvestr !== 'vypnuto' || ns)) faze = den === '12-31' ? 'odpocet' : den === '01-01' ? (cas.slice(11, 13) < '08' ? 'noc' : 'rano') : '';
+          const jeVanoce = !faze && (nv ? nv === '1' : vanoce === 'zapnuto' || (vanoce === 'auto' && den >= '12-24' && den <= '12-26'));
+          const zmena = (html.dataset.faze || '') !== faze;
+          html.dataset.faze = faze;
+          html.classList.toggle('silvestr', !!faze);
+          html.classList.toggle('vanoce', jeVanoce);
+          return zmena;
+        };
+        window.nastavRezim();
       } catch (e) {}
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -360,6 +378,8 @@ const { rezim } = web.vanoce;
 </style>
 
 <script>
+  import { novyRok } from '../lib/cas';
+
   const klid = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // Menu: na širokém displeji vždy rozbalené, na mobilu rozbalovací (s animací otevření i zavření).
@@ -415,4 +435,10 @@ const { rezim } = web.vanoce;
   };
   nastavit(document.documentElement.classList.contains('pauza'));
   tlacitka.forEach((b) => b.addEventListener('click', () => nastavit(!document.documentElement.classList.contains('pauza'))));
+
+  // Silvestr: letopočet v textech a přepnutí o půlnoci, v 8:00 a na konci 1. 1. i bez nového načtení stránky.
+  if (document.documentElement.classList.contains('silvestr')) {
+    document.querySelectorAll('[data-novy-rok]').forEach((e) => { e.textContent = String(novyRok()); });
+    setInterval(() => { if (window.nastavRezim()) document.dispatchEvent(new Event('rezim')); }, 200);
+  }
 </script>

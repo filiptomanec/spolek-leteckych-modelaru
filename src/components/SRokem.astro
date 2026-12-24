@@ -1,0 +1,8 @@
+---
+/** Text, ve kterém se {rok} nahradí slaveným rokem. Skript v Layout.astro ho opraví, i když se web dlouho nesestavoval. */
+interface Props { text: string }
+const casti = Astro.props.text.split('{rok}');
+const ted = new Date();
+const rok = ted.getFullYear() + (ted.getMonth() > 0 ? 1 : 0);
+---
+{casti.map((c, i) => <Fragment>{i > 0 && <span data-novy-rok>{rok}</span>}{c}</Fragment>)}

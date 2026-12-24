@@ -30,14 +30,17 @@ const prvni = seznam[0];
 )}
 
 <script>
+  import { casWebu } from '../lib/cas';
+
   type Akce = { id: string; den: string; title: string; place: string; when: string };
   const el = document.querySelector<HTMLAnchorElement>('a.next[data-akce]');
-  if (el) {
-    const dnes = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague' }).format(new Date());
+  const prepocitat = (el: HTMLAnchorElement) => {
+    const dnes = casWebu().slice(0, 10);
     const akce = (JSON.parse(el.dataset.akce ?? '[]') as Akce[]).find((a) => a.den >= dnes);
     if (!akce) {
       el.hidden = true;
     } else {
+      el.hidden = false;
       el.href = `${el.dataset.href ?? '/akce/'}${akce.id}/`;
       el.querySelector('.name')!.textContent = akce.title;
       el.querySelector('[data-when]')!.textContent = akce.when;
@@ -49,6 +52,11 @@ const prvni = seznam[0];
       count.textContent = dni === 0 ? dnesT : dni === 1 ? zitraT : (dni < 5 ? dnyT : dniT).replace('{n}', String(dni));
       count.hidden = false;
     }
+  };
+  if (el) {
+    prepocitat(el);
+    // O silvestrovské půlnoci se „zítra“ změní na „dnes“.
+    document.addEventListener('rezim', () => prepocitat(el));
   }
 </script>
 
