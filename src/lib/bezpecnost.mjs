@@ -18,6 +18,9 @@ export const jeHttpsOdkaz = (v) => typeof v === 'string' && /^https:\/\/[^\s"'<>
 /** Obrázek z obsahu: soubor na webu (/media/…) nebo https:// adresa. */
 export const jeAdresaObrazku = (v) => typeof v === 'string' && (/^\/(?!\/)[^\s"'<>]*$/.test(v) || jeHttpsOdkaz(v));
 
+/** Video v galerii: MP4 uložené na webu (/media/…); cizí adresy by stejně zablokovalo CSP. */
+export const jeAdresaVidea = (v) => typeof v === 'string' && /^\/media\/[^\s"'<>]+\.mp4$/i.test(v);
+
 /**
  * Hast plugin pro Markdown (Sätteri): surové HTML → text, nebezpečné href/src → odstranit.
  * Platí pro všechna těla stránek i polský text aktualit (ctx.renderMarkdown).

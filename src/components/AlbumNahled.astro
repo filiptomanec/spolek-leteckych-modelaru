@@ -1,0 +1,45 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { jazyk, odkaz, slovnik } from '../i18n';
+import { obsahAlba } from '../lib/obsah';
+
+/** Náhled alba pod aktualitou: pár fotek a tlačítko, obojí vede na album v galerii. */
+interface Props { album: CollectionEntry<'galerie'> }
+const { album } = Astro.props;
+const POCET = 6;
+
+const lang = jazyk(Astro.url);
+const t = slovnik(lang);
+const { images, title, title_pl } = album.data;
+const nazev = (lang === 'pl' && title_pl) || title;
+const href = `${odkaz(lang, '/galerie/')}#${album.id}`;
+---
+
+<section class="album" aria-labelledby="album-h">
+  <div class="head">
+    <h2 id="album-h">{t.fotkyZAkce}</h2>
+    <span class="mono count">{obsahAlba(album, lang)}</span>
+  </div>
+  {/* Fotky jsou druhý, myší klikací odkaz na totéž; čtečkám a klávesnici stačí tlačítko pod nimi. */}
+  <a class="grid" href={href} tabindex="-1" aria-hidden="true">
+    {images.slice(0, POCET).map((img) => (
+      <span class="foto"><img src={img.src} alt="" sizes="(min-width: 700px) 320px, 50vw" loading="lazy" decoding="async" /></span>
+    ))}
+  </a>
+  <a class="btn btn--yellow btn--small" href={href}>{t.prohlednoutAlbum}: {nazev} →</a>
+</section>
+
+<style>
+  .album { margin-top: clamp(40px, 5vw, 56px); max-width: 1000px; }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; }
+  h2 {
+    margin: 0; font-family: var(--cond); font-weight: 800; text-transform: uppercase;
+    font-size: clamp(1.625rem, 2.6vw, 2.25rem); line-height: 1.05;
+  }
+  .count { color: var(--moss); font-size: 0.8125rem; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(8px, 1.2vw, 16px); margin: 20px 0 24px; }
+  .foto { display: block; overflow: hidden; border-radius: var(--r); background: var(--deep); }
+  .foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .4s var(--ease); }
+  .foto:hover img { transform: scale(1.04); }
+  @media (min-width: 700px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+</style>

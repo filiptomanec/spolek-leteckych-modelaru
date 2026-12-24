@@ -15,6 +15,8 @@ Obsah je v Markdownu a JSON, členové ho upravují přes **/admin** (Decap CMS,
 | Obrázky ze starého webu | `public/media/stary-web/` | – |
 | Nahrané obrázky | `public/media/uploads/` | Média |
 
+Aktualitu s fotkami z akce propojuje pole `album` (název souboru alba bez `.md`): pod textem se ukážou náhledy a odkaz do galerie, bez vlastní fotky se jako titulní použije první fotka alba. Video v albu je položka s `video` (MP4) a náhledovým obrázkem v `src`.
+
 Pole v `public/admin/config.yml` musí odpovídat schématu v `src/content.config.ts`.
 
 ## Vývoj

@@ -74,6 +74,16 @@ collections:
         widget: image
         required: false
         hint: Ukáže se na kartě aktuality i pod textem.
+      - name: album
+        label: Album z galerie (nepovinné)
+        widget: relation
+        collection: galerie
+        value_field: '{{slug}}'
+        search_fields: [title]
+        display_fields: ["{{title}} ({{date | date('YYYY')}})"]
+        options_length: 200
+        required: false
+        hint: Pod textem se ukážou náhledy a tlačítko do alba. Album nejdřív založte v Galerii. Bez vlastní fotky se jako titulní použije první fotka alba.
       - { name: draft, label: Koncept (zatím nezveřejňovat), widget: boolean, default: false, required: false }
       - { name: body, label: Text, widget: markdown, required: false }
       # Polský web (/pl/): bez polského nadpisu se aktualita ukáže česky s poznámkou „tylko po czesku“.
@@ -150,7 +160,8 @@ collections:
         widget: list
         add_to_top: true
         fields:
-          - { name: src, label: Fotka, widget: image }
+          - { name: src, label: Fotka (u videa náhledový obrázek), widget: image }
+          - { name: video, label: Video (nepovinné), widget: file, required: false, hint: 'Jen krátké MP4 do 20 MB. Video z iPhonu (MOV) nejdřív převeďte na MP4.' }
           - { name: alt, label: Popisek, widget: string, required: false }
           - { name: alt_pl, label: Popisek polsky (nepovinné), widget: string, required: false }
 

@@ -2,7 +2,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import type { Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { jeAdresaObrazku } from './lib/bezpecnost.mjs';
+import { jeAdresaObrazku, jeAdresaVidea } from './lib/bezpecnost.mjs';
 
 /** Cesta k obrázku z CMS: /media/… nebo https://, nic jiného (např. javascript:). */
 const obrazek = z.string().refine(jeAdresaObrazku, 'Obrázek musí být soubor na webu (/media/…) nebo https:// adresa');
@@ -44,6 +44,8 @@ const aktuality = defineCollection({
     category: z.enum(['Pozvánka', 'Brigáda', 'Schůze', 'Informace']).default('Informace'),
     author: z.string().optional(),
     image: obrazek.optional(),
+    /** Album z galerie (název souboru bez .md). Prázdné pole z CMS může přijít jako null nebo ''. */
+    album: z.string().nullish().transform((v) => v || undefined),
     draft: z.boolean().default(false),
   }),
 });
@@ -86,7 +88,14 @@ const galerie = defineCollection({
     druh: z.enum(['fotky', 'plakaty']).default('fotky'),
     popis: z.string().optional(),
     popis_pl: z.string().optional(),
-    images: z.array(z.object({ src: obrazek, alt: z.string().default(''), alt_pl: z.string().optional() })).default([]),
+    images: z.array(z.object({
+      src: obrazek,
+      /** Vyplněné u videa; src je pak jeho náhledový obrázek. */
+      video: z.string().nullish().transform((v) => v || undefined)
+        .refine((v) => !v || jeAdresaVidea(v), 'Video musí být soubor MP4 na webu (/media/….mp4)'),
+      alt: z.string().default(''),
+      alt_pl: z.string().optional(),
+    })).default([]),
   }),
 });
 

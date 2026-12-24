@@ -3,7 +3,8 @@ import { render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import PageHead from '../../components/PageHead.astro';
 import type { CollectionEntry } from 'astro:content';
-import { cestyAktualit, nazevAktuality, nazevCesky, prelozena, type Zprava } from '../../lib/obsah';
+import AlbumNahled from '../../components/AlbumNahled.astro';
+import { cestyAktualit, najdiAlbum, nazevAktuality, nazevCesky, prelozena, type Zprava } from '../../lib/obsah';
 import { datumKratce, isoDen } from '../../lib/datum';
 import { jazyk, odkaz, slovnik, kategorie } from '../../i18n';
 
@@ -13,6 +14,7 @@ export const getStaticPaths = cestyAktualit;
 const { post, zprava, novejsi, starsi } = Astro.props as { post: CollectionEntry<'aktuality'>; zprava: Zprava; novejsi?: Zprava; starsi?: Zprava };
 const { Content } = await render(post);
 const { date, author, image } = post.data;
+const album = await najdiAlbum(post.data.album);
 const lang = jazyk(Astro.url);
 const t = slovnik(lang);
 const title = nazevAktuality(post, lang);
@@ -21,7 +23,7 @@ const cesky = !prelozena(zprava, lang);
 const htmlPl = lang === 'pl' ? post.data.body_pl_html : undefined;
 ---
 
-<Layout title={title} image={image}>
+<Layout title={title} image={zprava.data.image}>
   <PageHead label={`${category} · ${datumKratce(date)}`} title={title} titleLang={cesky ? 'cs' : undefined} />
   <article class="wrap post">
     <p class="meta">
@@ -31,9 +33,10 @@ const htmlPl = lang === 'pl' ? post.data.body_pl_html : undefined;
     {htmlPl ? <div class="prose" set:html={htmlPl} /> : <div class="prose" lang={cesky ? 'cs' : undefined}><Content /></div>}
     {image && (
       <a class="poster" href={image}>
-        <img src={image} alt={`${t.plakat}: ${title}`} sizes="(min-width: 840px) 760px, 100vw" loading="lazy" decoding="async" />
+        <img src={image} alt={album ? title : `${t.plakat}: ${title}`} sizes="(min-width: 840px) 760px, 100vw" loading="lazy" decoding="async" />
       </a>
     )}
+    {album && <AlbumNahled album={album} />}
     <nav class="pager" aria-label={t.dalsiAktuality}>
       {novejsi ? <a href={odkaz(lang, novejsi.cesta)} lang={nazevCesky(novejsi, lang) ? 'cs' : undefined}>← {nazevAktuality(novejsi, lang)}</a> : <span></span>}
       {starsi && <a href={odkaz(lang, starsi.cesta)} lang={nazevCesky(starsi, lang) ? 'cs' : undefined}>{nazevAktuality(starsi, lang)} →</a>}

@@ -149,7 +149,8 @@ function kontrolaObsahu() {
         let nahrane = [];
         try { nahrane = await readdir(new URL('./public/media/uploads/', import.meta.url)); } catch {}
         for (const nazev of nahrane) {
-          if (!OBRAZKY.includes(extname(nazev).toLowerCase())) chyby.push(`public/media/uploads/${nazev}: povolené jsou jen obrázky (${OBRAZKY.join(', ')})`);
+          if (extname(nazev).toLowerCase() === '.mp4') continue; // videa do galerie
+          if (!OBRAZKY.includes(extname(nazev).toLowerCase())) chyby.push(`public/media/uploads/${nazev}: povolené jsou jen obrázky (${OBRAZKY.join(', ')}) a videa .mp4`);
         }
         if (chyby.length) throw new Error(`Obsah webu neprošel kontrolou:\n- ${chyby.join('\n- ')}`);
       },

@@ -32,7 +32,7 @@ const datum = datumKratce(date).replace(/\./g, '. ').trim();
 
 {image ? (
   <article class="card photo">
-    <div class="img"><img src={image} alt="" sizes="(min-width: 700px) 520px, 100vw" loading="lazy" decoding="async" /></div>
+    <div class:list={['img', { fotka: post.data.album }]}><img src={image} alt="" sizes="(min-width: 700px) 520px, 100vw" loading="lazy" decoding="async" /></div>
     <div class="body">
       <p class="mono">{t.vlozeno} <time datetime={isoDen(date)}>{datum}</time> · {category}{cesky && <> · <span lang="pl">{t.jenCesky}</span></>}</p>
       <h3><a href={href} lang={titleCs ? 'cs' : undefined}>{title}</a></h3>
@@ -68,6 +68,8 @@ const datum = datumKratce(date).replace(/\./g, '. ').trim();
   .photo { background: #fff; color: var(--deep); }
   .img { overflow: hidden; background: var(--soft); }
   .img img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; transition: transform .8s var(--ease); }
+  /* fotky z alba na střed, plakáty (výš) od horního okraje */
+  .img.fotka img { object-position: center; }
   .photo:hover img { transform: scale(1.05); }
   .photo .body { padding: 24px 26px 28px; display: flex; flex-direction: column; gap: 10px; }
   .photo h3 { font-weight: 800; font-size: 2.125rem; transition: color .2s; }

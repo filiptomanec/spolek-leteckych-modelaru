@@ -131,6 +131,8 @@ const cs = {
   cistDal: 'Číst dál',
   plakat: 'Plakát',
   dalsiAktuality: 'Další aktuality',
+  fotkyZAkce: 'Fotky z akce',
+  prohlednoutAlbum: 'Prohlédnout album',
   jenCesky: '',
   jenCeskyText: '',
 
@@ -146,6 +148,8 @@ const cs = {
   dalsi: 'Další',
   zobrazitVse: (n: number) => `Zobrazit všech ${n}`,
   pocetFotek: (n: number) => `${n} ${n === 1 ? 'fotka' : n >= 2 && n <= 4 ? 'fotky' : 'fotek'}`,
+  pocetVidei: (n: number) => `${n} ${n === 1 ? 'video' : n >= 2 && n <= 4 ? 'videa' : 'videí'}`,
+  prehratVideo: 'Přehrát video',
 
   // kontakt, letiště, pravidla, ochrana
   spravceWebu: 'Správce webu',
@@ -277,6 +281,8 @@ const pl: Slovnik = {
   cistDal: 'Czytaj dalej',
   plakat: 'Plakat',
   dalsiAktuality: 'Inne aktualności',
+  fotkyZAkce: 'Zdjęcia z wydarzenia',
+  prohlednoutAlbum: 'Zobacz album',
   jenCesky: 'po czesku',
   jenCeskyText: 'Ten wpis jest dostępny tylko po czesku.',
 
@@ -291,6 +297,8 @@ const pl: Slovnik = {
   dalsi: 'Następne',
   zobrazitVse: (n) => `Pokaż wszystkie (${n})`,
   pocetFotek: (n) => `${n} ${n === 1 ? 'zdjęcie' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'zdjęcia' : 'zdjęć'}`,
+  pocetVidei: (n) => `${n} ${n === 1 ? 'film' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'filmy' : 'filmów'}`,
+  prehratVideo: 'Odtwórz film',
 
   spravceWebu: 'Administrator strony',
   telefon: 'Telefon',

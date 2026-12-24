@@ -1,5 +1,5 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
-import { misto, type Jazyk } from '../i18n';
+import { misto, slovnik, type Jazyk } from '../i18n';
 import { dnesPraha } from './datum';
 
 /**
@@ -21,7 +21,9 @@ export interface Zprava {
     body_pl?: string;
     date: Date;
     category: string;
+    /** Titulní fotka: vlastní, u aktuality s albem jinak první fotka alba. */
     image?: string;
+    album?: string;
   };
 }
 
@@ -48,12 +50,32 @@ export function akceJakoZprava(a: CollectionEntry<'akce'>): Zprava {
   };
 }
 
+/** Album z galerie podle pole album u aktuality. Smazané nebo prázdné album se tiše vynechá, aby nespadlo sestavení. */
+export async function najdiAlbum(id?: string): Promise<CollectionEntry<'galerie'> | undefined> {
+  if (!id) return undefined;
+  const album = (await getCollection('galerie')).find((a) => a.id === id || a.filePath?.endsWith(`/${id}.md`));
+  return album?.data.images.length ? album : undefined;
+}
+
+/** „8 fotek · 1 video“ */
+export function obsahAlba(album: CollectionEntry<'galerie'>, lang: Jazyk) {
+  const t = slovnik(lang);
+  const videi = album.data.images.filter((i) => i.video).length;
+  const fotek = album.data.images.length - videi;
+  return [fotek && t.pocetFotek(fotek), videi && t.pocetVidei(videi)].filter(Boolean).join(' · ');
+}
+
 /** Aktuality spolu s akcemi, které má správce zaškrtnuté „i do aktualit“, od nejnověji vložené. */
 export async function aktuality(): Promise<Zprava[]> {
   const posty = await getCollection('aktuality', ({ data }) => !data.draft);
   const pozvanky = (await getCollection('akce')).filter((a) => a.data.do_aktualit);
+  const zpravy = await Promise.all(posty.map(async (p): Promise<Zprava> => {
+    const album = await najdiAlbum(p.data.album);
+    const data = { ...p.data, image: p.data.image ?? album?.data.images[0].src, album: album?.id };
+    return { id: p.id, cesta: `/aktuality/${p.id}/`, body: p.body, pl: !!p.data.title_pl, data };
+  }));
   const all: Zprava[] = [
-    ...posty.map((p) => ({ id: p.id, cesta: `/aktuality/${p.id}/`, body: p.body, pl: !!p.data.title_pl, data: p.data })),
+    ...zpravy,
     ...pozvanky.map(akceJakoZprava),
   ];
   return all.sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || b.id.localeCompare(a.id));
