@@ -47,7 +47,8 @@ collections:
     description: Oznámení a novinky. Nejnovější tři se ukazují na úvodní stránce. Pozvánku na akci pište přímo k akci (Akce klubu) a zaškrtněte „Přidat i do aktualit“ – nebude tu dvakrát.
     folder: src/content/aktuality
     create: true
-    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    # Datum z pole, ne {{year}}-{{month}}-{{day}}: ty jsou v UTC a adresa by nesla předchozí den.
+    slug: "{{fields.date | date('YYYY-MM-DD')}}-{{slug}}"
     preview_path: /aktuality/{{slug}}/
     sortable_fields: [date, title]
     view_filters:
@@ -141,7 +142,7 @@ collections:
     label_singular: Album
     folder: src/content/galerie
     create: true
-    slug: '{{year}}-{{slug}}'
+    slug: "{{fields.date | date('YYYY')}}-{{slug}}"
     preview_path: /galerie/
     sortable_fields: [date, title]
     fields:
