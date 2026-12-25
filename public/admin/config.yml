@@ -163,6 +163,7 @@ collections:
         label_singular: Fotka
         widget: list
         add_to_top: true
+        hromadne_nahrani: true # tlačítko pro víc fotek najednou (src/cms/fotky.ts)
         fields:
           - { name: src, label: Fotka (u videa náhledový obrázek), widget: image }
           - { name: video, label: Video, widget: file, required: false, hint: 'Jen krátké MP4 do 20 MB. Video z iPhonu (MOV) nejdřív převeďte na MP4.' }

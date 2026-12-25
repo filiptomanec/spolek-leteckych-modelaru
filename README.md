@@ -19,6 +19,8 @@ Aktualitu s fotkami z akce propojuje pole `album` (název souboru alba bez `.md`
 
 Pole v `public/admin/config.yml` musí odpovídat schématu v `src/content.config.ts`.
 
+Tlačítko „Nahrát víc fotek najednou“ v galerii je v `src/cms/fotky.ts`: fotky zmenší na 2000 px už v prohlížeči, pojmenuje je podle alba a přidá na konec. Rozšiřuje vestavěný seznam Decapu, proto ho po aktualizaci Decapu znovu vyzkoušej.
+
 Náhled ve správě webu ukazuje stránku tak, jak bude na webu: šablony jsou v `src/cms/nahled.ts`, styly se berou při buildu přímo z komponent (`src/pages/admin/nahled.css.ts`). Při změně HTML detailu akce, aktuality, karty nebo galerie uprav i šablonu náhledu.
 
 ## Vývoj
