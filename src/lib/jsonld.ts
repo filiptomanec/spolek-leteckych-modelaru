@@ -2,7 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import web from '../data/web.json';
 import { isoPraha } from './datum';
-import { odkaz, slovnik, type Jazyk } from '../i18n';
+import { jeObvykleMisto, odkaz, slovnik, type Jazyk } from '../i18n';
 import { nazevAkce, poznamkaAkce, mistoAkce } from './obsah';
 
 const k = web.kontakt;
@@ -36,7 +36,7 @@ export function akceLd(items: CollectionEntry<'akce'>[], site: URL, lang: Jazyk 
     endDate: isoPraha(a.data.start, 3),
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-    location: { '@type': 'Place', name: mistoAkce(a, lang), address: { '@type': 'PostalAddress', addressLocality: 'Bohumín', addressCountry: 'CZ' } },
+    location: { '@type': 'Place', name: mistoAkce(a, lang), address: jeObvykleMisto(a.data.place) ? { '@type': 'PostalAddress', addressLocality: 'Bohumín', addressCountry: 'CZ' } : mistoAkce(a, lang) },
     image: new URL(a.data.image ?? '/og.jpg', site).href,
     ...(poznamkaAkce(a, lang) ? { description: poznamkaAkce(a, lang) } : {}),
     organizer: { '@type': 'Organization', name: k.name, url: new URL(odkaz(lang, '/'), site).href },

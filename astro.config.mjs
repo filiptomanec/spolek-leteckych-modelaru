@@ -165,7 +165,7 @@ export default defineConfig({
   site: 'https://spolekleteckychmodelaru.cz',
   trailingSlash: 'ignore',
   // Polská verze webu je pod /pl/ se stejnými adresami (src/i18n.ts); sitemap k nim doplní hreflang.
-  integrations: [kontrolaObsahu(), sitemap({ i18n: { defaultLocale: 'cs', locales: { cs: 'cs-CZ', pl: 'pl-PL' } } }), zmensitFotky(), webpObrazky()],
+  integrations: [kontrolaObsahu(), sitemap({ filter: (adresa) => !adresa.includes('/admin/'), i18n: { defaultLocale: 'cs', locales: { cs: 'cs-CZ', pl: 'pl-PL' } } }), zmensitFotky(), webpObrazky()],
   // Texty ze správy webu: HTML se nevykreslí (zobrazí se jako text) a nebezpečné odkazy se zahodí.
   markdown: { processor: satteri({ hastPlugins: [bezpecnyMarkdown] }) },
 });

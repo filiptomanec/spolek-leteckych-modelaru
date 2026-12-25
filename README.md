@@ -8,7 +8,7 @@ Obsah je v Markdownu a JSON, členové ho upravují přes **/admin** (Decap CMS,
 | Obsah | Soubory | V administraci |
 |---|---|---|
 | Aktuality (vč. archivu 2016–2026 ze starého webu) | `src/content/aktuality/*.md` | Aktuality |
-| Plán letu (akce, schůze) | `src/content/akce/*.md` | Plán letu |
+| Akce klubu (akce, schůze) | `src/content/akce/*.md` | Akce klubu |
 | Galerie | `src/content/galerie/*.md` | Galerie |
 | Letiště a historie, Pravidla | `src/content/stranky/*.md` | Stránky |
 | Úvod, blok pravidel, příjezd, kontakty | `src/data/web.json` | Nastavení webu |
@@ -19,11 +19,13 @@ Aktualitu s fotkami z akce propojuje pole `album` (název souboru alba bez `.md`
 
 Pole v `public/admin/config.yml` musí odpovídat schématu v `src/content.config.ts`.
 
+Náhled ve správě webu ukazuje stránku tak, jak bude na webu: šablony jsou v `src/cms/nahled.ts`, styly se berou při buildu přímo z komponent (`src/pages/admin/nahled.css.ts`). Při změně HTML detailu akce, aktuality, karty nebo galerie uprav i šablonu náhledu.
+
 ## Vývoj
 
 ```bash
 npm install
-npm run dev      # http://localhost:4321, administrace na /admin/index.html
+npm run dev      # http://localhost:4321, administrace na /admin/
 npm run build    # výstup v dist/
 ```
 

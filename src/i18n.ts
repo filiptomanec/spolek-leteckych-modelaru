@@ -30,13 +30,15 @@ export function texty(lang: Jazyk) {
   };
 }
 
-/** Místa akcí jsou v CMS pevný výběr, překládají se tady. */
+/** Překlady obvyklých míst akcí (options v public/admin/config.yml). Vlastní místo napsané v CMS se ukáže beze změny. */
 const MISTA: Record<string, string> = {
   'Klubové letiště - Nová Ves': 'Lotnisko klubowe – Nová Ves',
   'Restaurace Kuželna Bohumín': 'Restauracja Kuželna Bohumín',
   'Tělocvična Bohumín': 'Sala gimnastyczna Bohumín',
 };
 export const misto = (lang: Jazyk, m: string) => (lang === 'pl' ? MISTA[m] ?? m : m);
+/** Obvyklá místa jsou všechna v Bohumíně; u vlastního místa z CMS město neznáme. */
+export const jeObvykleMisto = (m: string) => m in MISTA;
 
 const KATEGORIE: Record<string, string> = {
   Pozvánka: 'Zaproszenie',

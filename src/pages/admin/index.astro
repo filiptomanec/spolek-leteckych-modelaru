@@ -1,0 +1,25 @@
+---
+// Správa webu pro členy (Decap CMS). Nastavení polí je v public/admin/config.yml, vlastní pole a náhled v src/cms/.
+---
+
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Správa webu · Spolek leteckých modelářů</title>
+    <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+  </head>
+  <body>
+    {/* Musí být před Decap CMS, viz src/cms/start.ts. */}
+    <script>
+      import '../../cms/start';
+    </script>
+    {/* Decap CMS: verze je zamčená kvůli spolehlivosti. integrity = otisk souboru (SRI): když by unpkg poslal
+         jiný obsah, prohlížeč skript nespustí. Při aktualizaci verze přepočítej:
+         curl -s URL | openssl dgst -sha384 -binary | openssl base64 -A */}
+    <script is:inline defer src="https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js" integrity="sha384-MAdObDadoqoePDQvPhzv1agDE3KloGTIeks4xnidQUtcLLejonvqG0S6cAMuNa2D" crossorigin="anonymous"></script>
+  </body>
+</html>

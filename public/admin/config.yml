@@ -44,7 +44,7 @@ collections:
   - name: aktuality
     label: Aktuality
     label_singular: Aktualita
-    description: Oznámení a novinky. Nejnovější tři se ukazují na úvodní stránce. Pozvánku na akci z plánu letu pište přímo k akci (Plán letu) a zaškrtněte „Přidat i do aktualit“ – nebude tu dvakrát.
+    description: Oznámení a novinky. Nejnovější tři se ukazují na úvodní stránce. Pozvánku na akci pište přímo k akci (Akce klubu) a zaškrtněte „Přidat i do aktualit“ – nebude tu dvakrát.
     folder: src/content/aktuality
     create: true
     slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
@@ -60,6 +60,7 @@ collections:
       - name: date
         label: Datum vložení
         widget: datetime
+        default: '{{now}}'
         format: YYYY-MM-DD
         date_format: D. M. YYYY
         time_format: false
@@ -75,7 +76,7 @@ collections:
         required: false
         hint: Ukáže se na kartě aktuality i pod textem.
       - name: album
-        label: Album z galerie (nepovinné)
+        label: Album z galerie
         widget: relation
         collection: galerie
         value_field: '{{slug}}'
@@ -87,11 +88,11 @@ collections:
       - { name: draft, label: Koncept (zatím nezveřejňovat), widget: boolean, default: false, required: false }
       - { name: body, label: Text, widget: markdown, required: false }
       # Polský web (/pl/): bez polského nadpisu se aktualita ukáže česky s poznámkou „tylko po czesku“.
-      - { name: title_pl, label: Nadpis polsky (nepovinné), widget: string, required: false, hint: 'Bez polského nadpisu se na polském webu ukáže česká verze s poznámkou.' }
-      - { name: body_pl, label: Text polsky (nepovinné), widget: markdown, required: false }
+      - { name: title_pl, label: Nadpis polsky, widget: string, required: false, hint: 'Bez polského nadpisu se na polském webu ukáže česká verze s poznámkou.' }
+      - { name: body_pl, label: Text polsky, widget: markdown, required: false }
 
   - name: akce
-    label: Plán letu
+    label: Akce klubu
     label_singular: Akce
     description: Termíny akcí, schůzí a brigád. Každá akce má na webu svou stránku; pozvánku (text a fotku) pište rovnou sem. Proběhlé akce se z úvodní stránky skryjí samy.
     folder: src/content/akce
@@ -102,7 +103,7 @@ collections:
     summary: "{{start | date('D. M. YYYY HH:mm')}} · {{title}}"
     fields:
       - { name: title, label: Název akce, widget: string }
-      - { name: title_pl, label: Název akce polsky (nepovinné), widget: string, required: false, hint: 'Pro polský web. Bez něj se ukáže český název.' }
+      - { name: title_pl, label: Název akce polsky, widget: string, required: false, hint: 'Pro polský web. Bez něj se ukáže český název.' }
       - name: start
         label: Začátek
         widget: datetime
@@ -112,7 +113,8 @@ collections:
         picker_utc: false
       - name: place
         label: Místo
-        widget: select
+        widget: misto # vlastní pole (src/cms/misto.ts): volný text, options = tlačítka s obvyklými místy
+        hint: Napište libovolné místo, nebo klepněte na některé z obvyklých. Vlastní místo se na polském webu ukáže tak, jak ho napíšete.
         options:
           - Klubové letiště - Nová Ves
           - Restaurace Kuželna Bohumín
@@ -123,15 +125,16 @@ collections:
       - name: date
         label: Datum vložení
         widget: datetime
+        default: '{{now}}'
         format: YYYY-MM-DD
         date_format: D. M. YYYY
         time_format: false
         required: false
-        hint: Podle něj se akce řadí mezi aktualitami. Vyplní se samo.
-      - { name: image, label: Plakát nebo fotka (nepovinné), widget: image, required: false, hint: 'Ukáže se na stránce akce (a na kartě v aktualitách).' }
-      - { name: body, label: Text pozvánky (nepovinné), widget: markdown, required: false }
-      - { name: note_pl, label: Poznámka polsky (nepovinné), widget: string, required: false, hint: 'Např. „Przygotowania od piątku.“' }
-      - { name: body_pl, label: Text pozvánky polsky (nepovinné), widget: markdown, required: false, hint: 'Bez něj se na polském webu ukáže český text s poznámkou.' }
+        hint: Podle něj se akce řadí mezi aktualitami. U nové akce se vyplní samo.
+      - { name: image, label: Plakát nebo fotka, widget: image, required: false, hint: 'Ukáže se na stránce akce (a na kartě v aktualitách).' }
+      - { name: body, label: Text pozvánky, widget: markdown, required: false }
+      - { name: note_pl, label: Poznámka polsky, widget: string, required: false, hint: 'Např. „Przygotowania od piątku.“' }
+      - { name: body_pl, label: Text pozvánky polsky, widget: markdown, required: false, hint: 'Bez něj se na polském webu ukáže český text s poznámkou.' }
 
   - name: galerie
     label: Galerie
@@ -143,7 +146,7 @@ collections:
     sortable_fields: [date, title]
     fields:
       - { name: title, label: Název alba, widget: string }
-      - { name: title_pl, label: Název alba polsky (nepovinné), widget: string, required: false }
+      - { name: title_pl, label: Název alba polsky, widget: string, required: false }
       - { name: date, label: Datum, widget: datetime, format: YYYY-MM-DD, date_format: D. M. YYYY, time_format: false, hint: 'Podle roku se album zařadí v galerii.' }
       - name: druh
         label: Druh alba
@@ -152,8 +155,8 @@ collections:
         options:
           - { label: Fotky z akce, value: fotky }
           - { label: Plakáty, value: plakaty }
-      - { name: popis, label: Popis alba (nepovinné), widget: text, required: false }
-      - { name: popis_pl, label: Popis alba polsky (nepovinné), widget: text, required: false }
+      - { name: popis, label: Popis alba, widget: text, required: false }
+      - { name: popis_pl, label: Popis alba polsky, widget: text, required: false }
       - name: images
         label: Fotky
         label_singular: Fotka
@@ -161,14 +164,12 @@ collections:
         add_to_top: true
         fields:
           - { name: src, label: Fotka (u videa náhledový obrázek), widget: image }
-          - { name: video, label: Video (nepovinné), widget: file, required: false, hint: 'Jen krátké MP4 do 20 MB. Video z iPhonu (MOV) nejdřív převeďte na MP4.' }
+          - { name: video, label: Video, widget: file, required: false, hint: 'Jen krátké MP4 do 20 MB. Video z iPhonu (MOV) nejdřív převeďte na MP4.' }
           - { name: alt, label: Popisek, widget: string, required: false }
-          - { name: alt_pl, label: Popisek polsky (nepovinné), widget: string, required: false }
+          - { name: alt_pl, label: Popisek polsky, widget: string, required: false }
 
   - name: stranky
     label: Stránky
-    editor:
-      preview: false
     files:
       - name: o-spolku
         label: Letiště a historie
@@ -195,8 +196,6 @@ collections:
   # Polské verze stálých stránek pro web /pl/. Při změně české stránky je dobré upravit i tuto.
   - name: stranky-pl
     label: Stránky – polsky
-    editor:
-      preview: false
     files:
       - name: o-spolku-pl
         label: Letiště a historie (polsky)
