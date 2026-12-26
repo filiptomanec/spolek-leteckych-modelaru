@@ -21,6 +21,8 @@ Pole v `public/admin/config.yml` musí odpovídat schématu v `src/content.confi
 
 Tlačítko „Nahrát víc fotek najednou“ v galerii je v `src/cms/fotky.ts`: fotky zmenší na 2000 px už v prohlížeči, pojmenuje je podle alba a přidá na konec. Rozšiřuje vestavěný seznam Decapu, proto ho po aktualizaci Decapu znovu vyzkoušej.
 
+Každý soubor nahraný přes správu webu se před odesláním na GitHub zbaví polohy a dalších údajů (EXIF, XMP, IPTC), obraz se nemění: `src/cms/poloha.ts` a `src/lib/metadata.mjs`. Napojuje se na backend Decapu, proto ho po aktualizaci Decapu také vyzkoušej. Soubory přidané přímo do repozitáře se nečistí.
+
 Náhled ve správě webu ukazuje stránku tak, jak bude na webu: šablony jsou v `src/cms/nahled.ts`, styly se berou při buildu přímo z komponent (`src/pages/admin/nahled.css.ts`). Při změně HTML detailu akce, aktuality, karty nebo galerie uprav i šablonu náhledu.
 
 ## Vývoj
