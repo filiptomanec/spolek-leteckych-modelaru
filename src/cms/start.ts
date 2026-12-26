@@ -5,7 +5,7 @@ okno.CMS_MANUAL_INIT = true;
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
-    await Promise.all([import('./misto'), import('./fotky'), import('./nahled')]);
+    await Promise.all([import('./poloha'), import('./misto'), import('./fotky'), import('./nahled')]);
     okno.CMS.init();
   } catch (e) {
     console.error(e);
