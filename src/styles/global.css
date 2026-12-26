@@ -135,10 +135,25 @@ h1, h2, h3, h4, p, li, dd, dt, a { overflow-wrap: break-word; }
 @keyframes vt-in { from { opacity: 0; transform: translateY(18px); } }
 .site-header { view-transition-name: hlavicka; }
 
+/* Kolečko načítání: třídu .nacita má obal fotky už v HTML, po načtení ji sundá skript v hlavičce Layout.astro.
+   Objeví se až po chvilce, ať u fotek z mezipaměti neproblikne. Barvy jsou pro tmavé pozadí, na světlém se přepíšou. */
+.js .nacita { position: relative; }
+.js .nacita img { opacity: 0; }
+.js .nacita::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; margin: auto; width: 36px; height: 36px; border-radius: 50%;
+  border: 3px solid var(--kolecko-draha, rgba(242, 244, 238, .28)); border-top-color: var(--kolecko, var(--yellow)); pointer-events: none;
+  animation: kolecko .8s linear infinite, kolecko-nastup .2s ease .15s backwards;
+}
+@keyframes kolecko { to { transform: rotate(1turn); } }
+@keyframes kolecko-nastup { from { opacity: 0; } }
+@keyframes kolecko-klid { 50% { opacity: .35; } }
+
 /* Uživatel vypnul pohyb v systému: žádné animace ani přechody. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .js .sv { opacity: 1; transform: none; }
+  /* Kolečko se netočí, jen pomalu pohasíná, aby bylo poznat, že se něco děje. */
+  .js .nacita::before { animation: kolecko-klid 2s ease-in-out infinite !important; }
   @view-transition { navigation: none; }
 }
 /* Tlačítko „Zastavit animace“ (WCAG 2.2.2): zastaví vše, co se samo stále pohybuje. */

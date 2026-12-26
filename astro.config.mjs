@@ -61,7 +61,7 @@ function zmensitFotky() {
  * Všechny fotky z /media se na webu načítají jako WebP (o 60–80 % menší než JPG), aby web byl rychlý i na pomalém internetu.
  * Po sestavení se ke každému JPG/PNG v dist/media vytvoří:
  *   název.webp                  – max. 1600 px (zvětšení v galerii, odkazy na plnou velikost),
- *   název-400/-800/-1200.webp   – menší velikosti; <img> je dostane přes srcset a prohlížeč si vybere podle
+ *   název-400/-600/-800/-1200.webp   – menší velikosti; <img> je dostane přes srcset a prohlížeč si vybere podle
  *                                 šířky displeje (sizes v šabloně, jinak celá šířka).
  * V HTML se odkazy na /media/*.jpg|png v src, href a data-full přepíšou na .webp a prvek dostane data-ext s původní příponou;
  * <img> navíc dostane width/height, aby se místo pro obrázek vyhradilo dřív, než se stáhne.
@@ -71,7 +71,7 @@ function zmensitFotky() {
  */
 function webpObrazky() {
   const VELKY = 1600;
-  const MENSI = [400, 800, 1200];
+  const MENSI = [400, 600, 800, 1200];
   const RASTR = /\.(jpe?g|png)$/i;
   const WEBP = { quality: 78, effort: 5 };
   return {

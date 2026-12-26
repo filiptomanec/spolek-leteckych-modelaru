@@ -23,7 +23,7 @@ const href = `${odkaz(lang, '/galerie/')}#${album.id}`;
   {/* Fotky jsou druhý, myší klikací odkaz na totéž; čtečkám a klávesnici stačí tlačítko pod nimi. */}
   <a class="grid" href={href} tabindex="-1" aria-hidden="true">
     {images.slice(0, POCET).map((img) => (
-      <span class="foto"><img src={img.src} alt="" sizes="(min-width: 700px) 320px, 50vw" loading="lazy" decoding="async" /></span>
+      <span class="foto nacita"><img src={img.src} alt="" sizes="(min-width: 700px) 320px, 50vw" loading="lazy" decoding="async" /></span>
     ))}
   </a>
   <a class="btn btn--yellow btn--small" href={href}>{t.prohlednoutAlbum}: {nazev} →</a>
@@ -39,7 +39,7 @@ const href = `${odkaz(lang, '/galerie/')}#${album.id}`;
   .count { color: var(--moss); font-size: 0.8125rem; }
   .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(8px, 1.2vw, 16px); margin: 20px 0 24px; }
   .foto { display: block; overflow: hidden; border-radius: var(--r); background: var(--deep); }
-  .foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .4s var(--ease); }
+  .foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .4s var(--ease), opacity .35s; }
   .foto:hover img { transform: scale(1.04); }
   @media (min-width: 700px) { .grid { grid-template-columns: repeat(3, 1fr); } }
 </style>

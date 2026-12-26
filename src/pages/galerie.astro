@@ -44,8 +44,8 @@ const popis = (a: (typeof vse)[number]) => (pl && a.data.popis_pl) || a.data.pop
               const alt = (pl && img.alt_pl) || img.alt;
               return (
                 <li data-vic={i >= NAHLED ? '' : undefined}>
-                  <button type="button" class:list={['thumb', { video: img.video }]} data-full={img.src} data-video={img.video} data-alt={alt} aria-label={`${img.video ? t.prehratVideo : t.zvetsit}: ${alt || `${nazev(album)}, ${t.obrazek} ${i + 1}`}`}>
-                    <img src={img.src} alt={alt} sizes="(min-width: 1200px) 400px, (min-width: 700px) 33vw, 50vw" loading="lazy" decoding="async" />
+                  <button type="button" class:list={['thumb', 'nacita', { video: img.video }]} data-full={img.src} data-video={img.video} data-alt={alt} aria-label={`${img.video ? t.prehratVideo : t.zvetsit}: ${alt || `${nazev(album)}, ${t.obrazek} ${i + 1}`}`}>
+                    <img src={img.src} alt={alt} sizes="(min-width: 1081px) 240px, (min-width: 700px) 350px, 48vw" loading="lazy" decoding="async" />
                   </button>
                   {alt && <span class="cap">{alt}</span>}
                 </li>
@@ -71,8 +71,8 @@ const popis = (a: (typeof vse)[number]) => (pl && a.data.popis_pl) || a.data.pop
               const alt = (pl && img.alt_pl) || img.alt;
               return (
                 <li>
-                  <button type="button" class="thumb" data-full={img.src} data-alt={alt} aria-label={`${t.zvetsit}: ${alt || `${nazev(album)}, ${t.obrazek} ${i + 1}`}`}>
-                    <img src={img.src} alt={alt} sizes="(min-width: 700px) 360px, 100vw" loading="lazy" decoding="async" />
+                  <button type="button" class="thumb nacita" data-full={img.src} data-alt={alt} aria-label={`${t.zvetsit}: ${alt || `${nazev(album)}, ${t.obrazek} ${i + 1}`}`}>
+                    <img src={img.src} alt={alt} sizes="(min-width: 1081px) 240px, (min-width: 700px) 350px, (min-width: 500px) 48vw, 100vw" loading="lazy" decoding="async" />
                   </button>
                   {alt && <span class="cap">{alt}</span>}
                 </li>
@@ -86,8 +86,10 @@ const popis = (a: (typeof vse)[number]) => (pl && a.data.popis_pl) || a.data.pop
 
   <dialog class="lightbox" aria-label={t.nahled}>
     <figure class="lb-fig">
-      <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" />
-      <video controls playsinline preload="metadata" hidden></video>
+      <div class="lb-foto">
+        <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="" decoding="async" fetchpriority="high" />
+        <video controls playsinline preload="metadata" hidden></video>
+      </div>
       <figcaption><span class="lb-cap"></span> <span class="mono lb-n"></span></figcaption>
     </figure>
     <button type="button" class="lb-btn lb-prev" aria-label={t.predchozi}>‹</button>
@@ -128,9 +130,9 @@ const popis = (a: (typeof vse)[number]) => (pl && a.data.popis_pl) || a.data.pop
     overflow: hidden; background: #fff; cursor: zoom-in; transition: transform .25s var(--ease), box-shadow .25s;
   }
   .thumb:hover { transform: translateY(-3px); box-shadow: 0 10px 0 rgba(11, 46, 27, .18); }
-  .thumb img { width: 100%; height: auto; display: block; }
+  .thumb img { width: 100%; height: auto; display: block; transition: opacity .35s; }
   .photos .thumb { background: var(--deep); }
-  .photos .thumb img { aspect-ratio: 4 / 3; object-fit: cover; transition: transform .4s var(--ease); }
+  .photos .thumb img { aspect-ratio: 4 / 3; object-fit: cover; transition: transform .4s var(--ease), opacity .35s; }
   .photos .thumb:hover img { transform: scale(1.04); }
   /* video: trojúhelník „přehrát“ přes náhled */
   .thumb.video { position: relative; }
@@ -138,6 +140,7 @@ const popis = (a: (typeof vse)[number]) => (pl && a.data.popis_pl) || a.data.pop
     content: '▶'; position: absolute; inset: 0; margin: auto; width: 56px; height: 56px; padding-left: 4px; border-radius: 50%;
     display: grid; place-items: center; background: var(--yellow); color: var(--deep); font-size: 1.375rem; line-height: 1;
   }
+  .posters .thumb { --kolecko: var(--deep); --kolecko-draha: var(--line-light); }
   .posters .thumb img { aspect-ratio: 4 / 5; object-fit: contain; padding: 12px; }
   .cap { display: block; margin-top: 8px; font-size: 0.9375rem; color: var(--moss); }
 
@@ -153,8 +156,18 @@ const popis = (a: (typeof vse)[number]) => (pl && a.data.popis_pl) || a.data.pop
   }
   .lightbox[open] { display: grid; place-items: center; }
   .lightbox::backdrop { background: rgba(4, 23, 12, .5); }
-  .lb-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 56px 64px 16px; max-width: 100%; }
-  .lb-fig :is(img, video) { max-width: min(100%, 1600px); max-height: calc(100dvh - 140px); width: auto; height: auto; border-radius: var(--r); }
+  .lb-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 56px 64px 16px; width: 100%; }
+  /* Rám má velikost fotky (--w × --h) ještě před stažením. Než se fotka načte, je v něm rozmazaný náhled (--nahled) a kolečko. */
+  .lb-foto {
+    --okraj: 140px; position: relative; overflow: hidden; border-radius: var(--r); background: var(--deep);
+    aspect-ratio: var(--w, 4) / var(--h, 3);
+    width: min(100%, var(--w, 1600) * 1px, (100dvh - var(--okraj)) * var(--w, 4) / var(--h, 3));
+  }
+  .lb-foto::after { content: ''; position: absolute; inset: -12px; background: var(--nahled, none) center / 100% 100% no-repeat; filter: blur(8px); }
+  .lb-foto :is(img, video) { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: contain; }
+  .lb-foto img { transition: opacity .25s; }
+  .lb-foto.nacita img { transition: none; }
+  .lb-foto.nacita::before { z-index: 2; width: 52px; height: 52px; border-width: 4px; filter: drop-shadow(0 0 6px rgba(4, 23, 12, .7)); }
   .lb-fig [hidden] { display: none; }
   .lb-fig figcaption { color: #fff; text-align: center; }
   .lb-n { color: var(--mint); font-size: 0.8125rem; }
@@ -170,7 +183,7 @@ const popis = (a: (typeof vse)[number]) => (pl && a.data.popis_pl) || a.data.pop
   .lightbox :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   @media (max-width: 699px) {
     .lb-fig { padding: 64px 8px 80px; }
-    .lb-fig :is(img, video) { max-height: calc(100dvh - 190px); }
+    .lb-foto { --okraj: 190px; }
     .lb-btn { top: auto; bottom: 16px; translate: none; }
     .lb-prev { left: calc(50% - 60px); }
     .lb-next { right: calc(50% - 60px); }
@@ -194,6 +207,7 @@ const popis = (a: (typeof vse)[number]) => (pl && a.data.popis_pl) || a.data.pop
 
   // Zvětšení fotky s listováním v rámci alba (šipky, tlačítka, přejetí prstem)
   const dlg = document.querySelector<HTMLDialogElement>('.lightbox');
+  const ram = dlg?.querySelector<HTMLElement>('.lb-foto');
   const img = dlg?.querySelector('img');
   const video = dlg?.querySelector('video');
   const cap = dlg?.querySelector('.lb-cap');
@@ -210,29 +224,49 @@ const popis = (a: (typeof vse)[number]) => (pl && a.data.popis_pl) || a.data.pop
     video.load();
   };
 
+  const rozmer = (w: number, h: number) => {
+    if (!w || !h) return;
+    ram?.style.setProperty('--w', String(w));
+    ram?.style.setProperty('--h', String(h));
+  };
+
   const ukaz = (i: number) => {
-    if (!img || !video || !cap || !cislo || !prev || !next) return;
+    if (!ram || !img || !video || !cap || !cislo || !prev || !next) return;
     index = (i + sada.length) % sada.length;
     const b = sada[index];
     zastavVideo();
+    // Hned ukázat rozmazaný náhled ve správné velikosti a kolečko; to po načtení fotky sundá skript v Layout.astro.
+    const nahled = b.querySelector('img');
+    const hotovy = nahled?.complete && nahled.naturalWidth > 0;
+    if (nahled) rozmer(Number(nahled.getAttribute('width')) || nahled.naturalWidth, Number(nahled.getAttribute('height')) || nahled.naturalHeight);
+    ram.style.setProperty('--nahled', hotovy ? `url(${JSON.stringify(nahled.currentSrc)})` : 'none');
     const jeVideo = !!b.dataset.video;
+    ram.classList.toggle('nacita', !jeVideo); // přehrávač videa má vlastní kolečko
     img.hidden = jeVideo;
     video.hidden = !jeVideo;
     if (b.dataset.video) {
+      img.removeAttribute('src');
       video.poster = b.dataset.full ?? '';
       video.setAttribute('aria-label', b.dataset.alt ?? '');
       video.src = b.dataset.video;
       video.play().catch(() => {}); // když prohlížeč přehrání nepovolí, zůstane tlačítko přehrát
-    }
-    img.src = b.dataset.full ?? '';
+    } else img.src = b.dataset.full ?? '';
     img.alt = b.dataset.alt ?? '';
     cap.textContent = b.dataset.alt ?? '';
     cislo.textContent = sada.length > 1 ? `${index + 1} / ${sada.length}` : '';
     prev.hidden = next.hidden = sada.length < 2;
-    // přednačíst sousední fotku
-    const dalsi = sada[(index + 1) % sada.length]?.dataset.full;
-    if (dalsi) new Image().src = dalsi;
   };
+
+  // Sousední fotky se přednačtou až po té zobrazené, ať jí neberou rychlost.
+  img?.addEventListener('load', () => {
+    if (!sada.length) return;
+    rozmer(img.naturalWidth, img.naturalHeight);
+    for (const o of [1, -1]) {
+      const soused = sada[(index + o + sada.length) % sada.length].dataset.full;
+      if (soused && sada.length > 1) new Image().src = soused;
+    }
+  });
+  video?.addEventListener('loadedmetadata', () => rozmer(video.videoWidth, video.videoHeight));
 
   document.querySelectorAll<HTMLButtonElement>('.thumb').forEach((b) =>
     b.addEventListener('click', () => {
@@ -240,6 +274,7 @@ const popis = (a: (typeof vse)[number]) => (pl && a.data.popis_pl) || a.data.pop
       sada = [...(b.closest('.album')?.querySelectorAll<HTMLButtonElement>('.thumb') ?? [b])];
       ukaz(sada.indexOf(b));
       dlg.showModal();
+      if (video?.hidden) next?.focus(); // jinak fokus dostane skryté video a šipky na klávesnici nelistují
     }),
   );
   prev?.addEventListener('click', () => ukaz(index - 1));
