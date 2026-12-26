@@ -1,7 +1,7 @@
 # Spolek leteckých modelářů – web
 
 Statický web (Astro) pro spolekleteckychmodelaru.cz podle návrhu **E · Dráha 50 × 252** (vybrali ho členové 16. 12. 2026; písma Barlow, Barlow Condensed a JetBrains Mono).
-Obsah je v Markdownu a JSON, členové ho upravují přes **/admin** (Decap CMS, přihlášení e-mailem přes DecapBridge → commit do GitHubu → Vercel web znovu nasadí). Velké fotky se zmenšují při buildu (`astro.config.mjs`).
+Obsah je v Markdownu a JSON, členové ho upravují přes **/admin** (Decap CMS, přihlášení e-mailem přes DecapBridge → commit do GitHubu → Vercel web znovu nasadí). Velké fotky se zmenšují při buildu (`astro.config.mjs`); hotové se ukládají do `node_modules/.cache/fotky`, takže se při dalším nasazení převádějí jen nové.
 
 ## Kde je co
 
@@ -38,7 +38,7 @@ Logo je v `src/components/Logo.astro` a `public/favicon.svg`. Po změně loga p�
 
 ## Před spuštěním naostro
 
-1. ✓ Repozitář `filiptomanec/spolek-leteckych-modelaru` (soukromý) napojený na Vercel – push do `main` = nasazení.
+1. ✓ Repozitář `filiptomanec/spolek-leteckych-modelaru` (veřejný – u soukromého Vercel na tarifu Hobby blokuje úpravy ostatních členů) napojený na Vercel – push do `main` = nasazení.
 2. ✓ DecapBridge (PKCE) – web založen, `backend` v configu. Členy zvát v DecapBridge → Manage collaborators.
 3. ✓ Doména spolekleteckychmodelaru.cz (registrace i DNS u WEDOSu: A 216.198.79.1 a 64.29.17.1, www CNAME na Vercel) připojená ve Vercelu, www přesměrovává na hlavní adresu. V DecapBridge je potřeba mít novou adresu webu.
 4. Jednou denně přestavět web, aby se proběhlé akce přesunuly mezi „Proběhlé“ (prohlížeč je skrývá i bez toho).

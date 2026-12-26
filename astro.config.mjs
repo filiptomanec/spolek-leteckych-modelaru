@@ -1,6 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join, extname, relative, sep } from 'node:path';
 import sharp from 'sharp';
@@ -8,14 +8,19 @@ import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
 import { readFileSync } from 'node:fs';
 import { bezpecnyMarkdown, jeHttpsOdkaz } from './src/lib/bezpecnost.mjs';
+import { mezipamet } from './src/lib/mezipamet.mjs';
 
 /**
  * Fotky nahrané členy přes správu webu (public/media/uploads) bývají přímo z telefonu (5–10 MB).
  * Po sestavení je ve výstupu zmenšíme na max. 2000 px a znovu zkomprimujeme. Název a formát
  * souboru zůstávají, takže odkazy v textech platí dál. Originály v repozitáři se nemění.
+ * Hotové fotky se berou z mezipaměti (src/lib/mezipamet.mjs), převádějí se jen nové.
  */
 function zmensitFotky() {
   const MAX = 2000;
+  const PNG = { compressionLevel: 9, palette: true };
+  const WEBP = { quality: 82 };
+  const JPEG = { quality: 82, mozjpeg: true };
   return {
     name: 'zmensit-fotky',
     hooks: {
@@ -23,19 +28,21 @@ function zmensitFotky() {
         const slozka = join(fileURLToPath(dir), 'media', 'uploads');
         let soubory = [];
         try { soubory = await readdir(slozka); } catch { return; }
+        const cache = mezipamet('zmensene', { MAX, PNG, WEBP, JPEG });
         for (const nazev of soubory) {
           const ext = extname(nazev).toLowerCase();
           if (!['.jpg', '.jpeg', '.png', '.webp'].includes(ext)) continue;
           const cesta = join(slozka, nazev);
-          const pred = (await stat(cesta)).size;
           try {
-            const obr = sharp(cesta, { failOn: 'none' }).rotate();
+            const vstup = await readFile(cesta);
+            const pred = vstup.length;
+            const obr = sharp(vstup, { failOn: 'none' }).rotate();
             const { width = 0, height = 0 } = await obr.metadata();
             if (Math.max(width, height) <= MAX && pred < 600_000) continue;
-            const zmenseny = obr.resize(MAX, MAX, { fit: 'inside', withoutEnlargement: true });
-            const data = await (ext === '.png' ? zmenseny.png({ compressionLevel: 9, palette: true })
-              : ext === '.webp' ? zmenseny.webp({ quality: 82 })
-              : zmenseny.jpeg({ quality: 82, mozjpeg: true })).toBuffer();
+            const data = await cache.ziskat(vstup, ext, () => {
+              const zmenseny = obr.resize(MAX, MAX, { fit: 'inside', withoutEnlargement: true });
+              return (ext === '.png' ? zmenseny.png(PNG) : ext === '.webp' ? zmenseny.webp(WEBP) : zmenseny.jpeg(JPEG)).toBuffer();
+            });
             if (data.length < pred) {
               await writeFile(cesta, data);
               logger.info(`${nazev}: ${Math.round(pred / 1024)} kB → ${Math.round(data.length / 1024)} kB`);
@@ -44,6 +51,7 @@ function zmensitFotky() {
             logger.warn(`${nazev}: nepodařilo se zmenšit (${e instanceof Error ? e.message : e})`);
           }
         }
+        logger.info(`Zmenšení: ${await cache.uklidit()}`);
       },
     },
   };
@@ -59,11 +67,13 @@ function zmensitFotky() {
  * <img> navíc dostane width/height, aby se místo pro obrázek vyhradilo dřív, než se stáhne.
  * Originály zůstávají vedle: sdílení na sociálních sítích (og:image) a JSON-LD je dál používají, a skript v Layout.astro
  * na ně přepne prohlížeče bez WebP (Safari 13 a starší). Nové fotky nahrané přes správu webu se převedou samy.
+ * Už převedené fotky se berou z mezipaměti (src/lib/mezipamet.mjs).
  */
 function webpObrazky() {
   const VELKY = 1600;
   const MENSI = [400, 800, 1200];
   const RASTR = /\.(jpe?g|png)$/i;
+  const WEBP = { quality: 78, effort: 5 };
   return {
     name: 'webp-obrazky',
     hooks: {
@@ -82,17 +92,21 @@ function webpObrazky() {
         };
         // 1) Převod fotek
         let pred = 0, po = 0, pocet = 0;
+        const cache = mezipamet('webp', WEBP);
         const rozmery = new Map(); // /media/…/nazev → [šířka, výška] velké WebP (pro width/height v <img>, ať stránka neposkakuje)
         for (const cesta of (await projit(join(koren, 'media'))).filter((c) => RASTR.test(c))) {
           const zaklad = cesta.replace(RASTR, '');
           try {
-            const vstup = await sharp(cesta, { failOn: 'none' }).rotate().toBuffer();
+            const original = await readFile(cesta);
+            let otoceny; // správně natočená fotka, připraví se jen když je co převádět
             for (const [max, cil] of [[VELKY, `${zaklad}.webp`], ...MENSI.map((m) => [m, `${zaklad}-${m}.webp`])]) {
-              const data = await sharp(vstup).resize(max, max, { fit: 'inside', withoutEnlargement: true })
-                .webp({ quality: 78, effort: 5 }).toBuffer();
+              const data = await cache.ziskat(original, `${max}`, async () => {
+                otoceny ??= await sharp(original, { failOn: 'none' }).rotate().toBuffer();
+                return sharp(otoceny).resize(max, max, { fit: 'inside', withoutEnlargement: true }).webp(WEBP).toBuffer();
+              });
               await writeFile(cil, data);
               if (max === VELKY) {
-                pred += (await stat(cesta)).size; po += data.length; pocet++;
+                pred += original.length; po += data.length; pocet++;
                 const { width, height } = await sharp(data).metadata();
                 rozmery.set('/' + relative(koren, zaklad).split(sep).join('/'), [width, height]);
               }
@@ -101,7 +115,7 @@ function webpObrazky() {
             logger.warn(`${cesta}: WebP se nepodařilo vytvořit (${e instanceof Error ? e.message : e})`);
           }
         }
-        logger.info(`WebP: ${pocet} fotek, ${Math.round(pred / 1024)} kB → ${Math.round(po / 1024)} kB`);
+        logger.info(`WebP: ${pocet} fotek, ${Math.round(pred / 1024)} kB → ${Math.round(po / 1024)} kB (velikosti: ${await cache.uklidit()})`);
         // 2) Přepis odkazů v HTML (mimo správu webu /admin)
         const odkaz = /(\s(?:src|href|data-full)=")(\/media\/[^"]+?)\.(jpe?g|png)"/gi;
         let prepsano = 0;
