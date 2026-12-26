@@ -1,4 +1,5 @@
-// Tlačítko „Nahrát víc fotek najednou“ u fotek alba. Zapíná se v public/admin/config.yml volbou hromadne_nahrani: true.
+// Seznam fotek alba: malý náhled u každé fotky bez rozkliknutí a tlačítko „Nahrát víc fotek najednou“.
+// Náhledy má každý seznam, jehož první pole je obrázek; tlačítko se zapíná v public/admin/config.yml volbou hromadne_nahrani: true.
 // Rozšiřuje vestavěný seznam Decapu, takže řazení, popisky, mazání i ukládání fungují beze změny; ostatních seznamů se netýká.
 declare const CMS: any, h: any;
 
@@ -54,12 +55,15 @@ async function zmensit(soubor: File, nazev: string): Promise<File> {
 const slug = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'album';
 
+/** Zmenšenina, kterou k fotce vytváří sestavení webu (webpObrazky v astro.config.mjs), ať se kvůli náhledům nestahují velké fotky. */
+const zmensenina = (src: string) => src.replace(/^(\/media\/.+)\.(?:jpe?g|png)$/i, '$1-400.webp');
+
 const Seznam = CMS.getWidget('list').control;
 
 class SeznamFotek extends Seznam {
   constructor(props: any) {
     super(props);
-    this.state = { ...this.state, nahrava: null, zprava: '' };
+    this.state = { ...this.state, nahrava: null, zprava: '', bezZmenseniny: {} };
     // Dokud se fotky nahrávají, album nejde uložit – chyběly by v něm.
     const puvodni = this.validateSize;
     this.validateSize = () => (this.state.nahrava
@@ -113,6 +117,25 @@ class SeznamFotek extends Seznam {
       this.props.onChange(this.props.value.concat(nove.map((src) => polozka.set('src', src))));
     }
   };
+
+  /** Popisek sbalené položky: náhled a název souboru místo celé cesty. */
+  objectLabel(polozka: any) {
+    const popisek = super.objectLabel(polozka);
+    const pole = this.props.field.get('fields')?.first();
+    const src = pole?.get('widget') === 'image' ? polozka?.get?.(pole.get('name')) : null;
+    if (typeof src !== 'string' || !src) return popisek;
+    // Právě nahraná fotka na webu ještě není, proto se vezme přímo ze správy webu.
+    const adresa = this.state.bezZmenseniny[src] ? String(this.props.getAsset(src, pole) ?? '') : zmensenina(src);
+    return h('div', { style: { display: 'flex', alignItems: 'center', gap: '12px' } },
+      h('img', {
+        src: adresa, alt: '', loading: 'lazy', draggable: false,
+        style: { flex: 'none', width: '80px', height: '60px', objectFit: 'contain', background: '#fff', borderRadius: '3px' },
+        onError: () => {
+          if (!this.state.bezZmenseniny[src]) this.setState((s: any) => ({ bezZmenseniny: { ...s.bezZmenseniny, [src]: true } }));
+        },
+      }),
+      h('span', { style: { minWidth: 0, overflowWrap: 'anywhere' } }, src.split('/').pop()));
+  }
 
   render() {
     const seznam = super.render();
