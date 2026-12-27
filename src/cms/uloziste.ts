@@ -3,10 +3,10 @@
 import { prvek, pridatDoPanelu, pridatStyly } from './panel';
 
 /**
- * Kolik fotek web bezpečně zvládne. Když se ztratí mezipaměť, převádí Vercel všechny fotky znovu (naměřeno 0,8–0,9 s na novou fotku)
- * a sestavení delší než 45 minut zruší; asi 5 minut je rezerva na stažení repozitáře a nasazení. Po přesunu fotek do jiného úložiště tenhle limit odpadne.
+ * Kolik fotek web bezpečně zvládne. Když se ztratí mezipaměť, převádí Vercel všechny fotky znovu (naměřeno 0,5–0,6 s na novou fotku)
+ * a sestavení delší než 45 minut zruší; 10 minut je rezerva na stažení repozitáře a nasazení. Po přesunu fotek do jiného úložiště tenhle limit odpadne.
  */
-const MAX_FOTEK = 2800;
+const MAX_FOTEK = 3700;
 /** Doporučené maximum GitHubu: https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits */
 const MAX_GITHUB = 10 * 1024 ** 3;
 const REPOZITAR = 'https://api.github.com/repos/filiptomanec/spolek-leteckych-modelaru';

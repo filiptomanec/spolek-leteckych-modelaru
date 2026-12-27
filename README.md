@@ -54,7 +54,7 @@ Logo je v `src/components/Logo.astro` a `public/favicon.svg`. Po změně loga p�
 
 ### Fotky v úložišti Cloudflare R2
 
-Dnes jsou fotky přímo v repozitáři, zmenšené na 2000 px. Originály se neukládají a při asi 2 800 fotkách hrozí, že se web nestihne nasadit (limit Vercelu je 45 minut na sestavení).
+Dnes jsou fotky přímo v repozitáři, zmenšené na 2000 px. Originály se neukládají a při asi 3 700 fotkách hrozí, že se web nestihne nasadit (limit Vercelu je 45 minut na sestavení).
 
 Cíl: originály i zmenšeniny v R2, galerie se načítá odtud a u fotky je tlačítko „Stáhnout originál“. V repozitáři zůstane jen seznam fotek.
 
