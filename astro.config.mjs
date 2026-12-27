@@ -8,7 +8,7 @@ import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
 import { readFileSync } from 'node:fs';
 import { bezpecnyMarkdown, jeHttpsOdkaz } from './src/lib/bezpecnost.mjs';
-import { mezipamet } from './src/lib/mezipamet.mjs';
+import { mezipamet, soubezne } from './src/lib/mezipamet.mjs';
 
 /**
  * Fotky nahrané členy přes správu webu (public/media/uploads) bývají přímo z telefonu (5–10 MB).
@@ -29,16 +29,16 @@ function zmensitFotky() {
         let soubory = [];
         try { soubory = await readdir(slozka); } catch { return; }
         const cache = mezipamet('zmensene', { MAX, PNG, WEBP, JPEG });
-        for (const nazev of soubory) {
+        await soubezne(soubory, async (nazev) => {
           const ext = extname(nazev).toLowerCase();
-          if (!['.jpg', '.jpeg', '.png', '.webp'].includes(ext)) continue;
+          if (!['.jpg', '.jpeg', '.png', '.webp'].includes(ext)) return;
           const cesta = join(slozka, nazev);
           try {
             const vstup = await readFile(cesta);
             const pred = vstup.length;
             const obr = sharp(vstup, { failOn: 'none' }).rotate();
             const { width = 0, height = 0 } = await obr.metadata();
-            if (Math.max(width, height) <= MAX && pred < 600_000) continue;
+            if (Math.max(width, height) <= MAX && pred < 600_000) return;
             const data = await cache.ziskat(vstup, ext, () => {
               const zmenseny = obr.resize(MAX, MAX, { fit: 'inside', withoutEnlargement: true });
               return (ext === '.png' ? zmenseny.png(PNG) : ext === '.webp' ? zmenseny.webp(WEBP) : zmenseny.jpeg(JPEG)).toBuffer();
@@ -50,7 +50,7 @@ function zmensitFotky() {
           } catch (e) {
             logger.warn(`${nazev}: nepodařilo se zmenšit (${e instanceof Error ? e.message : e})`);
           }
-        }
+        });
         logger.info(`Zmenšení: ${await cache.uklidit()}`);
       },
     },
@@ -94,7 +94,7 @@ function webpObrazky() {
         let pred = 0, po = 0, pocet = 0;
         const cache = mezipamet('webp', WEBP);
         const rozmery = new Map(); // /media/…/nazev → [šířka, výška] velké WebP (pro width/height v <img>, ať stránka neposkakuje)
-        for (const cesta of (await projit(join(koren, 'media'))).filter((c) => RASTR.test(c))) {
+        await soubezne((await projit(join(koren, 'media'))).filter((c) => RASTR.test(c)), async (cesta) => {
           const zaklad = cesta.replace(RASTR, '');
           try {
             const original = await readFile(cesta);
@@ -114,7 +114,7 @@ function webpObrazky() {
           } catch (e) {
             logger.warn(`${cesta}: WebP se nepodařilo vytvořit (${e instanceof Error ? e.message : e})`);
           }
-        }
+        });
         logger.info(`WebP: ${pocet} fotek, ${Math.round(pred / 1024)} kB → ${Math.round(po / 1024)} kB (velikosti: ${await cache.uklidit()})`);
         // 2) Přepis odkazů v HTML (mimo správu webu /admin)
         const odkaz = /(\s(?:src|href|data-full)=")(\/media\/[^"]+?)\.(jpe?g|png)"/gi;

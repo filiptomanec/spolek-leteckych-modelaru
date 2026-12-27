@@ -1,8 +1,20 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+
+/**
+ * Zpracuje položky souběžně, nejvýš tolik najednou, kolik má počítač jader (Vercel 2).
+ * Jeden převod vytíží jedno jádro, takže víc naráz by nic nezrychlilo, jen zabralo paměť.
+ */
+export async function soubezne(polozky, zpracovat) {
+  const fronta = polozky[Symbol.iterator]();
+  await Promise.all(Array.from({ length: availableParallelism() }, async () => {
+    for (const p of fronta) await zpracovat(p);
+  }));
+}
 
 /**
  * Mezipaměť hotových fotek, aby se při každém nasazení nepřeváděly všechny znovu.
@@ -26,11 +38,11 @@ export function mezipamet(nazev, nastaveni) {
         return data;
       } catch { /* ještě není uložený */ }
       const data = await prevod();
-      nove++;
+      const poradi = ++nove;
       try {
         await mkdir(slozka, { recursive: true });
-        // Zápis přes dočasný soubor: přerušené sestavení nenechá v mezipaměti půlku fotky.
-        const docasny = join(slozka, `${klic}.tmp`);
+        // Zápis přes dočasný soubor: přerušené sestavení nenechá v mezipaměti půlku fotky. Číslo v názvu odliší dvě stejné fotky převáděné naráz.
+        const docasny = join(slozka, `${klic}.${poradi}.tmp`);
         await writeFile(docasny, data);
         await rename(docasny, join(slozka, klic));
       } catch { /* bez mezipaměti se web sestaví taky, jen pomaleji */ }
