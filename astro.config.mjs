@@ -95,18 +95,16 @@ function webpObrazky() {
         };
         // 1) Převod fotek
         let pred = 0, po = 0, pocet = 0;
-        const cache = mezipamet('webp', WEBP);
+        const cache = mezipamet('webp', { ...WEBP, postup: 'přímo z originálu' }); // při změně postupu převodu změň i text, ať se fotky převedou znovu
         const rozmery = new Map(); // /media/…/nazev → [šířka, výška] velké WebP (pro width/height v <img>, ať stránka neposkakuje)
         await soubezne((await projit(join(koren, 'media'))).filter((c) => RASTR.test(c)), async (cesta) => {
           const zaklad = cesta.replace(RASTR, '');
           try {
             const original = await readFile(cesta);
-            let otoceny; // správně natočená fotka, připraví se jen když je co převádět
             for (const [max, cil] of [[VELKY, `${zaklad}.webp`], ...MENSI.map((m) => [m, `${zaklad}-${m}.webp`])]) {
-              const data = await cache.ziskat(original, `${max}`, async () => {
-                otoceny ??= await sharp(original, { failOn: 'none' }).rotate().toBuffer();
-                return sharp(otoceny).resize(max, max, { fit: 'inside', withoutEnlargement: true }).webp(WEBP).toBuffer();
-              });
+              // Každá velikost přímo z originálu: uložit si mezitím natočenou kopii by fotku zbytečně zkomprimovalo o jednou víc.
+              const data = await cache.ziskat(original, `${max}`, () => sharp(original, { failOn: 'none' }).rotate()
+                .resize(max, max, { fit: 'inside', withoutEnlargement: true }).webp(WEBP).toBuffer());
               await writeFile(cil, data);
               if (max === VELKY) {
                 pred += original.length; po += data.length; pocet++;

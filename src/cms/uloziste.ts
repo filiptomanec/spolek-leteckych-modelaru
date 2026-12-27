@@ -80,7 +80,7 @@ function okno(data: Data) {
   const d = prvek('dialog', 'ul-okno', formular,
     prvek('h2', '', 'Úložiště fotek'),
     prvek('h3', '', 'Počet fotek'), ...ukazatel('Počet fotek', data.fotek, MAX_FOTEK, popisFotek),
-    prvek('p', '', 'Tady nejde o místo, ale o čas: s víc fotkami by se web nemusel stihnout nasadit. Než se limit naplní, je potřeba přesunout fotky do jiného úložiště.'),
+    prvek('p', '', 'Při nasazení webu se každá fotka převádí do několika menších velikostí, aby se stránky rychle načítaly. Proto tady nejde o místo, ale o čas: s víc fotkami by se web nemusel stihnout nasadit. Než se limit naplní, je potřeba přesunout fotky do jiného úložiště.'),
     prvek('h3', '', 'Místo na GitHubu'), github,
     prvek('p', '', 'Počítají se i dříve smazané fotky, GitHub uchovává celou historii.'),
     prvek('h3', '', 'Co zabírá místo'), seznam,
