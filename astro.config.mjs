@@ -14,10 +14,13 @@ import { mezipamet, soubezne } from './src/lib/mezipamet.mjs';
  * Fotky nahrané členy přes správu webu (public/media/uploads) bývají přímo z telefonu (5–10 MB).
  * Po sestavení je ve výstupu zmenšíme na max. 2000 px a znovu zkomprimujeme. Název a formát
  * souboru zůstávají, takže odkazy v textech platí dál. Originály v repozitáři se nemění.
+ * Fotky, které zmenšil už prohlížeč při nahrání (src/cms/fotky.ts), se nechávají být: další komprese by jen ubrala kvalitu a čas.
  * Hotové fotky se berou z mezipaměti (src/lib/mezipamet.mjs), převádějí se jen nové.
  */
 function zmensitFotky() {
   const MAX = 2000;
+  /** Do kolika bajtů se nechá být soubor, který rozměrem nepřesahuje MAX. JPG z prohlížeče mívají do 1,5 MB. */
+  const STACI = { '.jpg': 2_500_000, '.jpeg': 2_500_000, '.png': 600_000, '.webp': 600_000 };
   const PNG = { compressionLevel: 9, palette: true };
   const WEBP = { quality: 82 };
   const JPEG = { quality: 82, mozjpeg: true };
@@ -31,14 +34,14 @@ function zmensitFotky() {
         const cache = mezipamet('zmensene', { MAX, PNG, WEBP, JPEG });
         await soubezne(soubory, async (nazev) => {
           const ext = extname(nazev).toLowerCase();
-          if (!['.jpg', '.jpeg', '.png', '.webp'].includes(ext)) return;
+          if (!(ext in STACI)) return;
           const cesta = join(slozka, nazev);
           try {
             const vstup = await readFile(cesta);
             const pred = vstup.length;
             const obr = sharp(vstup, { failOn: 'none' }).rotate();
             const { width = 0, height = 0 } = await obr.metadata();
-            if (Math.max(width, height) <= MAX && pred < 600_000) return;
+            if (Math.max(width, height) <= MAX && pred < STACI[ext]) return;
             const data = await cache.ziskat(vstup, ext, () => {
               const zmenseny = obr.resize(MAX, MAX, { fit: 'inside', withoutEnlargement: true });
               return (ext === '.png' ? zmenseny.png(PNG) : ext === '.webp' ? zmenseny.webp(WEBP) : zmenseny.jpeg(JPEG)).toBuffer();
