@@ -49,32 +49,7 @@ const [h1a, h1b, h1c] = t.heroH1;
         <div class="dim-h-label">50 m</div>
         <!-- 3D scéna: kreslí ji src/scripts/uvod.js. V čase 0 vypadá stejně jako HTML plánek výše,
              který zůstává pro verzi bez JS a pro omezený pohyb. -->
-        <svg class="scene" viewBox="0 0 340 800" aria-hidden="true" focusable="false" data-scene>
-          <defs>
-            <pattern id="uv-hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="9" fill="#F2F4EE" fill-opacity=".1" /></pattern>
-            <linearGradient id="uv-col" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFD60A" stop-opacity="0" /><stop offset=".18" stop-color="#FFD60A" stop-opacity=".13" /><stop offset=".75" stop-color="#FFD60A" stop-opacity=".07" /><stop offset="1" stop-color="#FFD60A" stop-opacity="0" /></linearGradient>
-            <radialGradient id="uv-heat"><stop offset="0" stop-color="#FFD60A" stop-opacity=".22" /><stop offset="1" stop-color="#FFD60A" stop-opacity="0" /></radialGradient>
-            <filter id="uv-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" /></filter>
-            <filter id="uv-blur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6" /></filter>
-            <linearGradient id="uv-fv" x1="0" y1="0" x2="0" y2="1"><stop data-k="fv0" offset="0" stop-color="#fff" /><stop data-k="fva" offset="0" stop-color="#fff" /><stop data-k="fvb" offset="1" stop-color="#fff" /><stop data-k="fv1" offset="1" stop-color="#fff" /></linearGradient>
-            <linearGradient id="uv-fh" x1="0" y1="0" x2="1" y2="0"><stop data-k="fh0" offset="0" stop-color="#fff" /><stop data-k="fhc" offset="0" stop-color="#fff" /><stop data-k="fhd" offset="1" stop-color="#fff" /><stop data-k="fh1" offset="1" stop-color="#fff" /></linearGradient>
-            <mask id="uv-mv" maskUnits="userSpaceOnUse" x="0" y="0" width="340" height="800"><rect width="340" height="800" fill="url(#uv-fv)" /></mask>
-            <mask id="uv-mh" maskUnits="userSpaceOnUse" x="0" y="0" width="340" height="800"><rect width="340" height="800" fill="url(#uv-fh)" /></mask>
-          </defs>
-          <g mask="url(#uv-mv)"><g mask="url(#uv-mh)">
-            <g data-k="gnd"></g>
-            <g data-k="txt"></g>
-            <g data-k="th1"><path data-k="field" fill="#04170C" fill-opacity=".3" filter="url(#uv-soft)" /><path data-k="heat" fill="url(#uv-heat)" /></g>
-            <path data-k="sh" fill="#04170C" filter="url(#uv-blur)" />
-            <g data-k="th2"><path data-k="col" fill="url(#uv-col)" /><path data-k="sink" fill="none" stroke="#BFD3C4" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity=".55" /></g>
-            <g data-k="obj"></g>
-            <g data-k="cl"></g>
-            <path data-k="rise" fill="none" stroke="#FFD60A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-            <path data-k="wind" fill="none" stroke="#F2F4EE" stroke-width="1.1" stroke-linecap="round" stroke-opacity=".38" />
-            <g data-k="trail" fill="none" stroke="#FFD60A" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></g>
-            <g data-k="pl" stroke-width=".6" stroke-linejoin="round"></g>
-          </g></g>
-        </svg>
+        <canvas class="scene" aria-hidden="true" data-scene></canvas>
       </div>
       <figcaption>
         <span><i class="k-stand"></i>{t.stojanka}</span>
@@ -123,7 +98,7 @@ const [h1a, h1b, h1c] = t.heroH1;
   .faze[hidden] { display: none; }
   .faze button {
     display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 8px 0 4px; border: 0; background: none;
-    color: var(--mint); font: inherit; letter-spacing: inherit; text-transform: inherit; opacity: .62; cursor: pointer;
+    color: var(--mint); font: inherit; letter-spacing: inherit; text-transform: inherit; opacity: .82; cursor: pointer;
     transition: opacity .3s, color .3s;
   }
   .faze button:hover, .faze button.on { opacity: 1; color: var(--paper); }
@@ -131,7 +106,7 @@ const [h1a, h1b, h1c] = t.heroH1;
   .faze i { position: relative; display: block; width: 14px; height: 2px; background: rgba(191, 211, 196, .4); overflow: hidden; }
   .faze b { position: absolute; inset: 0; background: var(--yellow); transform: scaleX(0); transform-origin: 0 50%; }
   /* 3D scéna: zapne ji skript, pak nahradí HTML plánek (ten zůstane v DOM kvůli rozměrům). */
-  .scene { display: none; left: 0; top: 0; width: 340px; height: 800px; overflow: hidden; }
+  .scene { display: none; left: 0; top: 0; width: 340px; height: 800px; pointer-events: none; }
   .area.is-3d > .scene { display: block; }
   .area.is-3d > :not(.scene) { visibility: hidden; }
   .plan { flex: 1 1 340px; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 22px; animation-delay: .3s; }
@@ -145,7 +120,7 @@ const [h1a, h1b, h1c] = t.heroH1;
     font-family: var(--cond); font-weight: 800; font-size: 20px; line-height: 1;
     background: repeating-linear-gradient(45deg, rgba(242, 244, 238, .1) 0 3px, transparent 3px 9px);
   }
-  .park sub { font-size: 11px; margin-left: 1px; vertical-align: -4px; }
+  .park sub { position: relative; top: 4px; font-size: 11px; vertical-align: baseline; }
   .p1 { top: 207px; height: 194px; }
   .p2 { top: 534px; height: 262px; width: 32px; }
   .mast { left: 124px; top: 128px; width: 3px; height: 52px; background: var(--paper); }
@@ -162,7 +137,7 @@ const [h1a, h1b, h1c] = t.heroH1;
   }
   .net { position: absolute; left: 0; top: 10px; width: 28px; height: 400px; border: 1.5px dotted var(--red); }
   .stand { position: absolute; left: 3px; top: 14px; width: 19px; height: 386px; border: 2px dashed var(--yellow); background: rgba(255, 214, 10, .16); }
-  .thr { position: absolute; left: 36px; right: 8px; height: 28px; background: repeating-linear-gradient(90deg, var(--paper) 0 7px, transparent 7px 14px); }
+  .thr { position: absolute; left: 36px; right: 14px; height: 28px; background: repeating-linear-gradient(90deg, var(--paper) 0 7px, transparent 7px 14px); }
   .thr.top { top: 8px; }
   .thr.bottom { bottom: 8px; }
   .center {
@@ -172,7 +147,7 @@ const [h1a, h1b, h1c] = t.heroH1;
   .dim-v { left: 274px; top: 20px; height: 502px; width: 14px; border: solid var(--mint); border-width: 2px 0; }
   .dim-v div { position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: var(--mint); }
   .dim-v-label {
-    left: 296px; top: 20px; height: 502px; display: flex; align-items: center; writing-mode: vertical-rl;
+    left: 296px; top: 20px; height: 502px; display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl;
     font-family: var(--mono); font-size: 15px; letter-spacing: .1em;
   }
   .dim-h { left: 150px; top: 534px; width: 106px; height: 12px; border: solid var(--mint); border-width: 0 2px; }
@@ -186,6 +161,10 @@ const [h1a, h1b, h1c] = t.heroH1;
   .k-park { width: 12px; height: 12px; border: 2px solid var(--paper); }
   .k-crowd { width: 16px; height: 5px; background: repeating-linear-gradient(90deg, var(--mint) 0 4px, transparent 4px 6px); }
   .k-sock { width: 16px; height: 10px; background: repeating-linear-gradient(90deg, var(--red) 0 4px, var(--paper) 4px 8px); }
+
+  /* Tisk a vynucené barvy: plátno má světlé čáry, potřebuje tmavý podklad. */
+  @media print { .scene { display: none !important; } .area.is-3d > :not(.scene) { visibility: visible !important; } .area { background: #0F3D24; print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+  @media (forced-colors: active) { .area, .scene { forced-color-adjust: none; background: #0F3D24; } }
 
   @keyframes sock { 0%, 100% { transform: rotate(-7deg) scaleX(.94); } 50% { transform: rotate(8deg) scaleX(1.04); } }
   @media (max-width: 68.75em) { .area { zoom: .8; } }
