@@ -11,6 +11,8 @@ const S = 1000;
 /** Dřív Vercel web nasadit nestihne; do té doby může GitHub ještě vracet stav předchozí změny. */
 const PRVNI_KONTROLA = 25 * S;
 const DALSI_KONTROLA = 15 * S;
+/** Jak dlouho může po ohlášeném úspěchu trvat, než novou verzi začne vracet i web. */
+const PREPNUTI = 3 * 60 * S;
 /** Když se převádějí všechny fotky znovu, trvá nasazení několik minut; delší čekání už je podezřelé. */
 const DLOUHO = 10 * 60 * S;
 
@@ -68,7 +70,10 @@ async function zjistit() {
   zjisteno = Date.now();
   const posledniUlozeni = ulozeno;
   try {
-    const r = await fetch(ADRESA, { cache: 'no-store' });
+    const [r, web] = await Promise.all([
+      fetch(ADRESA, { cache: 'no-store' }),
+      fetch('/admin/uloziste.json', { cache: 'no-store' }).then((o) => o.json()).catch(() => ({})),
+    ]);
     if (posledniUlozeni !== ulozeno) return; // mezitím se uložila další změna, ta má vlastní kontrolu
     if (!r.ok) {
       const obnoveni = Number(r.headers.get('x-ratelimit-reset')) * S;
@@ -76,13 +81,16 @@ async function zjistit() {
       vykreslit({ druh: 'neznamo', nadpis: 'Stav nasazení teď nejde zjistit', popis: vycerpano ? `Zkusí se to znovu v ${new Date(obnoveni).toLocaleTimeString('cs-CZ', { timeStyle: 'short' })}.` : 'Za chvíli se to zkusí znovu.' });
       return naplanovat(vycerpano ? obnoveni - Date.now() + 5 * S : 60 * S);
     }
-    const { statuses = [] } = await r.json();
+    const { sha, statuses = [] } = await r.json();
     const vercel = statuses.find((s: any) => String(s.context).startsWith('Vercel'));
-    if (vercel?.state === 'success') {
+    // Rozhoduje verze, kterou web opravdu má: Vercel ke stejné změně zapisuje i stav náhledů z vývojových větví.
+    const naWebu = !!web.verze && web.verze === sha;
+    const prepinaSe = vercel?.state === 'success' && !!web.verze && !naWebu && Date.now() - Date.parse(vercel.updated_at) < PREPNUTI;
+    if (naWebu || (vercel?.state === 'success' && !prepinaSe)) {
       beziOd = 0;
-      return vykreslit({ druh: 'hotovo', nadpis: 'Nasazeno na web', popis: `Poslední změna ${cas(vercel.updated_at)}` });
+      return vykreslit({ druh: 'hotovo', nadpis: 'Nasazeno na web', popis: `Poslední změna ${cas(naWebu ? web.cas : vercel.updated_at)}` });
     }
-    if (vercel && vercel.state !== 'pending') {
+    if (vercel && !prepinaSe && vercel.state !== 'pending') {
       beziOd = 0;
       const duvod = /blocked/i.test(vercel.description) ? 'Vercel ho zablokoval.' : /cancel/i.test(vercel.description) ? 'Bylo zrušeno.' : 'Při sestavení webu nastala chyba.';
       return vykreslit({

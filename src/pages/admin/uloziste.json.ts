@@ -1,4 +1,5 @@
 // Podklady pro ukazatel zaplnění ve správě webu (src/cms/uloziste.ts). Počítají se při každém sestavení webu.
+// Podle pole verze pozná stav nasazení (src/cms/nasazeni.ts), kterou změnu živý web už obsahuje.
 import { readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { getCollection } from 'astro:content';
@@ -42,6 +43,7 @@ export async function GET() {
 
   return new Response(JSON.stringify({
     cas: new Date().toISOString(),
+    verze: process.env.VERCEL_GIT_COMMIT_SHA, // mimo Vercel chybí
     fotek: [...soubory.keys()].filter((c) => FOTKA.test(c)).length,
     bajtu: soucet(soubory.keys()),
     polozky,
