@@ -23,6 +23,8 @@ Tlačítko „Nahrát víc fotek najednou“ v galerii je v `src/cms/fotky.ts`: 
 
 Každý soubor nahraný přes správu webu se před odesláním na GitHub zbaví polohy a dalších údajů (EXIF, XMP, IPTC), obraz se nemění: `src/cms/poloha.ts` a `src/lib/metadata.mjs`. Napojuje se na backend Decapu, proto ho po aktualizaci Decapu také vyzkoušej. Soubory přidané přímo do repozitáře se nečistí.
 
+Zaplnění úložiště fotek ukazuje levý panel správy webu (`src/cms/uloziste.ts`, čísla počítá při sestavení `src/pages/admin/uloziste.json.ts`). Limit počtu fotek je v konstantě `MAX_FOTEK`.
+
 Náhled ve správě webu ukazuje stránku tak, jak bude na webu: šablony jsou v `src/cms/nahled.ts`, styly se berou při buildu přímo z komponent (`src/pages/admin/nahled.css.ts`). Při změně HTML detailu akce, aktuality, karty nebo galerie uprav i šablonu náhledu.
 
 ## Vývoj
@@ -45,3 +47,23 @@ Logo je v `src/components/Logo.astro` a `public/favicon.svg`. Po změně loga p�
 3. ✓ Doména spolekleteckychmodelaru.cz (registrace i DNS u WEDOSu: A 216.198.79.1 a 64.29.17.1, www CNAME na Vercel) připojená ve Vercelu, www přesměrovává na hlavní adresu. V DecapBridge je potřeba mít novou adresu webu.
 4. Jednou denně přestavět web, aby se proběhlé akce přesunuly mezi „Proběhlé“ (prohlížeč je skrývá i bez toho).
 5. Přesměrovat staré adresy modelklub-orlova.cz (/akce/, /o-klubu/, /pravidla/, /kontakt/, /archiv) na nové.
+
+## Návrhy na později
+
+### Fotky v úložišti Cloudflare R2
+
+Dnes jsou fotky přímo v repozitáři, zmenšené na 2000 px. Originály se neukládají a při asi 1 400 fotkách hrozí, že se web nestihne nasadit (limit Vercelu je 45 minut na sestavení).
+
+Cíl: originály i zmenšeniny v R2, galerie se načítá odtud a u fotky je tlačítko „Stáhnout originál“. V repozitáři zůstane jen seznam fotek.
+
+- **Nahrávání:** prohlížeč odstraní polohu (`src/lib/metadata.mjs`), vytvoří zmenšeniny a pošle vše do R2 přes podepsanou adresu z funkce ve složce `api/`, která ověří přihlášení člena.
+- **Mazání:** správa webu fotku jen odebere z alba, z R2 ji natrvalo smaže správce.
+- **Záloha:** týdenní kopie originálů do Backblaze B2, která nikdy nic nemaže.
+- **Zaplnění:** ukazatel v administraci přepnout na R2, upozornit od 80 % a nahrávání zastavit těsně před 10 GB (víc se už platí).
+
+Co připravit (nejdřív po 1. 1. 2027, změna DNS může trvat až 48 hodin):
+
+1. Cloudflare: přidat doménu na tarifu Free. Záznamy A `@` → `216.198.79.1` a `64.29.17.1`, CNAME `www` → `4ea02bfb260495de.vercel-dns-017.com`, vše „DNS only“. Nalezené adresy `185.8.237.x` smazat (patří WEDOSu).
+2. WEDOS: **nejdřív vypnout DNSSEC** a počkat, až se to projeví. Teprve potom nastavit vlastní NSSET se servery od Cloudflare.
+3. R2: zapnout, vytvořit bucket `fotky-spolek` a připojit k němu `fotky.spolekleteckychmodelaru.cz`.
+4. Přístupový klíč „Object Read and Write“ jen pro tento bucket uložit do proměnných ve Vercelu: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`. Nikdy ne do repozitáře, je veřejný.

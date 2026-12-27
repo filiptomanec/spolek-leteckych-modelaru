@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   try {
     await Promise.all([import('./poloha'), import('./misto'), import('./fotky'), import('./nahled')]);
     okno.CMS.init();
+    import('./uloziste').catch(console.error); // jen doplněk, bez něj správa webu funguje dál
   } catch (e) {
     console.error(e);
     document.body.textContent = 'Správu webu se nepodařilo načíst. Zkontrolujte připojení a obnovte stránku.';
