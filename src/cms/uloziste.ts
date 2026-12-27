@@ -3,10 +3,10 @@
 import { prvek, pridatDoPanelu, pridatStyly } from './panel';
 
 /**
- * Kolik fotek web bezpečně zvládne. Když se ztratí mezipaměť, převádí Vercel všechny fotky znovu (naměřeno asi 2 s na novou fotku)
- * a sestavení delší než 45 minut zruší. Po přesunu fotek do jiného úložiště tenhle limit odpadne.
+ * Kolik fotek web bezpečně zvládne. Když se ztratí mezipaměť, převádí Vercel všechny fotky znovu (naměřeno 0,8–0,9 s na novou fotku)
+ * a sestavení delší než 45 minut zruší; asi 5 minut je rezerva na stažení repozitáře a nasazení. Po přesunu fotek do jiného úložiště tenhle limit odpadne.
  */
-const MAX_FOTEK = 1400;
+const MAX_FOTEK = 2800;
 /** Doporučené maximum GitHubu: https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits */
 const MAX_GITHUB = 10 * 1024 ** 3;
 const REPOZITAR = 'https://api.github.com/repos/filiptomanec/spolek-leteckych-modelaru';
@@ -80,7 +80,7 @@ function okno(data: Data) {
   const d = prvek('dialog', 'ul-okno', formular,
     prvek('h2', '', 'Úložiště fotek'),
     prvek('h3', '', 'Počet fotek'), ...ukazatel('Počet fotek', data.fotek, MAX_FOTEK, popisFotek),
-    prvek('p', '', 'S víc fotkami by se web nemusel stihnout nasadit. Než se limit naplní, je potřeba přesunout fotky do jiného úložiště.'),
+    prvek('p', '', 'Tady nejde o místo, ale o čas: s víc fotkami by se web nemusel stihnout nasadit. Než se limit naplní, je potřeba přesunout fotky do jiného úložiště.'),
     prvek('h3', '', 'Místo na GitHubu'), github,
     prvek('p', '', 'Počítají se i dříve smazané fotky, GitHub uchovává celou historii.'),
     prvek('h3', '', 'Co zabírá místo'), seznam,
