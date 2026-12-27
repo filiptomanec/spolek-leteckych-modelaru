@@ -25,6 +25,8 @@ Každý soubor nahraný přes správu webu se před odesláním na GitHub zbaví
 
 Zaplnění úložiště fotek ukazuje levý panel správy webu (`src/cms/uloziste.ts`, čísla počítá při sestavení `src/pages/admin/uloziste.json.ts`). Limit počtu fotek je v konstantě `MAX_FOTEK`.
 
+Pod ním je stav nasazení (`src/cms/nasazeni.ts`): po uložení se ukáže, jestli se změna ještě nasazuje, už je na webu, nebo nasazení selhalo. Čte se z GitHubu, kam ho zapisuje Vercel; bez přihlášení jde o nejvýš 60 dotazů za hodinu z jedné adresy.
+
 Náhled ve správě webu ukazuje stránku tak, jak bude na webu: šablony jsou v `src/cms/nahled.ts`, styly se berou při buildu přímo z komponent (`src/pages/admin/nahled.css.ts`). Při změně HTML detailu akce, aktuality, karty nebo galerie uprav i šablonu náhledu.
 
 ## Vývoj

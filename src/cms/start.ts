@@ -5,9 +5,9 @@ okno.CMS_MANUAL_INIT = true;
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
-    await Promise.all([import('./poloha'), import('./misto'), import('./fotky'), import('./nahled')]);
+    await Promise.all([import('./poloha'), import('./misto'), import('./fotky'), import('./nahled'), import('./nasazeni').catch(console.error)]);
     okno.CMS.init();
-    import('./uloziste').catch(console.error); // jen doplněk, bez něj správa webu funguje dál
+    import('./uloziste').catch(console.error); // stejně jako nasazeni jen doplněk, bez kterého správa webu funguje dál
   } catch (e) {
     console.error(e);
     document.body.textContent = 'Správu webu se nepodařilo načíst. Zkontrolujte připojení a obnovte stránku.';

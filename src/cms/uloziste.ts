@@ -1,7 +1,6 @@
 // Ukazatel zaplnění úložiště fotek: malý v levém panelu správy webu, po kliknutí okno s podrobnostmi a grafem podle alb.
-// Decap vlastní stránku ani panel přidat neumí, proto se ukazatel vkládá na konec jeho panelu s kolekcemi (<aside>).
-// Kdyby se panel po aktualizaci Decapu změnil, ukazatel jen zmizí a zbytek správy webu funguje dál.
 // Čísla počítá src/pages/admin/uloziste.json.ts při sestavení webu.
+import { prvek, pridatDoPanelu, pridatStyly } from './panel';
 
 /**
  * Kolik fotek web bezpečně zvládne. Když se ztratí mezipaměť, převádí Vercel všechny fotky znovu (naměřeno asi 2 s na novou fotku)
@@ -19,13 +18,6 @@ const velikost = (b: number) => {
   const mb = b / 1024 ** 2;
   return mb >= 1024 ? `${cislo(mb / 1024, 1)} GB` : `${cislo(mb, mb < 10 ? 1 : 0)} MB`;
 };
-
-function prvek<K extends keyof HTMLElementTagNameMap>(jmeno: K, trida = '', ...obsah: (Node | string)[]) {
-  const e = document.createElement(jmeno);
-  if (trida) e.className = trida;
-  e.append(...obsah);
-  return e;
-}
 
 /** Vodorovný ukazatel; od 80 % zežloutne a od 95 % zčervená, vždy i s textem. */
 function ukazatel(nazev: string, hodnota: number, max: number, popis: string) {
@@ -47,7 +39,7 @@ function ukazatel(nazev: string, hodnota: number, max: number, popis: string) {
 }
 
 const STYLY = `
-.ul-karta { display: block; box-sizing: border-box; width: 100%; margin: 12px 0 0; padding: 14px 20px 6px; border: 0; border-top: 1px solid #e7e7ee; background: none; color: #5d626f; font: 400 13px/1.4 inherit; font-family: inherit; text-align: left; cursor: pointer; }
+.ul-karta { cursor: pointer; }
 .ul-karta b { display: flex; justify-content: space-between; color: #313d3e; font-size: 14px; font-weight: 500; }
 .ul-karta b span { color: #3a69c7; font-size: 13px; }
 .ul-karta:hover b span { text-decoration: underline; }
@@ -103,22 +95,23 @@ function okno(data: Data) {
   return d;
 }
 
-const odpoved = await fetch('/admin/uloziste.json');
-if (!odpoved.ok) throw new Error(`Zaplnění úložiště se nepodařilo načíst (${odpoved.status})`);
-const data: Data = await odpoved.json();
-
-document.head.append(prvek('style', '', STYLY));
-const karta = prvek('button', 'ul-karta',
-  prvek('b', '', 'Úložiště fotek', prvek('span', '', 'Podrobnosti')),
-  ...ukazatel('Zaplnění úložiště fotek', data.fotek, MAX_FOTEK, `${cislo(data.fotek)} z asi ${cislo(MAX_FOTEK)} fotek`));
+const karta = prvek('button', 'ul-karta');
 karta.type = 'button';
+let data: Data;
 let podrobnosti: HTMLDialogElement | undefined;
-karta.addEventListener('click', () => (podrobnosti ??= okno(data)).showModal());
 
-// Decap panel při přechodu mezi stránkami vytváří znovu, proto se ukazatel vždy vrátí na jeho konec.
-const vlozit = () => {
-  const panel = document.querySelector('#nc-root aside');
-  if (panel && karta.parentElement !== panel) panel.append(karta);
-};
-new MutationObserver(vlozit).observe(document.body, { childList: true, subtree: true });
-vlozit();
+async function nacist() {
+  const r = await fetch('/admin/uloziste.json', { cache: 'no-store' });
+  if (!r.ok) throw new Error(`Zaplnění úložiště se nepodařilo načíst (${r.status})`);
+  data = await r.json();
+  karta.replaceChildren(
+    prvek('b', '', 'Úložiště fotek', prvek('span', '', 'Podrobnosti')),
+    ...ukazatel('Zaplnění úložiště fotek', data.fotek, MAX_FOTEK, `${cislo(data.fotek)} z asi ${cislo(MAX_FOTEK)} fotek`));
+  if (podrobnosti && !podrobnosti.open) { podrobnosti.remove(); podrobnosti = undefined; }
+}
+
+await nacist();
+pridatStyly(STYLY);
+karta.addEventListener('click', () => (podrobnosti ??= okno(data)).showModal());
+pridatDoPanelu(karta, 1);
+addEventListener('web-nasazen', () => nacist().catch(console.error)); // viz nasazeni.ts
