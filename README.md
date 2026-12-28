@@ -29,6 +29,16 @@ Pod ním je stav nasazení (`src/cms/nasazeni.ts`): po uložení se ukáže, jes
 
 Náhled ve správě webu ukazuje stránku tak, jak bude na webu: šablony jsou v `src/cms/nahled.ts`, styly se berou při buildu přímo z komponent (`src/pages/admin/nahled.css.ts`). Při změně HTML detailu akce, aktuality, karty nebo galerie uprav i šablonu náhledu.
 
+## Meteostanice
+
+Stanice na letišti posílá měření na samostatný server `meteo-server/` (Cloudflare Worker + databáze D1), web je čte přes `api/meteo.js` a ukazuje v `src/components/Meteostanice.astro`. Podobu zpráv určuje `meteo-server/src/protokol.js`; stanice ji má napevno v programu, proto se smí jen rozšiřovat.
+
+- Adresa `https://meteostanice.house-engine.workers.dev` a název Workeru se nesmí změnit, stanice je má v programu.
+- Klíč stanice je jen v tajné proměnné `KLIC_LETISTE1` na Cloudflare, nikdy ne v repozitáři.
+- Interval odesílání, opravu severu a koeficient větru určuje řádek stanice v tabulce `stanice`. Uložená měření zůstávají tak, jak přišla.
+- V náhledu ukáže `/?ukazka=1` vzhled s vymyšlenými daty.
+- V `meteo-server/`: `npm test`, `npx cf dev`, nasazení `npx cf deploy` (nejdřív `npx cf d1 migrations apply <id databáze>`).
+
 ## Vývoj
 
 ```bash
