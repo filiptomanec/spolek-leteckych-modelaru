@@ -1,40 +1,34 @@
 ---
-// Meteostanice na letišti: poslední měření a grafy. Data načte skript v prohlížeči z /api/meteo
+// Obsah stránky Meteo (src/pages/meteo.astro): poslední měření z letiště a grafy. Data načte skript v prohlížeči z /api/meteo
 // (Vercel Function nad serverem v meteo-server/). Bez JavaScriptu se sekce nezobrazí.
 import { jazyk } from '../i18n';
 
 const lang = jazyk(Astro.url);
 const T = {
   cs: {
-    nadpis: 'Meteostanice na letišti', misto: 'Naměřeno přímo na letišti Nová Ves', vitr: 'Vítr', narazy: 'Nárazy', teplota: 'Teplota', vlhkost: 'Vlhkost',
+    misto: 'Naměřeno přímo na letišti Nová Ves', vitr: 'Vítr', narazy: 'Nárazy', teplota: 'Teplota', vlhkost: 'Vlhkost',
     rosnyBod: 'Rosný bod', bezvetri: 'Bezvětří', zmereno: 'Změřeno', nyni: 'před chvílí', pred: 'před', min: 'min', hod: 'h', dny: 'd',
     odmlcela: 'Stanice se odmlčela, údaje nejsou aktuální.', prazdno: 'Stanice zatím neposlala žádná měření.', nacitam: 'Načítám měření…', chyba: 'Měření se teď nepodařilo načíst.',
     prumer: 'Průměr', naraz: 'Náraz', rozpeti: 'Nejnižší až nejvyšší', smer: 'Směr', cas: 'Čas', obdobi: 'Období grafů', bezDat: 'Za toto období nejsou žádná data.',
-    tabulka: 'Hodnoty v tabulce', ukazka: 'Ukázková data, ne skutečné měření', grafVitr: 'Vítr v m/s', grafTeplota: 'Teplota ve °C', orientacne: 'Údaje jsou orientační.',
+    tabulka: 'Hodnoty v tabulce', ukazka: 'Ukázková data, ne skutečné měření', grafVitr: 'Vítr v m/s', grafTeplota: 'Teplota ve °C', baterie: 'Baterie stanice', grafBaterie: 'Napětí baterie ve V', nejnizsi: 'Nejnižší napětí', orientacne: 'Údaje jsou orientační.',
     rozsahy: { '24h': '24 hodin', '7d': '7 dní', '30d': '30 dní', '1r': 'Rok' },
     smery: ['S', 'SV', 'V', 'JV', 'J', 'JZ', 'Z', 'SZ'],
   },
   pl: {
-    nadpis: 'Stacja meteo na lotnisku', misto: 'Pomiar bezpośrednio na lotnisku Nová Ves', vitr: 'Wiatr', narazy: 'Porywy', teplota: 'Temperatura', vlhkost: 'Wilgotność',
+    misto: 'Pomiar bezpośrednio na lotnisku Nová Ves', vitr: 'Wiatr', narazy: 'Porywy', teplota: 'Temperatura', vlhkost: 'Wilgotność',
     rosnyBod: 'Punkt rosy', bezvetri: 'Bezwietrznie', zmereno: 'Pomiar', nyni: 'przed chwilą', pred: 'sprzed', min: 'min', hod: 'godz.', dny: 'd',
     odmlcela: 'Stacja zamilkła, dane nie są aktualne.', prazdno: 'Stacja nie przesłała jeszcze żadnych pomiarów.', nacitam: 'Wczytywanie pomiarów…', chyba: 'Nie udało się teraz wczytać pomiarów.',
     prumer: 'Średnia', naraz: 'Poryw', rozpeti: 'Od najniższej do najwyższej', smer: 'Kierunek', cas: 'Czas', obdobi: 'Okres wykresów', bezDat: 'Brak danych z tego okresu.',
-    tabulka: 'Wartości w tabeli', ukazka: 'Dane przykładowe, nie rzeczywisty pomiar', grafVitr: 'Wiatr w m/s', grafTeplota: 'Temperatura w °C', orientacne: 'Dane mają charakter orientacyjny.',
+    tabulka: 'Wartości w tabeli', ukazka: 'Dane przykładowe, nie rzeczywisty pomiar', grafVitr: 'Wiatr w m/s', grafTeplota: 'Temperatura w °C', baterie: 'Bateria stacji', grafBaterie: 'Napięcie baterii w V', nejnizsi: 'Najniższe napięcie', orientacne: 'Dane mają charakter orientacyjny.',
     rozsahy: { '24h': '24 godziny', '7d': '7 dni', '30d': '30 dni', '1r': 'Rok' },
     smery: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
   },
 }[lang];
 ---
 
-<section class="section light meteo" id="meteostanice" aria-labelledby="meteo-h" data-lang={lang} data-t={JSON.stringify(T)}>
+<section class="meteo" id="meteostanice" data-lang={lang} data-t={JSON.stringify(T)}>
   <div class="wrap">
-    <div class="sec-head sv">
-      <div>
-        <span class="marker" aria-hidden="true"></span>
-        <h2 class="h2" id="meteo-h">{T.nadpis}</h2>
-      </div>
-      <p class="mono src">{T.misto}<br /><span data-f="stari"></span></p>
-    </div>
+    <p class="src">{T.misto}<span data-f="stari"></span></p>
 
     <p class="ukazka mono" data-f="ukazka" hidden>{T.ukazka}</p>
     <p class="stav" data-f="stav" role="status">{T.nacitam}</p>
@@ -62,6 +56,7 @@ const T = {
           <div><dt>{T.teplota}</dt><dd data-f="teplota"></dd></div>
           <div><dt>{T.vlhkost}</dt><dd data-f="vlhkost"></dd></div>
           <div><dt>{T.rosnyBod}</dt><dd data-f="rosnyBod"></dd></div>
+          <div><dt>{T.baterie}</dt><dd data-f="baterie"></dd></div>
         </dl>
         <p class="pozn">{T.orientacne}</p>
       </article>
@@ -80,6 +75,10 @@ const T = {
             <figcaption><span class="graf-n">{T.grafTeplota}</span><span class="legenda" data-f="legendaT" hidden><span><i class="k-teplota"></i>{T.prumer}</span><span><i class="k-pasmo"></i>{T.rozpeti}</span></span></figcaption>
             <div class="platno" data-graf="teplota" tabindex="0" role="img"></div>
           </figure>
+          <figure class="graf">
+            <figcaption><span class="graf-n">{T.grafBaterie}</span><span class="legenda" data-f="legendaB" hidden><span><i class="k-baterie"></i>{T.nejnizsi}</span></span></figcaption>
+            <div class="platno nizky" data-graf="baterie" tabindex="0" role="img"></div>
+          </figure>
           <details class="tab"><summary>{T.tabulka}</summary><div class="tab-in" data-f="tabulka"></div></details>
         </div>
       </div>
@@ -88,10 +87,9 @@ const T = {
 </section>
 
 <style is:global>
-  .meteo { display: none; --g-vitr: #1F6B3A; --g-naraz: #3B7DD8; --g-teplota: #1F6B3A; }
+  .meteo { display: none; padding-top: clamp(32px, 4vw, 56px); --g-vitr: #1F6B3A; --g-naraz: #3B7DD8; --g-teplota: #1F6B3A; --g-baterie: #1F6B3A; }
   .js .meteo { display: block; }
-  .meteo .sec-head { align-items: flex-end; }
-  .meteo .src { text-align: right; line-height: 1.7; letter-spacing: .04em; text-transform: none; font-size: 0.8125rem; }
+  .meteo .src { margin: 0 0 24px; font-size: 1.0625rem; color: var(--moss); }
   .meteo .stav { margin: 0; font-size: 1.0625rem; color: var(--moss); }
   .meteo .ukazka { margin: 0 0 16px; padding: 8px 14px; background: var(--yellow); color: var(--deep); border-radius: var(--r); font-size: 0.8125rem; width: fit-content; }
   .meteo .stav:not([hidden]) + .grid:not([hidden]) { margin-top: 16px; }
@@ -123,10 +121,11 @@ const T = {
   .meteo .legenda[hidden] { display: none; }
   .meteo .legenda > span { display: inline-flex; align-items: center; gap: 7px; }
   .meteo .legenda i { width: 18px; height: 0; border-top: 2px solid; }
-  .meteo .k-vitr, .meteo .k-teplota { border-color: var(--g-vitr) !important; }
+  .meteo .k-vitr, .meteo .k-teplota, .meteo .k-baterie { border-color: var(--g-vitr) !important; }
   .meteo .k-naraz { border-color: var(--g-naraz) !important; }
   .meteo .k-pasmo { height: 10px !important; border: 0 !important; background: rgba(31, 107, 58, .18); border-radius: 2px; }
   .meteo .platno { position: relative; height: 220px; touch-action: pan-y; }
+  .meteo .platno.nizky { height: 160px; }
   .meteo .platno:focus-visible { outline: 2px solid var(--bg); outline-offset: 4px; border-radius: 2px; }
   .meteo .platno svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .meteo .platno text { font: 500 12px var(--sans); fill: var(--moss); }
@@ -142,7 +141,7 @@ const T = {
   .meteo .tab th:first-child, .meteo .tab td:first-child { text-align: left; }
 
   @media (max-width: 67.5em) { .meteo .grid { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 43.75em) { .meteo .src { text-align: left; } .meteo .graf { padding: 14px 12px 8px; } .meteo .platno { height: 200px; } }
+  @media (max-width: 43.75em) { .meteo .graf { padding: 14px 12px 8px; } .meteo .platno { height: 200px; } .meteo .platno.nizky { height: 150px; } }
   @media (min-width: 67.5625em) { .meteo .ted-v { zoom: .8333; } }
 </style>
 

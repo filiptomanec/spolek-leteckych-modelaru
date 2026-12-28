@@ -31,12 +31,13 @@ Náhled ve správě webu ukazuje stránku tak, jak bude na webu: šablony jsou v
 
 ## Meteostanice
 
-Stanice na letišti posílá měření na samostatný server `meteo-server/` (Cloudflare Worker + databáze D1), web je čte přes `api/meteo.js` a ukazuje v `src/components/Meteostanice.astro`. Podobu zpráv určuje `meteo-server/src/protokol.js`; stanice ji má napevno v programu, proto se smí jen rozšiřovat.
+Stanice na letišti posílá měření na samostatný server `meteo-server/` (Cloudflare Worker + databáze D1), web je čte přes `api/meteo.js` a ukazuje na stránce `/meteo/` (`src/components/Meteostanice.astro`). Podobu zpráv určuje `meteo-server/src/protokol.js`; stanice ji má napevno v programu, proto se smí jen rozšiřovat.
 
 - Adresa `https://meteostanice.house-engine.workers.dev` a název Workeru se nesmí změnit, stanice je má v programu.
+- Hlavní adresa stanice `https://meteo.spolekleteckychmodelaru.cz` jde přes samostatný projekt `meteostanice-adresa` na Vercelu (`meteo-server/adresa/vercel.json`), který zprávy jen předává Workeru. U WEDOSu k ní patří záznam CNAME `meteo` → `787eeeda31c1b1ab.vercel-dns-017.com`. Po přesunu DNS na Cloudflare ji připojit přímo k Workeru (Custom Domain) a projekt na Vercelu zrušit; pak začne fungovat i nešifrovaná adresa `http://`.
 - Klíč stanice je jen v tajné proměnné `KLIC_LETISTE1` na Cloudflare, nikdy ne v repozitáři.
 - Interval odesílání, opravu severu a koeficient větru určuje řádek stanice v tabulce `stanice`. Uložená měření zůstávají tak, jak přišla.
-- V náhledu ukáže `/?ukazka=1` vzhled s vymyšlenými daty.
+- V náhledu ukáže `/meteo/?ukazka=1` vzhled s vymyšlenými daty.
 - V `meteo-server/`: `npm test`, `npx cf dev`, nasazení `npx cf deploy` (nejdřív `npx cf d1 migrations apply <id databáze>`).
 
 ## Vývoj
@@ -75,7 +76,7 @@ Cíl: originály i zmenšeniny v R2, galerie se načítá odtud a u fotky je tla
 
 Co připravit (nejdřív po 1. 1. 2027, změna DNS může trvat až 48 hodin):
 
-1. Cloudflare: přidat doménu na tarifu Free. Záznamy A `@` → `216.198.79.1` a `64.29.17.1`, CNAME `www` → `4ea02bfb260495de.vercel-dns-017.com`, vše „DNS only“. Nalezené adresy `185.8.237.x` smazat (patří WEDOSu).
+1. Cloudflare: přidat doménu na tarifu Free. Záznamy A `@` → `216.198.79.1` a `64.29.17.1`, CNAME `www` → `4ea02bfb260495de.vercel-dns-017.com`, vše „DNS only“, a záznam `meteo` (viz Meteostanice). Nalezené adresy `185.8.237.x` smazat (patří WEDOSu).
 2. WEDOS: **nejdřív vypnout DNSSEC** a počkat, až se to projeví. Teprve potom nastavit vlastní NSSET se servery od Cloudflare.
 3. R2: zapnout, vytvořit bucket `fotky-spolek` a připojit k němu `fotky.spolekleteckychmodelaru.cz`.
 4. Přístupový klíč „Object Read and Write“ jen pro tento bucket uložit do proměnných ve Vercelu: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`. Nikdy ne do repozitáře, je veřejný.

@@ -58,6 +58,7 @@ const cs = {
   navAkce: 'Akce klubu',
   navGalerie: 'Galerie',
   navOKlubu: 'O klubu',
+  navMeteo: 'Meteo',
   navPravidla: 'Pravidla pro létání',
   fbSpolku: 'Facebook spolku',
   navKontakt: 'Kontakt',
@@ -184,6 +185,12 @@ const cs = {
   ochranaDesc: 'Jak Spolek leteckých modelářů zachází s osobními údaji a co web ukládá v prohlížeči.',
   pravniInfo: 'Právní informace',
 
+  // meteostanice
+  meteoLabel: 'Letiště Nová Ves',
+  meteoTitle: 'Meteostanice',
+  meteoDesc: 'Aktuální vítr, nárazy, teplota a vlhkost z meteostanice na letišti Spolku leteckých modelářů.',
+  meteoBezJs: 'Měření se načítají skriptem. Zapněte v prohlížeči JavaScript.',
+
   // plánek letiště
   planek: {
     aria: 'Situační plánek letiště: vzletová a přistávací plocha 252 krát 50 metrů, příjezdová cesta, stojánka modelů, parkoviště pro piloty a diváky, hranice prostorů provozu DO1 a DO2',
@@ -216,6 +223,7 @@ const pl: Slovnik = {
   navAkce: 'Wydarzenia klubu',
   navGalerie: 'Galeria',
   navOKlubu: 'O klubie',
+  navMeteo: 'Meteo',
   navPravidla: 'Zasady latania',
   fbSpolku: 'Facebook stowarzyszenia',
   navKontakt: 'Kontakt',
@@ -336,6 +344,11 @@ const pl: Slovnik = {
   obsah: 'Spis treści',
   ochranaDesc: 'Jak Stowarzyszenie Modelarzy Lotniczych przetwarza dane osobowe i co strona zapisuje w przeglądarce.',
   pravniInfo: 'Informacje prawne',
+
+  meteoLabel: 'Lotnisko Nová Ves',
+  meteoTitle: 'Stacja meteo',
+  meteoDesc: 'Aktualny wiatr, porywy, temperatura i wilgotność ze stacji meteo na lotnisku Stowarzyszenia Modelarzy Lotniczych.',
+  meteoBezJs: 'Pomiary wczytuje skrypt. Włącz w przeglądarce JavaScript.',
 
   planek: {
     aria: 'Plan sytuacyjny lotniska: pas startowo-lądowy 252 na 50 metrów, droga dojazdowa, stanowisko modeli, parkingi dla pilotów i widzów, granice stref operacyjnych DO1 i DO2',

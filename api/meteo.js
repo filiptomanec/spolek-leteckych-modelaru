@@ -17,11 +17,12 @@ function ukazka(co) {
   const bod = (c, siroky) => {
     const vitr = Math.max(0, 3 + 2 * Math.sin(c / 30000) + 1.2 * den(c) + sum(c, 1) * 1.2);
     const t = 3 + 5 * Math.sin(c / 2.6e6) + 3.5 * den(c) + sum(c, 2) * 0.4;
-    return [c, d1(t), d1(t - siroky), d1(t + siroky), d1(78 - 12 * den(c)), d1(vitr), d1(vitr * 1.5 + sum(c, 3) * 1.5), Math.round(250 + 50 * Math.sin(c / 40000)) % 360 || 360];
+    return [c, d1(t), d1(t - siroky), d1(t + siroky), d1(78 - 12 * den(c)), d1(vitr), d1(vitr * 1.5 + sum(c, 3) * 1.5), Math.round(250 + 50 * Math.sin(c / 40000)) % 360 || 360,
+      Math.round((13.2 + 0.25 * den(c) + sum(c, 4) * 0.02) * 100) / 100];
   };
   if (co === 'ted') {
     const c = Math.floor((ted - 60) / 300) * 300, b = bod(c, 0);
-    return { ted, interval: 300, rezim: 0, ukazka: true, mereni: { cas: c, teplota: b[1], vlhkost: b[4], vitr: b[5], naraz: b[6], smer: b[7], baterie: 13.2, rosny_bod: d1(b[1] - 3.4) } };
+    return { ted, interval: 300, rezim: 0, ukazka: true, mereni: { cas: c, teplota: b[1], vlhkost: b[4], vitr: b[5], naraz: b[6], smer: b[7], baterie: b[8], rosny_bod: d1(b[1] - 3.4) } };
   }
   const [krok, delka, siroky] = { '24h': [300, 86400, 0], '7d': [3600, 7 * 86400, 0.6], '30d': [3600, 30 * 86400, 0.6], '1r': [86400, 366 * 86400, 5] }[co];
   const body = [];

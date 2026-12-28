@@ -62,7 +62,7 @@ const stare = Array.from({ length: 285 }, (_, i) => c - 900 - i * 300).reverse()
 for (let i = 0; i < stare.length; i += 24) { o = await posli(stare.slice(i, i + 24).map((x, j) => [x, 10 * (j % 5), 800, 30, 60, j % 2 ? 350 : 10, 13000])); assert.equal(o.j.n, Math.min(24, stare.length - i)); }
 ok('doplnění 24 hodin po výpadku');
 o = await cti('ted'); assert.deepEqual([o.j.mereni.cas, o.j.mereni.teplota, o.j.mereni.vitr, o.j.mereni.smer], [c, -3.4, 0, null]); ok('poslední měření, první zápis platí: ' + JSON.stringify(o.j));
-o = await cti('24h'); assert.ok(o.j.body.length >= 286 && o.j.body.length <= 289, String(o.j.body.length)); ok('24h: ' + o.j.body.length + ' bodů');
-o = await cti('7d'); const plna = o.j.body.at(-10); assert.ok(plna[7] === 360 || plna[7] <= 2 || plna[7] >= 358, 'průměr 350 a 10 je sever, vyšlo ' + plna[7]); assert.equal(plna[5], 3); assert.equal(plna[6], 6); assert.deepEqual([plna[2], plna[3]], [0, 4]); ok('hodinové souhrny ' + JSON.stringify(plna));
+o = await cti('24h'); assert.ok(o.j.body.length >= 286 && o.j.body.length <= 289, String(o.j.body.length)); assert.equal(o.j.body.at(-1)[8], 13.12); assert.ok(o.j.body.every((b) => b.length === 9)); ok('24h: ' + o.j.body.length + ' bodů, napětí na konci');
+o = await cti('7d'); const plna = o.j.body.at(-10); assert.ok(plna[7] === 360 || plna[7] <= 2 || plna[7] >= 358, 'průměr 350 a 10 je sever, vyšlo ' + plna[7]); assert.equal(plna[5], 3); assert.equal(plna[6], 6); assert.deepEqual([plna[2], plna[3]], [0, 4]); assert.equal(plna[8], 13); ok('hodinové souhrny ' + JSON.stringify(plna));
 o = await cti('1r'); assert.ok(o.j.body.length >= 2); ok('denní souhrny ' + JSON.stringify(o.j.body));
 console.log('VŠE V POŘÁDKU');

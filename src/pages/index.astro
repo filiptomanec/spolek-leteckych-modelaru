@@ -12,7 +12,6 @@ import { akce, aktuality, nazevAkce, nazevAktuality } from '../lib/obsah';
 import { datumKratce } from '../lib/datum';
 import { spolek, akceLd } from '../lib/jsonld';
 import FbIkona from '../components/FbIkona.astro';
-import Meteostanice from '../components/Meteostanice.astro';
 import Pocasi from '../components/Pocasi.astro';
 
 const { all, nadchazejici } = await akce();
@@ -67,7 +66,6 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
     </div>
   </section>
 
-  <Meteostanice />
 
   <Pocasi />
 

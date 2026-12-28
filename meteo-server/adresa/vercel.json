@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/", "destination": "https://meteostanice.house-engine.workers.dev/" },
+    { "source": "/v1/:cesta*", "destination": "https://meteostanice.house-engine.workers.dev/v1/:cesta*" }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [{ "key": "x-vercel-enable-rewrite-caching", "value": "0" }] }
+  ]
+}

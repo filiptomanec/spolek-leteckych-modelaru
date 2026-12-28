@@ -174,6 +174,7 @@ async function zkouska(request) {
 // ---------- čtení pro web ----------
 
 const des = (x, d = 1) => (x === null || x === undefined ? null : Math.round(x * 10 ** (d - 1)) / 10 ** d);
+const volty = (mv) => (mv === null || mv === undefined ? null : Math.round(mv / 10) / 100);
 const smerPo = (s, sever) => (s === null || s === undefined ? null : ((((Math.round(s) + sever) % 360) + 360) % 360) || 360);
 
 /** Celá čísla z databáze převede na °C, %, m/s, stupně a volty a použije opravy stanice. */
@@ -181,7 +182,7 @@ function lidsky(x, { sever = 0, koef_vitru = 1 } = {}) {
   return {
     teplota: des(x.teplota), vlhkost: des(x.vlhkost),
     vitr: x.vitr === null ? null : des(x.vitr * koef_vitru), naraz: x.naraz === null ? null : des(x.naraz * koef_vitru),
-    smer: smerPo(x.smer, sever), baterie: x.baterie === null ? null : Math.round(x.baterie / 10) / 100,
+    smer: smerPo(x.smer, sever), baterie: volty(x.baterie),
   };
 }
 
@@ -202,12 +203,12 @@ async function posledni(env) {
   };
 }
 
-/** Body grafu: [cas, teplota, teplota_min, teplota_max, vlhkost, vitr, naraz, smer] */
+/** Body grafu: [cas, teplota, teplota_min, teplota_max, vlhkost, vitr, naraz, smer, baterie]. Nové hodnoty přidávat jen na konec. Napětí je u hodin a dnů nejnižší. */
 async function historie(env, r) {
   const od = ted() - r.delka;
   const sloupce = r.tabulka === 'mereni'
-    ? 'cas, teplota, teplota AS tmin, teplota AS tmax, vlhkost, vitr, naraz, smer, NULL AS sx, NULL AS sy'
-    : 'cas, teplota, teplota_min AS tmin, teplota_max AS tmax, vlhkost, vitr, naraz, NULL AS smer, sx, sy';
+    ? 'cas, teplota, teplota AS tmin, teplota AS tmax, vlhkost, vitr, naraz, smer, NULL AS sx, NULL AS sy, baterie'
+    : 'cas, teplota, teplota_min AS tmin, teplota_max AS tmax, vlhkost, vitr, naraz, NULL AS smer, sx, sy, baterie_min AS baterie';
   const [s, m] = await env.DB.batch([
     env.DB.prepare('SELECT sever, koef_vitru FROM stanice WHERE id = ?').bind(ID_WEBU),
     env.DB.prepare(`SELECT ${sloupce} FROM ${r.tabulka} WHERE stanice = ? AND cas >= ? ORDER BY cas`).bind(ID_WEBU, od),
@@ -218,7 +219,7 @@ async function historie(env, r) {
     body: m.results.map((x) => {
       const smer = x.smer ?? (x.sx === null || Math.hypot(x.sx, x.sy) < 0.01 ? null : (Math.atan2(x.sx, x.sy) * 180) / Math.PI);
       return [x.cas + r.posun, des(x.teplota), des(x.tmin), des(x.tmax), des(x.vlhkost),
-        x.vitr === null ? null : des(x.vitr * kv), x.naraz === null ? null : des(x.naraz * kv), smerPo(smer, sever)];
+        x.vitr === null ? null : des(x.vitr * kv), x.naraz === null ? null : des(x.naraz * kv), smerPo(smer, sever), volty(x.baterie)];
     }),
   };
 }

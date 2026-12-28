@@ -1,7 +1,7 @@
-// Vykreslení sekce Meteostanice (src/components/Meteostanice.astro): poslední měření, dva grafy a tabulka.
-type Bod = [cas: number, teplota: number | null, tmin: number | null, tmax: number | null, vlhkost: number | null, vitr: number | null, naraz: number | null, smer: number | null];
+// Vykreslení meteostanice (src/components/Meteostanice.astro): poslední měření, tři grafy a tabulka.
+type Bod = [cas: number, teplota: number | null, tmin: number | null, tmax: number | null, vlhkost: number | null, vitr: number | null, naraz: number | null, smer: number | null, baterie?: number | null];
 type Historie = { ted: number; krok: number; ukazka?: boolean; body: Bod[] };
-type Mereni = { cas: number; teplota: number | null; vlhkost: number | null; rosny_bod: number | null; vitr: number | null; naraz: number | null; smer: number | null };
+type Mereni = { cas: number; teplota: number | null; vlhkost: number | null; rosny_bod: number | null; vitr: number | null; naraz: number | null; smer: number | null; baterie?: number | null };
 type Ted = { ted: number; interval?: number; ukazka?: boolean; mereni: Mereni | null };
 type Rozsah = '24h' | '7d' | '30d' | '1r';
 
@@ -17,6 +17,8 @@ export function spust() {
   const f = (k: string) => sekce.querySelector<HTMLElement>(`[data-f="${k}"]`)!;
   const nf = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const des = (n: number | null | undefined, j = '') => (n === null || n === undefined ? '–' : nf.format(n).replace('-', '−') + j);
+  const nfV = new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const volty = (n: number | null | undefined, j = '') => (n === null || n === undefined ? '–' : nfV.format(n) + j);
   const smer = (s: number) => T.smery[Math.round(s / 45) % 8];
   const smerText = (vitr: number | null, s: number | null) => (s !== null ? `${smer(s)} · ${Math.round(s)}°` : vitr !== null && vitr < 0.5 ? T.bezvetri : '–');
   const fmt = (o: Intl.DateTimeFormatOptions) => { const d = new Intl.DateTimeFormat(lang, { timeZone: PRAHA, ...o }); return (c: number) => d.format(new Date(c * 1000)); };
@@ -39,7 +41,7 @@ export function spust() {
     const s = Math.max(0, Date.now() / 1000 + posledni.posun - posledni.cas);
     const m = Math.floor(s / 60);
     const pred = m < 2 ? T.nyni : m < 60 ? `${T.pred} ${m} ${T.min}` : m < 2880 ? `${T.pred} ${Math.floor(m / 60)} ${T.hod}` : `${T.pred} ${Math.floor(m / 1440)} ${T.dny}`;
-    f('stari').textContent = `${T.zmereno} ${pred} (${s > 72000 ? plne(posledni.cas) : hhmm(posledni.cas)})`;
+    f('stari').textContent = ` · ${T.zmereno} ${pred} (${s > 72000 ? plne(posledni.cas) : hhmm(posledni.cas)})`;
     const stare = s > Math.max(3 * posledni.interval, 1200);
     sekce.querySelector('.ted')!.classList.toggle('stare', stare);
     f('stav').textContent = stare ? T.odmlcela : '';
@@ -56,6 +58,7 @@ export function spust() {
     f('teplota').textContent = des(m.teplota, ' °C');
     f('vlhkost').textContent = m.vlhkost === null ? '–' : `${Math.round(m.vlhkost)} %`;
     f('rosnyBod').textContent = des(m.rosny_bod, ' °C');
+    f('baterie').textContent = volty(m.baterie, ' V');
     // Šipka ukazuje, kam vítr fouká: severní vítr míří dolů.
     const sipka = f('sipka') as unknown as SVGGElement;
     sipka.style.display = m.smer === null ? 'none' : '';
@@ -88,9 +91,9 @@ export function spust() {
 
   /** Hezké dělení osy y. */
   const osa = (min: number, max: number) => {
-    const krok = [0.5, 1, 2, 5, 10, 20].find((k) => (max - min) / k <= 5) ?? 50;
-    const a = Math.floor(min / krok) * krok, b = Math.max(a + krok, Math.ceil(max / krok) * krok);
-    return { a, b, dily: Array.from({ length: Math.round((b - a) / krok) + 1 }, (_, i) => a + i * krok) };
+    const krok = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20].find((k) => (max - min) / k <= 5) ?? 50;
+    const od = Math.floor(min / krok + 1e-6), doo = Math.max(od + 1, Math.ceil(max / krok - 1e-6)); // v násobcích kroku, ať se nesčítají chyby desetinných čísel
+    return { a: od * krok, b: doo * krok, mista: krok < 1 ? 1 : 0, dily: Array.from({ length: doo - od + 1 }, (_, i) => (od + i) * krok) };
   };
 
   /** Čára s mezerou všude, kde data chybí. */
@@ -105,9 +108,16 @@ export function spust() {
     return d;
   };
 
+  /** Osa napětí má vždy aspoň 1 V, ať drobné kolísání nevypadá jako velký pokles. */
+  const rozpetiV = (v: number[]): [number, number] => {
+    if (!v.length) return [12, 14];
+    const a = Math.min(...v), b = Math.max(...v), chybi = Math.max(0, 1 - (b - a)) / 2;
+    return [a - chybi, b + chybi];
+  };
+
   let data: { r: Rozsah; h: Historie } | null = null;
 
-  const kresli = (jmeno: 'vitr' | 'teplota') => {
+  const kresli = (jmeno: 'vitr' | 'teplota' | 'baterie') => {
     const kam = sekce.querySelector<HTMLElement>(`[data-graf="${jmeno}"]`)!;
     kam.replaceChildren();
     if (!data) return;
@@ -116,22 +126,22 @@ export function spust() {
     const L = 34, P = 8, N = 10, D = 24;
     const doo = h.ted, od = doo - DELKA[r];
     const body = h.body.filter((b) => b[0] >= od);
-    const hodnoty = body.flatMap((b) => (jmeno === 'vitr' ? [b[5], b[6]] : [b[1], b[2], b[3]])).filter((v): v is number => v !== null);
-    const o = jmeno === 'vitr' ? osa(0, Math.max(5, ...hodnoty)) : osa(hodnoty.length ? Math.min(...hodnoty) - 0.5 : 0, hodnoty.length ? Math.max(...hodnoty) + 0.5 : 10);
+    const hodnoty = body.flatMap((b) => (jmeno === 'vitr' ? [b[5], b[6]] : jmeno === 'baterie' ? [b[8]] : [b[1], b[2], b[3]])).filter((v): v is number => v !== null && v !== undefined);
+    const o = jmeno === 'vitr' ? osa(0, Math.max(5, ...hodnoty)) : jmeno === 'baterie' ? osa(...rozpetiV(hodnoty)) : osa(hodnoty.length ? Math.min(...hodnoty) - 0.5 : 0, hodnoty.length ? Math.max(...hodnoty) + 0.5 : 10);
     const x = (c: number) => L + ((c - od) / (doo - od)) * (W - L - P);
     const y = (v: number) => N + (1 - (v - o.a) / (o.b - o.a)) * (H - N - D);
     const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
     for (const v of o.dily) {
       svg.append(el('line', { x1: L, x2: W - P, y1: y(v), y2: y(v), stroke: 'rgba(11,46,27,.14)', 'stroke-width': 1 }),
-        el('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, String(v).replace('-', '−').replace('.', ',')));
+        el('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, v.toFixed(o.mista).replace('-', '−').replace('.', ',')));
     }
     for (const [c, popis] of znacky(od, doo, r, W < 520)) {
       if (x(c) < L + 12 || x(c) > W - P - 12) continue;
       svg.append(el('line', { x1: x(c), x2: x(c), y1: H - D, y2: H - D + 4, stroke: 'rgba(11,46,27,.4)' }), el('text', { x: x(c), y: H - 5, 'text-anchor': 'middle' }, popis));
     }
     const mezera = h.krok * 2.5;
-    const rada = (i: 1 | 5 | 6, barva: string) => el('path', {
-      d: cara(body.map((b) => [b[0], b[i]]), mezera, x, y), fill: 'none', stroke: `var(${barva})`, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round',
+    const rada = (i: 1 | 5 | 6 | 8, barva: string) => el('path', {
+      d: cara(body.map((b) => [b[0], b[i] ?? null]), mezera, x, y), fill: 'none', stroke: `var(${barva})`, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round',
     });
     if (jmeno === 'teplota' && r !== '24h') { // pásmo nejnižší až nejvyšší, po souvislých úsecích
       let usek: Bod[] = [];
@@ -146,13 +156,13 @@ export function spust() {
       }
       uzavri();
     }
-    svg.append(...(jmeno === 'vitr' ? [rada(6, '--g-naraz'), rada(5, '--g-vitr')] : [rada(1, '--g-teplota')]));
+    svg.append(...(jmeno === 'vitr' ? [rada(6, '--g-naraz'), rada(5, '--g-vitr')] : jmeno === 'baterie' ? [rada(8, '--g-baterie')] : [rada(1, '--g-teplota')]));
     const zamerovac = el('line', { y1: N, y2: H - D, stroke: 'rgba(11,46,27,.55)', 'stroke-width': 1, visibility: 'hidden' });
     svg.append(zamerovac);
     kam.append(svg);
-    const max = (i: number) => { const v = body.map((b) => b[i]).filter((q): q is number => q !== null); return v.length ? [Math.min(...v), Math.max(...v)] : null; };
-    const m = jmeno === 'vitr' ? max(6) : max(1);
-    kam.setAttribute('aria-label', m ? (jmeno === 'vitr' ? `${T.grafVitr}: ${T.naraz} max ${des(m[1])}` : `${T.grafTeplota}: ${des(m[0])} – ${des(m[1])}`) : T.bezDat);
+    const max = (i: number) => { const v = body.map((b) => b[i]).filter((q): q is number => q !== null && q !== undefined); return v.length ? [Math.min(...v), Math.max(...v)] : null; };
+    const m = max({ vitr: 6, teplota: 1, baterie: 8 }[jmeno]);
+    kam.setAttribute('aria-label', m ? (jmeno === 'vitr' ? `${T.grafVitr}: ${T.naraz} max ${des(m[1])}` : jmeno === 'baterie' ? `${T.grafBaterie}: ${volty(m[0])} – ${volty(m[1])}` : `${T.grafTeplota}: ${des(m[0])} – ${des(m[1])}`) : T.bezDat);
 
     const bublina = document.createElement('div');
     bublina.className = 'bublina';
@@ -170,6 +180,7 @@ export function spust() {
       cas.textContent = r === '1r' ? denMes(b[0]) : plne(b[0]);
       bublina.replaceChildren(cas, ...(jmeno === 'vitr'
         ? [radek(des(b[5], ' m/s'), T.prumer.toLowerCase()), radek(des(b[6], ' m/s'), T.naraz.toLowerCase()), radek(smerText(b[5], b[7]), '')]
+        : jmeno === 'baterie' ? [radek(volty(b[8], ' V'), r === '24h' ? '' : T.nejnizsi.toLowerCase())]
         : [radek(des(b[1], ' °C'), r === '24h' ? '' : T.prumer.toLowerCase()), ...(r === '24h' ? [] : [radek(`${des(b[2])} – ${des(b[3])} °C`, '')])]));
       bublina.hidden = false;
       const vlevo = px / W > 0.55;
@@ -201,16 +212,16 @@ export function spust() {
     if (!data || !(kam.parentElement as HTMLDetailsElement).open) return;
     const t = document.createElement('table');
     const hl = t.createTHead().insertRow();
-    for (const n of [T.cas, `${T.vitr} (m/s)`, `${T.naraz} (m/s)`, T.smer, `${T.teplota} (°C)`, `${T.vlhkost} (%)`]) { const th = document.createElement('th'); th.scope = 'col'; th.textContent = n; hl.append(th); }
+    for (const n of [T.cas, `${T.vitr} (m/s)`, `${T.naraz} (m/s)`, T.smer, `${T.teplota} (°C)`, `${T.vlhkost} (%)`, `${T.baterie} (V)`]) { const th = document.createElement('th'); th.scope = 'col'; th.textContent = n; hl.append(th); }
     const tb = t.createTBody();
     for (const b of data.h.body.slice().reverse()) {
       const tr = tb.insertRow();
-      for (const v of [data.r === '1r' ? denMes(b[0]) : plne(b[0]), des(b[5]), des(b[6]), b[7] === null ? '–' : smer(b[7]), des(b[1]), b[4] === null ? '–' : String(Math.round(b[4]))]) tr.insertCell().textContent = v;
+      for (const v of [data.r === '1r' ? denMes(b[0]) : plne(b[0]), des(b[5]), des(b[6]), b[7] === null ? '–' : smer(b[7]), des(b[1]), b[4] === null ? '–' : String(Math.round(b[4])), volty(b[8])]) tr.insertCell().textContent = v;
     }
     kam.append(t);
   };
 
-  const vse = () => { kresli('vitr'); kresli('teplota'); tabulka(); };
+  const vse = () => { kresli('vitr'); kresli('teplota'); kresli('baterie'); tabulka(); };
   let zadost = 0;
   const vyber = async (r: Rozsah) => {
     const moje = ++zadost;
@@ -221,7 +232,7 @@ export function spust() {
       if (moje !== zadost) return;
       if (!Array.isArray(h.body)) throw new Error('data');
       data = { r, h };
-      f('legendaT').hidden = r === '24h';
+      f('legendaT').hidden = f('legendaB').hidden = r === '24h';
       f('stavGrafu').hidden = h.body.length > 0;
       f('stavGrafu').textContent = h.body.length ? '' : T.bezDat;
       vse();
