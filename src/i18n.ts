@@ -186,8 +186,7 @@ const cs = {
   pravniInfo: 'Právní informace',
 
   // meteostanice
-  meteoLabel: 'Letiště Nová Ves',
-  meteoTitle: 'Meteostanice',
+  meteoTitle: 'Meteo',
   meteoDesc: 'Aktuální vítr, nárazy, teplota a vlhkost z meteostanice na letišti Spolku leteckých modelářů.',
   meteoBezJs: 'Měření se načítají skriptem. Zapněte v prohlížeči JavaScript.',
 
@@ -345,8 +344,7 @@ const pl: Slovnik = {
   ochranaDesc: 'Jak Stowarzyszenie Modelarzy Lotniczych przetwarza dane osobowe i co strona zapisuje w przeglądarce.',
   pravniInfo: 'Informacje prawne',
 
-  meteoLabel: 'Lotnisko Nová Ves',
-  meteoTitle: 'Stacja meteo',
+  meteoTitle: 'Meteo',
   meteoDesc: 'Aktualny wiatr, porywy, temperatura i wilgotność ze stacji meteo na lotnisku Stowarzyszenia Modelarzy Lotniczych.',
   meteoBezJs: 'Pomiary wczytuje skrypt. Włącz w przeglądarce JavaScript.',
 

@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import PageHead from '../components/PageHead.astro';
 import Meteostanice from '../components/Meteostanice.astro';
 import { jazyk, slovnik } from '../i18n';
 
@@ -8,7 +7,5 @@ const t = slovnik(jazyk(Astro.url));
 ---
 
 <Layout title={t.meteoTitle} description={t.meteoDesc}>
-  <PageHead label={t.meteoLabel} title={t.meteoTitle} />
-  <noscript><p class="wrap" style="padding-top: 48px">{t.meteoBezJs}</p></noscript>
   <Meteostanice />
 </Layout>

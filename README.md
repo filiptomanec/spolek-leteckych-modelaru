@@ -31,7 +31,7 @@ Náhled ve správě webu ukazuje stránku tak, jak bude na webu: šablony jsou v
 
 ## Meteostanice
 
-Stanice na letišti posílá měření na samostatný server `meteo-server/` (Cloudflare Worker + databáze D1), web je čte přes `api/meteo.js` a ukazuje na stránce `/meteo/` (`src/components/Meteostanice.astro`). Podobu zpráv určuje `meteo-server/src/protokol.js`; stanice ji má napevno v programu, proto se smí jen rozšiřovat.
+Stanice na letišti posílá měření na samostatný server `meteo-server/` (Cloudflare Worker + databáze D1), web je čte přes `api/meteo.js` a ukazuje na stránce `/meteo/` (`src/components/Meteostanice.astro`, budíky kreslí `src/lib/budiky.ts`, hodnoty a grafy `src/scripts/meteostanice.ts`). Podobu zpráv určuje `meteo-server/src/protokol.js`; stanice ji má napevno v programu, proto se smí jen rozšiřovat.
 
 - Adresa `https://meteostanice.house-engine.workers.dev` a název Workeru se nesmí změnit, stanice je má v programu.
 - Hlavní adresa stanice `https://meteo.spolekleteckychmodelaru.cz` jde přes samostatný projekt `meteostanice-adresa` na Vercelu (`meteo-server/adresa/vercel.json`), který zprávy jen předává Workeru. U WEDOSu k ní patří záznam CNAME `meteo` → `787eeeda31c1b1ab.vercel-dns-017.com`. Po přesunu DNS na Cloudflare ji připojit přímo k Workeru (Custom Domain) a projekt na Vercelu zrušit; pak začne fungovat i nešifrovaná adresa `http://`.

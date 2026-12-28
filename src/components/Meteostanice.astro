@@ -1,148 +1,305 @@
 ---
-// Obsah stránky Meteo (src/pages/meteo.astro): poslední měření z letiště a grafy. Data načte skript v prohlížeči z /api/meteo
-// (Vercel Function nad serverem v meteo-server/). Bez JavaScriptu se sekce nezobrazí.
-import { jazyk } from '../i18n';
+// Stránka Meteo (src/pages/meteo.astro): přístrojová deska s posledním měřením a průběhy. Číselníky se kreslí při sestavení webu
+// (src/lib/budiky.ts), hodnoty načte skript v prohlížeči z /api/meteo (Vercel Function nad serverem v meteo-server/).
+import { jazyk, slovnik } from '../i18n';
+import { pristroj, okenkoPanel, type Druh } from '../lib/budiky';
+import Snih from './Snih.astro';
+import SilvestrHlavicka from './SilvestrHlavicka.astro';
 
 const lang = jazyk(Astro.url);
+const t = slovnik(lang);
 const T = {
   cs: {
-    misto: 'Naměřeno přímo na letišti Nová Ves', vitr: 'Vítr', narazy: 'Nárazy', teplota: 'Teplota', vlhkost: 'Vlhkost',
-    rosnyBod: 'Rosný bod', bezvetri: 'Bezvětří', zmereno: 'Změřeno', nyni: 'před chvílí', pred: 'před', min: 'min', hod: 'h', dny: 'd',
-    odmlcela: 'Stanice se odmlčela, údaje nejsou aktuální.', prazdno: 'Stanice zatím neposlala žádná měření.', nacitam: 'Načítám měření…', chyba: 'Měření se teď nepodařilo načíst.',
-    prumer: 'Průměr', naraz: 'Náraz', rozpeti: 'Nejnižší až nejvyšší', smer: 'Směr', cas: 'Čas', obdobi: 'Období grafů', bezDat: 'Za toto období nejsou žádná data.',
-    tabulka: 'Hodnoty v tabulce', ukazka: 'Ukázková data, ne skutečné měření', grafVitr: 'Vítr v m/s', grafTeplota: 'Teplota ve °C', baterie: 'Baterie stanice', grafBaterie: 'Napětí baterie ve V', nejnizsi: 'Nejnižší napětí', orientacne: 'Údaje jsou orientační.',
-    rozsahy: { '3h': '3 hodiny', '24h': '24 hodin', '7d': '7 dní', '30d': '30 dní', '1r': 'Rok' },
+    vitr: 'Vítr', narazy: 'Nárazy', smer: 'Směr', smerVetru: 'Směr větru', teplota: 'Teplota', vlhkost: 'Vlhkost', rosnyBod: 'rosný bod', baterie: 'Baterie', cas: 'Čas',
+    zmereno: 'Změřeno', nyni: 'před chvílí', pred: 'před', min: 'min', hod: 'h', dny: 'd', nejvic: 'nejvíc', dnes: 'dnes', vcera: 'včera',
+    odmlcela: 'Stanice se odmlčela, údaje nejsou aktuální.', prazdno: 'Stanice zatím neposlala žádná měření.', nacitam: 'Načítám měření…', chyba: 'Měření se teď nepodařilo načíst.', bezDat: 'Za toto období nejsou žádná data.',
+    prumer: 'průměr', narazyLeg: 'nárazy', pasmo: 'nejnižší až nejvyšší', nejnizsi: 'nejnižší hodnota', od: 'od', doo: 'do', kam: 'šipka: kam fouká', odkud: 'písmena: odkud',
+    nejNaraz: 'Nejvyšší náraz', nejMin: 'Nejnižší teplota', nejMax: 'Nejvyšší teplota', obdobi: 'Období', tabulka: 'Hodnoty v tabulce', ukazka: 'Ukázková data', orientacne: 'Údaje jsou orientační.',
+    grafy: 'Průběhy. Šipkami vlevo a vpravo procházíte jednotlivá měření.', ted: 'Teď',
+    zkr: { teplota: 'TEPLOTA', vlhkost: 'VLHKOST' },
+    rozsahy: { '3h': ['3 hodiny', '3 h'], '24h': ['24 hodin', '24 h'], '7d': ['7 dní', '7 dní'], '30d': ['30 dní', '30 dní'], '1r': ['Rok', 'Rok'] },
+    prubeh: { '3h': 'Průběh za 3 hodiny', '24h': 'Průběh za 24 hodin', '7d': 'Průběh za 7 dní', '30d': 'Průběh za 30 dní', '1r': 'Průběh za rok' },
     smery: ['S', 'SV', 'V', 'JV', 'J', 'JZ', 'Z', 'SZ'],
+    odkudVane: ['od severu', 'od severovýchodu', 'od východu', 'od jihovýchodu', 'od jihu', 'od jihozápadu', 'od západu', 'od severozápadu'],
+    sila: ['bezvětří', 'vánek', 'větřík', 'slabý vítr', 'mírný vítr', 'čerstvý vítr', 'silný vítr', 'mírný vichr', 'čerstvý vichr', 'silný vichr', 'plný vichr', 'vichřice', 'orkán'],
   },
   pl: {
-    misto: 'Pomiar bezpośrednio na lotnisku Nová Ves', vitr: 'Wiatr', narazy: 'Porywy', teplota: 'Temperatura', vlhkost: 'Wilgotność',
-    rosnyBod: 'Punkt rosy', bezvetri: 'Bezwietrznie', zmereno: 'Pomiar', nyni: 'przed chwilą', pred: 'sprzed', min: 'min', hod: 'godz.', dny: 'd',
-    odmlcela: 'Stacja zamilkła, dane nie są aktualne.', prazdno: 'Stacja nie przesłała jeszcze żadnych pomiarów.', nacitam: 'Wczytywanie pomiarów…', chyba: 'Nie udało się teraz wczytać pomiarów.',
-    prumer: 'Średnia', naraz: 'Poryw', rozpeti: 'Od najniższej do najwyższej', smer: 'Kierunek', cas: 'Czas', obdobi: 'Okres wykresów', bezDat: 'Brak danych z tego okresu.',
-    tabulka: 'Wartości w tabeli', ukazka: 'Dane przykładowe, nie rzeczywisty pomiar', grafVitr: 'Wiatr w m/s', grafTeplota: 'Temperatura w °C', baterie: 'Bateria stacji', grafBaterie: 'Napięcie baterii w V', nejnizsi: 'Najniższe napięcie', orientacne: 'Dane mają charakter orientacyjny.',
-    rozsahy: { '3h': '3 godziny', '24h': '24 godziny', '7d': '7 dni', '30d': '30 dni', '1r': 'Rok' },
+    vitr: 'Wiatr', narazy: 'Porywy', smer: 'Kierunek', smerVetru: 'Kierunek wiatru', teplota: 'Temperatura', vlhkost: 'Wilgotność', rosnyBod: 'punkt rosy', baterie: 'Bateria', cas: 'Czas',
+    zmereno: 'Pomiar', nyni: 'przed chwilą', pred: 'sprzed', min: 'min', hod: 'godz.', dny: 'd', nejvic: 'maks.', dnes: 'dziś', vcera: 'wczoraj',
+    odmlcela: 'Stacja zamilkła, dane nie są aktualne.', prazdno: 'Stacja nie przesłała jeszcze żadnych pomiarów.', nacitam: 'Wczytywanie pomiarów…', chyba: 'Nie udało się teraz wczytać pomiarów.', bezDat: 'Brak danych z tego okresu.',
+    prumer: 'średnia', narazyLeg: 'porywy', pasmo: 'od najniższej do najwyższej', nejnizsi: 'najniższa wartość', od: 'od', doo: 'do', kam: 'strzałka: dokąd wieje', odkud: 'litery: skąd',
+    nejNaraz: 'Najsilniejszy poryw', nejMin: 'Najniższa temperatura', nejMax: 'Najwyższa temperatura', obdobi: 'Okres', tabulka: 'Wartości w tabeli', ukazka: 'Dane przykładowe', orientacne: 'Dane mają charakter orientacyjny.',
+    grafy: 'Przebiegi. Strzałkami w lewo i w prawo przechodzisz między pomiarami.', ted: 'Teraz',
+    zkr: { teplota: 'TEMP.', vlhkost: 'WILG.' },
+    rozsahy: { '3h': ['3 godziny', '3 h'], '24h': ['24 godziny', '24 h'], '7d': ['7 dni', '7 dni'], '30d': ['30 dni', '30 dni'], '1r': ['Rok', 'Rok'] },
+    prubeh: { '3h': 'Ostatnie 3 godziny', '24h': 'Ostatnie 24 godziny', '7d': 'Ostatnie 7 dni', '30d': 'Ostatnie 30 dni', '1r': 'Ostatni rok' },
     smery: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
+    odkudVane: ['z północy', 'z płn. wschodu', 'ze wschodu', 'z płd. wschodu', 'z południa', 'z płd. zachodu', 'z zachodu', 'z płn. zachodu'],
+    sila: ['cisza', 'powiew', 'słaby wiatr', 'łagodny wiatr', 'umiarkowany wiatr', 'dość silny wiatr', 'silny wiatr', 'bardzo silny wiatr', 'sztorm', 'silny sztorm', 'bardzo silny sztorm', 'gwałtowny sztorm', 'huragan'],
   },
 }[lang];
+const strany = [0, 2, 4, 6].map((i) => T.smery[i]);
+const kresli = (d: Druh, nazev: string, jednotka: string, drobny = false) => pristroj(d, nazev, jednotka, strany, drobny);
+const PRAZDNE = '–';
+// Tvar přístrojového sloupku: mírně klenutá hlava a zúžený dřík, který pokračuje pod okraj panelu.
+const obrys = 'M168 1300V574C168 494 0 508 0 400V86C0 38 26 24 74 19C240 4 430 0 630 0S1020 4 1186 19C1234 24 1260 38 1260 86V400C1260 508 1092 494 1092 574V1300Z';
 ---
 
-<section class="meteo" id="meteostanice" data-lang={lang} data-t={JSON.stringify(T)}>
-  <div class="wrap">
-    <p class="src">{T.misto}<span data-f="stari"></span></p>
+<div class="meteo" id="meteostanice" data-lang={lang} data-t={JSON.stringify(T)}>
+  <section class="deska stripes" aria-label={T.ted}>
+    <Snih zavej={false} />
+    <SilvestrHlavicka />
+    <div class="wrap">
+      <div class="hlava" data-snih-text>
+        <div class="titul"><span class="marker" aria-hidden="true"></span><h1>{t.meteoTitle}</h1></div>
+        <p class="stari"><span data-f="stari">{T.nacitam}</span><span class="stitek" data-f="ukazka" hidden>{T.ukazka}</span></p>
+      </div>
+      <p class="hlaska" data-f="stav" role="status" hidden></p>
+      <noscript><p class="hlaska">{t.meteoBezJs}</p></noscript>
 
-    <p class="ukazka mono" data-f="ukazka" hidden>{T.ukazka}</p>
-    <p class="stav" data-f="stav" role="status">{T.nacitam}</p>
+      <div class="panel" data-f="panel">
+        <svg class="plech siroky" viewBox="0 0 1260 830" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="pl-lak" gradientUnits="userSpaceOnUse" x1="200" y1="0" x2="760" y2="806"><stop offset="0" stop-color="#1B3A29" /><stop offset=".45" stop-color="#152E20" /><stop offset="1" stop-color="#0F2318" /></linearGradient>
+            <linearGradient id="pl-hrana" gradientUnits="userSpaceOnUse" x1="260" y1="0" x2="760" y2="806"><stop offset="0" stop-color="#FFF" stop-opacity=".34" /><stop offset=".4" stop-color="#FFF" stop-opacity=".1" /><stop offset=".75" stop-color="#000" stop-opacity=".35" /><stop offset="1" stop-color="#000" stop-opacity=".5" /></linearGradient>
+            <filter id="pl-zrno" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4" result="t" /><feColorMatrix in="t" type="matrix" values="0 0 0 0 .75  0 0 0 0 .85  0 0 0 0 .78  .9 0 0 0 -.38" /><feComposite in2="SourceGraphic" operator="in" /></filter>
+            <filter id="pl-stin" x="-.1" y="-.1" width="1.2" height="1.25"><feGaussianBlur stdDeviation="16" /></filter>
+          </defs>
+          <path d={obrys} fill="#000" opacity=".42" transform="translate(13 20)" filter="url(#pl-stin)" />
+          <path d={obrys} fill="url(#pl-lak)" /><path d={obrys} fill="#FFF" opacity=".16" filter="url(#pl-zrno)" />
+          <path d={obrys} fill="none" stroke="url(#pl-hrana)" stroke-width="2" vector-effect="non-scaling-stroke" />
+        </svg>
+        <div class="plech-m uzky" aria-hidden="true">
+          <svg viewBox="0 0 378 48"><path d="M0 49V34C0 15 9 10 27 7.5C78 2 132 0 189 0S300 2 351 7.5C369 10 378 15 378 34V49Z" fill="url(#plm-lak)" /><path d="M1 48V34C1 16 10 11 27 8.5C78 3 132 1 189 1S300 3 351 8.5" fill="none" stroke="#FFF" stroke-opacity=".26" stroke-width="1.5" />
+            <defs><linearGradient id="plm-lak" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="378" y2="0"><stop offset="0" stop-color="#1A3827" /><stop offset=".5" stop-color="#152E20" /><stop offset="1" stop-color="#112619" /></linearGradient></defs></svg>
+          <div></div>
+          <svg viewBox="0 0 378 246"><path d="M0 -1V34C0 76 82 56 82 112V260H296V112C296 56 378 76 378 34V-1Z" fill="url(#plm-lak)" /><path d="M.75 0V34C.75 76 82.75 56 82.75 112V246" fill="none" stroke="#FFF" stroke-opacity=".16" stroke-width="1.5" /><path d="M377.25 0V34C377.25 76 295.25 56 295.25 112V246" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="1.5" /></svg>
+        </div>
 
-    <div class="grid" data-f="obsah" hidden>
-      <article class="ted">
-        <div class="ted-hl">
-          <svg class="ruzice" viewBox="0 0 120 120" aria-hidden="true">
-            <circle cx="60" cy="60" r="42" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5" />
-            {[0, 45, 90, 135, 180, 225, 270, 315].map((u) => <line x1="60" y1="18" x2="60" y2={u % 90 ? 23 : 27} stroke="currentColor" stroke-opacity=".6" stroke-width="1.5" transform={`rotate(${u} 60 60)`} />)}
-            <text x="60" y="9" text-anchor="middle" dominant-baseline="middle">{T.smery[0]}</text>
-            <text x="113" y="61" text-anchor="middle" dominant-baseline="middle">{T.smery[2]}</text>
-            <text x="60" y="113" text-anchor="middle" dominant-baseline="middle">{T.smery[4]}</text>
-            <text x="7" y="61" text-anchor="middle" dominant-baseline="middle">{T.smery[6]}</text>
-            <g data-f="sipka"><path d="M60 88V34M60 88l-12-14M60 88l12-14" fill="none" stroke="#FFD60A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></g>
-          </svg>
-          <div>
-            <p class="mono kicker">{T.vitr}</p>
-            <p class="ted-v"><span data-f="vitr"></span> <small>m/s</small></p>
-            <p class="ted-s" data-f="smer"></p>
+        <div class="rada velke">
+          <div class="bunka b-vitr"><Fragment set:html={kresli('vitr', T.vitr.toUpperCase(), 'm/s')} /><p class="ryti" data-f="sila"></p></div>
+          <div class="bunka b-smer">
+            <Fragment set:html={kresli('smer', T.smer.toUpperCase(), '')} /><Fragment set:html={kresli('smer', T.smer.toUpperCase(), '', true)} />
+            <div class="pod-smerem"><span class="stit uzky">{T.smer}</span><span class="okno" data-okno-panel="smer" set:html={okenkoPanel('b-ok-smer', PRAZDNE, 45)} /><p class="ryti"><span class="stit siroky">{T.smer}</span><span data-f="odkud"></span></p></div>
+          </div>
+          <div class="bunka b-narazy">
+            <Fragment set:html={kresli('narazy', T.narazy.toUpperCase(), 'm/s')} /><Fragment set:html={kresli('narazy', T.narazy.toUpperCase(), 'm/s', true)} />
+            <div class="okno-narazy uzky"><span class="okno" data-okno-panel="narazy" set:html={okenkoPanel('b-ok-narazy', PRAZDNE, 45)} /><span class="ryti">m/s</span></div>
+            <p class="ryti pamet" data-f="pamet" hidden><i aria-hidden="true"></i><span data-f="nejvic"></span></p>
           </div>
         </div>
-        <dl class="ted-dl">
-          <div><dt>{T.narazy}</dt><dd data-f="naraz"></dd></div>
-          <div><dt>{T.teplota}</dt><dd data-f="teplota"></dd></div>
-          <div><dt>{T.vlhkost}</dt><dd data-f="vlhkost"></dd></div>
-          <div><dt>{T.rosnyBod}</dt><dd data-f="rosnyBod"></dd></div>
-          <div><dt>{T.baterie}</dt><dd data-f="baterie"></dd></div>
-        </dl>
-        <p class="pozn">{T.orientacne}</p>
-      </article>
-
-      <div class="grafy">
-        <div class="volby" role="group" aria-label={T.obdobi}>
-          {Object.entries(T.rozsahy).map(([k, v]) => <button type="button" data-rozsah={k} aria-pressed={k === '24h' ? 'true' : 'false'}>{v}</button>)}
-        </div>
-        <p class="stav" data-f="stavGrafu" role="status" hidden></p>
-        <div data-f="grafy">
-          <figure class="graf">
-            <figcaption><span class="graf-n">{T.grafVitr}</span><span class="legenda"><span><i class="k-vitr"></i>{T.prumer}</span><span><i class="k-naraz"></i>{T.naraz}</span></span></figcaption>
-            <div class="platno" data-graf="vitr" tabindex="0" role="img"></div>
-          </figure>
-          <figure class="graf">
-            <figcaption><span class="graf-n">{T.grafTeplota}</span><span class="legenda" data-f="legendaT" hidden><span><i class="k-teplota"></i>{T.prumer}</span><span><i class="k-pasmo"></i>{T.rozpeti}</span></span></figcaption>
-            <div class="platno" data-graf="teplota" tabindex="0" role="img"></div>
-          </figure>
-          <figure class="graf">
-            <figcaption><span class="graf-n">{T.grafBaterie}</span><span class="legenda" data-f="legendaB" hidden><span><i class="k-baterie"></i>{T.nejnizsi}</span></span></figcaption>
-            <div class="platno nizky" data-graf="baterie" tabindex="0" role="img"></div>
-          </figure>
-          <details class="tab"><summary>{T.tabulka}</summary><div class="tab-in" data-f="tabulka"></div></details>
+        <div class="rada male">
+          <div class="bunka"><Fragment set:html={kresli('teplota', T.zkr.teplota, '°C')} /><p class="stit uzky">{T.teplota}</p></div>
+          <div class="bunka"><Fragment set:html={kresli('vlhkost', T.zkr.vlhkost, '%')} /><p class="stit uzky">{T.vlhkost}</p><p class="ryti" data-f="rosnyBod"></p></div>
+          <div class="bunka"><Fragment set:html={kresli('baterie', T.baterie.toUpperCase(), 'V')} /><p class="stit uzky">{T.baterie}</p></div>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
+
+  <section class="prubeh light" aria-labelledby="prubeh-h" data-f="prubeh">
+    <div class="wrap">
+      <div class="prubeh-hl">
+        <h2 id="prubeh-h" data-f="nadpis">{T.prubeh['24h']}</h2>
+        <div class="volby" role="group" aria-label={T.obdobi}>
+          {Object.entries(T.rozsahy).map(([k, [cely, kratky]]) => <button type="button" data-rozsah={k} aria-pressed={k === '24h' ? 'true' : 'false'} aria-label={cely}><span class="siroky">{cely}</span><span class="uzky">{kratky}</span></button>)}
+        </div>
+      </div>
+      <p class="stav-grafu" data-f="stavGrafu" role="status">{T.nacitam}</p>
+      <div data-f="obsah" class="obsah" hidden>
+        <dl class="souhrn">
+          {[['souhrnNaraz', T.nejNaraz, 'm/s'], ['souhrnMin', T.nejMin, '°C'], ['souhrnMax', T.nejMax, '°C']].map(([k, n, j]) => (
+            <div><dt>{n}<span class="kdy uzky" data-kdy={k}></span></dt><dd><b data-f={k}></b><small>{j}</small><span class="kdy siroky" data-kdy={k}></span></dd></div>
+          ))}
+        </dl>
+        <div class="zapis" data-f="zapis" tabindex="0" role="group" aria-label={T.grafy}>
+          <div class="osa siroky"><span>{T.cas}</span><div class="casy"></div></div>
+          <div class="pas"><div class="popis"><h3>{T.vitr} <small class="uzky">m/s</small></h3><p class="leg"><i class="c-naraz"></i>{T.narazyLeg}<span class="siroky">, m/s</span></p><p class="leg"><i class="c-vitr"></i>{T.prumer}<span class="siroky">, m/s</span></p></div><div class="platno" data-graf="vitr"></div><div class="casy uzky"></div></div>
+          <div class="pas"><div class="popis"><h3>{T.smerVetru}</h3><p class="leg vysv"><span>{T.kam}</span><span>{T.odkud}</span></p></div><div class="platno" data-graf="smer"></div><div class="casy uzky"></div></div>
+          <div class="pas"><div class="popis"><h3>{T.teplota} <small class="uzky">°C</small></h3><p class="leg siroky">°C</p><p class="leg" data-f="legPasmo" hidden><i class="c-pasmo"></i>{T.pasmo}</p></div><div class="platno" data-graf="teplota"></div><div class="casy uzky"></div></div>
+          <div class="pas"><div class="popis"><h3>{T.vlhkost}</h3><p class="leg" data-f="rozpetiVlhkost"></p></div><div class="platno" data-graf="vlhkost"></div><div class="casy uzky"></div></div>
+          <div class="pas"><div class="popis"><h3>{T.baterie}</h3><p class="leg" data-f="rozpetiBaterie"></p><p class="leg" data-f="legNejnizsi" hidden>{T.nejnizsi}</p></div><div class="platno" data-graf="baterie"></div><div class="casy uzky"></div></div>
+          <div class="osa dole siroky"><span></span><div class="casy"></div></div>
+          <div class="zamer" data-f="zamer" hidden></div>
+          <div class="bublina" data-f="bublina" hidden aria-live="polite"></div>
+        </div>
+        <details class="tab"><summary><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l6 6 6-6" /></svg><span>{T.tabulka}</span></summary><div class="tab-in" data-f="tabulka"></div></details>
+      </div>
+      <p class="pozn">{T.orientacne}</p>
+    </div>
+  </section>
+</div>
 
 <style is:global>
-  .meteo { display: none; padding-top: clamp(32px, 4vw, 56px); --g-vitr: #1F6B3A; --g-naraz: #3B7DD8; --g-teplota: #1F6B3A; --g-baterie: #1F6B3A; }
-  .js .meteo { display: block; }
-  .meteo .src { margin: 0 0 24px; font-size: 1.0625rem; color: var(--moss); }
-  .meteo .stav { margin: 0; font-size: 1.0625rem; color: var(--moss); }
-  .meteo .ukazka { margin: 0 0 16px; padding: 8px 14px; background: var(--yellow); color: var(--deep); border-radius: var(--r); font-size: 0.8125rem; width: fit-content; }
-  .meteo .stav:not([hidden]) + .grid:not([hidden]) { margin-top: 16px; }
-  .meteo .grid { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 24px; align-items: start; }
-  .meteo .grid[hidden] { display: none; }
+  .meteo { --naraz: #3B7DD8; --vitr: #1F6B3A; --cara: #0F3D24; --linka: rgba(11, 46, 27, .2); }
+  .meteo .uzky { display: none; }
+  .meteo [hidden] { display: none !important; }
 
-  .meteo .ted { background: var(--bg); color: var(--paper); border-radius: var(--r); padding: 24px; display: flex; flex-direction: column; gap: 14px; }
-  .meteo .ted.stare .ted-hl, .meteo .ted.stare .ted-dl { opacity: .55; }
-  .meteo .ted-hl { display: flex; align-items: center; gap: 18px; }
-  .meteo .ruzice { width: 124px; height: 124px; flex: none; }
-  .meteo .ruzice text { font: 700 12px var(--mono); fill: var(--mint); }
-  .meteo .kicker { margin: 0; color: var(--yellow); font-size: 0.75rem; letter-spacing: .12em; }
-  .meteo .ted-v { margin: 0; font-family: var(--cond); font-weight: 900; font-size: 4rem; line-height: 1; white-space: nowrap; }
-  .meteo .ted-v small { font-size: 1.5rem; font-weight: 700; }
-  .meteo .ted-s { margin: 4px 0 0; color: var(--soft); }
-  .meteo .ted-dl { margin: 6px 0 0; padding-top: 16px; border-top: 1px solid var(--line-dark); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .meteo .ted-dl div { display: flex; flex-direction: column; gap: 4px; }
-  .meteo .ted-dl dt { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mint); }
-  .meteo .ted-dl dd { margin: 0; font-family: var(--cond); font-weight: 800; font-size: 1.625rem; line-height: 1.1; }
-  .meteo .pozn { margin: 0; font-size: 0.8125rem; color: var(--mint); }
+  /* ---------- přístrojová deska ---------- */
+  .meteo .deska { position: relative; background-color: var(--bg); color: var(--paper); border-top: 1px solid rgba(242, 244, 238, .14); overflow: clip; }
+  .meteo .deska .wrap { position: relative; padding-top: 36px; }
+  .meteo .hlava { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 40px; }
+  .meteo .titul { display: flex; flex-direction: column; gap: 16px; }
+  .meteo .marker { width: 228px; max-width: none; height: 33px; }
+  .meteo h1 { margin: 0; font-family: var(--cond); font-weight: 900; font-size: 6.1rem; line-height: .8; text-transform: uppercase; }
+  .meteo .stari { margin: 0; display: flex; align-items: center; gap: 20px; font-weight: 600; font-size: 1.625rem; line-height: 1.15; }
+  .meteo .stitek { padding: 8px 11px; border: 1.5px solid var(--mint); border-radius: var(--r-btn); font: 500 .9375rem/1 var(--mono); white-space: nowrap; }
+  .meteo .hlaska { margin: 24px 0 0; padding: 12px 18px; width: fit-content; background: var(--yellow); color: var(--deep); border-radius: var(--r-btn); font-weight: 600; font-size: 1.125rem; line-height: 1.35; }
 
-  .meteo .volby { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-  .meteo .volby button { min-height: 44px; padding: 0 16px; border: 1px solid var(--line-light); border-radius: var(--r-btn); background: #fff; color: var(--deep); font: 600 1rem var(--sans); cursor: pointer; }
+  .meteo .panel { position: relative; margin-top: 30px; padding: 46px 0 44px; display: flex; flex-direction: column; align-items: center; gap: 28px; }
+  .meteo .plech { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+  .meteo .rada { position: relative; width: 100%; display: flex; justify-content: space-evenly; }
+  .meteo .rada.male { width: 73.333%; }
+  .meteo .bunka { display: flex; flex-direction: column; align-items: center; gap: 13px; width: 26.67%; }
+  .meteo .male .bunka { width: 25.91%; }
+  .meteo .budik { display: block; width: 100%; height: auto; aspect-ratio: 1; overflow: visible; }
+  .meteo .budik.drobny, .meteo .budik .jednotka { display: none; }
+  /* vyrytý a barvou vylitý popisek na panelu */
+  .meteo .ryti, .meteo .stit { margin: 0; color: var(--paper); font-weight: 500; font-size: 1.4375rem; line-height: 1.2; text-shadow: -1px -1px 0 rgba(0, 0, 0, .55), 1px 1px 0 rgba(255, 255, 255, .07); white-space: nowrap; }
+  .meteo .stit { font-weight: 600; font-size: 1.125rem; letter-spacing: .07em; text-transform: uppercase; }
+  .meteo .stit.siroky { display: block; }
+  .meteo .velke .ryti { min-height: 1.2em; }
+  .meteo .velke .bunka > .ryti { height: 60px; display: flex; align-items: center; gap: 9px; }
+  .meteo .pod-smerem { height: 60px; display: flex; align-items: center; gap: 15px; }
+  .meteo .okno svg { display: block; overflow: visible; }
+  .meteo .pamet i { width: 19px; height: 4px; border-radius: 1px; background: #E5372B; box-shadow: 1px 1.5px 1.5px rgba(0, 0, 0, .5); }
+  .meteo .pamet[hidden] { display: flex !important; visibility: hidden; } /* místo zůstává, ať panel po načtení neposkočí */
+  .meteo .male .ryti { height: 27px; font-size: 1.375rem; }
+  /* Zhasnutý číselník: než přijdou data nebo když se stanice odmlčí. */
+  .meteo .zhasnuto { opacity: .62; transition: opacity .5s ease-out; }
+  .meteo .panel.sviti .zhasnuto { opacity: 0; }
+  .meteo .panel:not(.sviti) .ryti { opacity: .6; }
+  .meteo .ruc[data-ruc="smer"] { visibility: hidden; }
+
+  /* ---------- průběhy ---------- */
+  .meteo .prubeh { padding: 58px 0 0; }
+  .meteo .prubeh-hl { display: flex; align-items: center; justify-content: space-between; gap: 20px 40px; }
+  .meteo h2 { margin: 0; font-family: var(--cond); font-weight: 800; font-size: 3.25rem; line-height: 1; text-transform: uppercase; }
+  .meteo .volby { display: flex; gap: 8px; }
+  .meteo .volby button { height: 50px; padding: 0 20px; border: 2px solid rgba(11, 46, 27, .5); border-radius: var(--r-btn); background: transparent; color: var(--deep); font: 600 1.1875rem/1 var(--sans); white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
+  .meteo .volby button:hover { background: rgba(11, 46, 27, .08); }
   .meteo .volby button[aria-pressed="true"] { background: var(--bg); border-color: var(--bg); color: var(--paper); }
-  .meteo .graf { margin: 0 0 16px; padding: 18px 18px 10px; background: #fff; border: 1px solid var(--line-light); border-radius: var(--r); }
-  .meteo .graf figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; margin-bottom: 8px; color: var(--deep); }
-  .meteo .graf-n { font-family: var(--cond); font-weight: 800; font-size: 1.25rem; }
-  .meteo .legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.875rem; color: var(--moss); }
-  .meteo .legenda[hidden] { display: none; }
-  .meteo .legenda > span { display: inline-flex; align-items: center; gap: 7px; }
-  .meteo .legenda i { width: 18px; height: 0; border-top: 2px solid; }
-  .meteo .k-vitr, .meteo .k-teplota, .meteo .k-baterie { border-color: var(--g-vitr) !important; }
-  .meteo .k-naraz { border-color: var(--g-naraz) !important; }
-  .meteo .k-pasmo { height: 10px !important; border: 0 !important; background: rgba(31, 107, 58, .18); border-radius: 2px; }
-  .meteo .platno { position: relative; height: 220px; touch-action: pan-y; }
-  .meteo .platno.nizky { height: 160px; }
-  .meteo .platno:focus-visible { outline: 2px solid var(--bg); outline-offset: 4px; border-radius: 2px; }
-  .meteo .platno svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .meteo .platno text { font: 500 12px var(--sans); fill: var(--moss); }
-  .meteo .bublina { position: absolute; top: 0; pointer-events: none; padding: 8px 12px; background: var(--deep); color: var(--paper); border-radius: var(--r); font-size: 0.8125rem; line-height: 1.5; white-space: nowrap; z-index: 2; }
-  .meteo .bublina b { font-size: 0.9375rem; }
-  .meteo .bublina span { display: block; }
-  .meteo [data-f="grafy"].nacita { opacity: .45; }
-  .meteo .tab summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--deep); font-weight: 600; }
-  .meteo .tab-in { max-height: 320px; overflow: auto; border: 1px solid var(--line-light); border-radius: var(--r); background: #fff; }
-  .meteo .tab table { width: 100%; border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
-  .meteo .tab th, .meteo .tab td { padding: 6px 12px; text-align: right; border-bottom: 1px solid var(--line-light); white-space: nowrap; }
-  .meteo .tab th { position: sticky; top: 0; background: var(--paper); }
-  .meteo .tab th:first-child, .meteo .tab td:first-child { text-align: left; }
+  .meteo .stav-grafu { margin: 28px 0 0; font-size: 1.125rem; color: var(--moss); }
+  .meteo .obsah.nacita { opacity: .5; }
+  .meteo .souhrn { margin: 32px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; }
+  .meteo .souhrn > div { padding-top: 15px; border-top: 2px solid var(--deep); display: flex; flex-direction: column; gap: 12px; }
+  .meteo .souhrn dt { font-weight: 500; font-size: 1.1875rem; line-height: 1.2; color: var(--moss); }
+  .meteo .souhrn dd { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; font-family: var(--cond); line-height: .8; }
+  .meteo .souhrn b { font-weight: 800; font-size: 4rem; }
+  .meteo .souhrn small { font-weight: 700; font-size: 1.75rem; }
+  .meteo .souhrn .kdy.siroky { margin-left: 10px; font: 500 1.25rem/1.2 var(--sans); }
 
-  @media (max-width: 67.5em) { .meteo .grid { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 43.75em) { .meteo .volby { gap: 6px; } .meteo .volby button { flex: 1 1 auto; padding: 0 7px; font-size: 0.9375rem; } .meteo .graf { padding: 14px 12px 8px; } .meteo .platno { height: 200px; } .meteo .platno.nizky { height: 150px; } }
-  @media (min-width: 67.5625em) { .meteo .ted-v { zoom: .8333; } }
+  .meteo .zapis { position: relative; margin-top: 38px; background: #fff; border: 1px solid var(--linka); border-radius: var(--r); touch-action: pan-y; }
+  .meteo .zapis:focus-visible { outline: 3px solid var(--hover-light); outline-offset: 3px; }
+  .meteo .pas, .meteo .osa { display: grid; grid-template-columns: 200px minmax(0, 1fr); }
+  .meteo .pas + .pas, .meteo .osa.dole { border-top: 1px solid var(--linka); }
+  .meteo .osa:not(.dole) { border-bottom: 1px solid var(--linka); }
+  .meteo .osa > span { padding: 9px 0 0 24px; font-size: 1.0625rem; line-height: 1.2; color: var(--moss); }
+  .meteo .popis { padding: 18px 0 14px 24px; display: flex; flex-direction: column; gap: 9px; }
+  .meteo h3 { margin: 0; font-family: var(--cond); font-weight: 800; font-size: 1.8125rem; line-height: 1; text-transform: uppercase; }
+  .meteo h3 small { font: 400 1.0625rem/1 var(--sans); text-transform: none; color: var(--moss); }
+  .meteo .leg { margin: 0; font-size: 1.0625rem; line-height: 1.25; color: var(--moss); }
+  .meteo .leg i { display: inline-block; width: 20px; height: 4px; margin-right: 8px; border-radius: 2px; vertical-align: middle; }
+  .meteo .vysv span { display: block; }
+  .meteo .c-naraz { background: var(--naraz); } .meteo .c-vitr { background: var(--vitr); } .meteo .c-pasmo { height: 12px !important; background: rgba(31, 107, 58, .2); }
+  .meteo .platno { position: relative; margin: 0 22px 0 56px; }
+  .meteo .platno[data-graf="vitr"] { min-height: 290px; } .meteo .platno[data-graf="smer"] { min-height: 100px; } .meteo .platno[data-graf="teplota"] { min-height: 184px; }
+  .meteo .platno[data-graf="vlhkost"], .meteo .platno[data-graf="baterie"] { min-height: 150px; }
+  .meteo .platno > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .meteo .casy { position: relative; height: 40px; margin: 0 22px 0 56px; }
+  .meteo .platno span, .meteo .casy span { position: absolute; font: 400 .9375rem/17px var(--mono); color: var(--moss); white-space: nowrap; }
+  .meteo .casy span { top: 11px; transform: translateX(-50%); }
+  .meteo .casy .hl { font-weight: 500; color: var(--deep); }
+  .meteo .casy .konec { right: -14px; transform: none; }
+  .meteo .platno .y { right: calc(100% + 9px); transform: translateY(-50%); }
+  .meteo .platno .bod { width: 9px; height: 9px; border-radius: 50%; transform: translate(-50%, -50%); }
+  .meteo .platno .popisek { padding: 0 3px; background: #fff; font: 700 1.3125rem/1 var(--cond); color: var(--deep); }
+  .meteo .platno .sm { width: 40px; height: 40px; margin: -20px 0 0 -20px; top: 38px; }
+  .meteo .platno .sm svg { display: block; }
+  .meteo .platno .smt { top: 64px; transform: translateX(-50%); text-align: center; background: #fff; padding: 0 2px; }
+  .meteo .zamer { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(11, 46, 27, .6); pointer-events: none; }
+  .meteo .bublina { position: absolute; top: 48px; z-index: 2; padding: 10px 14px; background: var(--deep); color: var(--paper); border-radius: var(--r); font-size: 1rem; line-height: 1.5; white-space: nowrap; pointer-events: none; }
+  .meteo .bublina b { font-weight: 600; }
+  .meteo .bublina div { display: flex; justify-content: space-between; gap: 18px; }
+  .meteo .bublina div span:first-child { color: var(--mint); }
+
+  .meteo .tab { margin-top: 20px; }
+  .meteo .tab summary { display: inline-flex; align-items: center; gap: 12px; height: 50px; cursor: pointer; font-weight: 600; font-size: 1.1875rem; list-style: none; }
+  .meteo .tab summary::-webkit-details-marker { display: none; }
+  .meteo .tab summary span { text-decoration: underline; text-underline-offset: 4px; }
+  .meteo .tab[open] summary svg { transform: rotate(180deg); }
+  .meteo .tab-in { max-height: 460px; overflow: auto; margin: 10px 0 18px; }
+  .meteo table { width: 100%; border-collapse: collapse; font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
+  .meteo th, .meteo td { padding: 11px 16px 11px 0; text-align: right; font-weight: 400; border-top: 1px solid var(--linka); white-space: nowrap; }
+  .meteo thead th { position: sticky; top: 0; padding-top: 4px; border-top: 0; background: var(--paper); font-weight: 600; font-size: .9375rem; line-height: 1.3; color: var(--moss); vertical-align: bottom; }
+  .meteo th:first-child { text-align: left; font-weight: 600; }
+  .meteo .pozn { margin: 8px 0 0; font-size: 1.125rem; line-height: 1.3; color: var(--moss); }
+
+  /* ---------- mobil a tablet ---------- */
+  @media (max-width: 59.99em) {
+    .meteo .siroky, .meteo .stit.siroky { display: none; }
+    .meteo .uzky { display: block; }
+    .meteo span.uzky, .meteo small.uzky { display: inline; }
+    .meteo .deska .wrap { padding-top: 18px; }
+    .meteo .hlava { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .meteo .titul .marker { display: none; }
+    .meteo .deska .vlecka { top: 24px; }
+    .meteo h1 { font-size: 3.25rem; }
+    .meteo .stari { width: 100%; justify-content: space-between; gap: 12px; font-size: 1.1875rem; }
+    .meteo .hlaska { margin-top: 14px; font-size: 1.0625rem; }
+    /* Panel je kvůli místu o kousek širší než text a dole se zužuje kolem baterie (klenutý vršek, rovný střed, ramena). */
+    .meteo .panel { --sirka: min(100vw - 12px, 500px); width: var(--sirka); margin: 14px 0 0 50%; transform: translateX(-50%); padding: 14px 0 26px; gap: 22px; }
+    .meteo .plech-m { position: absolute; inset: 0; }
+    .meteo .plech-m svg { position: absolute; left: 0; width: 100%; display: block; overflow: hidden; }
+    .meteo .plech-m svg:first-child { top: 0; } .meteo .plech-m svg:last-child { bottom: 0; }
+    .meteo .plech-m div { position: absolute; top: calc(var(--sirka) * .125); right: 0; bottom: calc(var(--sirka) * .649); left: 0; background: linear-gradient(90deg, #1A3827, #152E20 50%, #112619); box-shadow: inset 1.5px 0 0 rgba(255, 255, 255, .16), inset -1.5px 0 0 rgba(0, 0, 0, .4); }
+    .meteo .rada, .meteo .rada.male { width: 100%; flex-wrap: wrap; justify-content: center; gap: 12px 2.65%; }
+    .meteo .bunka, .meteo .male .bunka { width: 46%; gap: 6px; }
+    .meteo .b-vitr { width: 77.25% !important; gap: 4px; }
+    .meteo .b-smer .budik:not(.drobny), .meteo .b-narazy .budik:not(.drobny) { display: none; }
+    .meteo .budik.drobny { display: block; }
+    .meteo .male .nazev { display: none; }
+    .meteo .male .budik .jednotka { display: inline; }
+    .meteo .male .cislo { font-size: 24px; }
+    .meteo .ryti { font-size: 1.125rem; }
+    .meteo .velke .bunka > .ryti { height: auto; min-height: 1.3em; }
+    .meteo .pod-smerem { width: 100%; height: auto; flex-wrap: wrap; justify-content: center; gap: 6px 9px; }
+    .meteo .pod-smerem .ryti { width: 100%; text-align: center; }
+    .meteo .okno-narazy { display: flex; align-items: center; gap: 9px; }
+    .meteo .okno svg { height: 52px; width: auto; }
+    .meteo .stit { font-size: 1rem; line-height: 1.25; }
+    .meteo .pamet { font-size: 1.0625rem; }
+    .meteo .male .ryti { height: auto; margin-top: -4px; font-size: 1.125rem; }
+
+    .meteo .prubeh { padding-top: 34px; }
+    .meteo .prubeh-hl { flex-direction: column; align-items: stretch; gap: 18px; }
+    .meteo h2 { font-size: 2.375rem; }
+    .meteo .volby { display: grid; grid-template-columns: .9fr 1fr 1.05fr 1.2fr .9fr; gap: 6px; max-width: 560px; }
+    .meteo .volby button { padding: 0; font-size: 1.0625rem; }
+    .meteo .obsah { display: flex; flex-direction: column; }
+    .meteo .zapis { order: -1; margin: 22px calc(-1 * var(--pad)) 0; border-width: 1px 0; border-radius: 0; }
+    .meteo .pas { display: block; padding: 16px var(--pad) 6px; }
+    .meteo .popis { padding: 0 0 8px; flex-flow: row wrap; align-items: baseline; gap: 4px 14px; }
+    .meteo .popis h3 { margin-right: auto; font-size: 1.6875rem; }
+    .meteo .vysv span { display: inline; } .meteo .vysv span + span::before { content: ', '; }
+    .meteo .platno, .meteo .casy { margin: 0 6px 0 42px; }
+    .meteo .platno[data-graf="vitr"] { min-height: 240px; } .meteo .platno[data-graf="smer"] { min-height: 88px; } .meteo .platno[data-graf="teplota"] { min-height: 172px; }
+    .meteo .platno[data-graf="vlhkost"], .meteo .platno[data-graf="baterie"] { min-height: 132px; }
+    .meteo .platno .sm { top: 30px; } .meteo .platno .smt { top: 52px; }
+    .meteo .casy { height: 28px; } .meteo .casy span { top: 5px; } .meteo .casy .konec { right: -6px; }
+    .meteo .platno span, .meteo .casy span { font-size: .875rem; }
+    .meteo .platno .popisek { font-size: 1.25rem; }
+    .meteo .souhrn { margin-top: 32px; grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .meteo .souhrn > div { padding: 14px 0; border-top: 1px solid var(--linka); flex-direction: row; align-items: center; justify-content: space-between; }
+    .meteo .souhrn > div:first-child { border-top: 2px solid var(--deep); }
+    .meteo .souhrn dt { color: var(--deep); font-size: 1.125rem; }
+    .meteo .souhrn .kdy.uzky { display: block; margin-top: 2px; font-weight: 400; font-size: 1.0625rem; color: var(--moss); }
+    .meteo .souhrn dd { gap: 6px; flex-wrap: nowrap; } .meteo .souhrn b { font-size: 2.875rem; } .meteo .souhrn small { width: 34px; font-size: 1.375rem; }
+    .meteo .bublina { font-size: .9375rem; }
+    .meteo .tab { margin-top: 0; border-top: 1px solid var(--linka); }
+    .meteo table { font-size: .9375rem; }
+    .meteo th, .meteo td { padding: 9px 10px 9px 0; }
+  }
 </style>
 
 <script>
