@@ -11,7 +11,7 @@ const T = {
     odmlcela: 'Stanice se odmlčela, údaje nejsou aktuální.', prazdno: 'Stanice zatím neposlala žádná měření.', nacitam: 'Načítám měření…', chyba: 'Měření se teď nepodařilo načíst.',
     prumer: 'Průměr', naraz: 'Náraz', rozpeti: 'Nejnižší až nejvyšší', smer: 'Směr', cas: 'Čas', obdobi: 'Období grafů', bezDat: 'Za toto období nejsou žádná data.',
     tabulka: 'Hodnoty v tabulce', ukazka: 'Ukázková data, ne skutečné měření', grafVitr: 'Vítr v m/s', grafTeplota: 'Teplota ve °C', baterie: 'Baterie stanice', grafBaterie: 'Napětí baterie ve V', nejnizsi: 'Nejnižší napětí', orientacne: 'Údaje jsou orientační.',
-    rozsahy: { '24h': '24 hodin', '7d': '7 dní', '30d': '30 dní', '1r': 'Rok' },
+    rozsahy: { '3h': '3 hodiny', '24h': '24 hodin', '7d': '7 dní', '30d': '30 dní', '1r': 'Rok' },
     smery: ['S', 'SV', 'V', 'JV', 'J', 'JZ', 'Z', 'SZ'],
   },
   pl: {
@@ -20,7 +20,7 @@ const T = {
     odmlcela: 'Stacja zamilkła, dane nie są aktualne.', prazdno: 'Stacja nie przesłała jeszcze żadnych pomiarów.', nacitam: 'Wczytywanie pomiarów…', chyba: 'Nie udało się teraz wczytać pomiarów.',
     prumer: 'Średnia', naraz: 'Poryw', rozpeti: 'Od najniższej do najwyższej', smer: 'Kierunek', cas: 'Czas', obdobi: 'Okres wykresów', bezDat: 'Brak danych z tego okresu.',
     tabulka: 'Wartości w tabeli', ukazka: 'Dane przykładowe, nie rzeczywisty pomiar', grafVitr: 'Wiatr w m/s', grafTeplota: 'Temperatura w °C', baterie: 'Bateria stacji', grafBaterie: 'Napięcie baterii w V', nejnizsi: 'Najniższe napięcie', orientacne: 'Dane mają charakter orientacyjny.',
-    rozsahy: { '24h': '24 godziny', '7d': '7 dni', '30d': '30 dni', '1r': 'Rok' },
+    rozsahy: { '3h': '3 godziny', '24h': '24 godziny', '7d': '7 dni', '30d': '30 dni', '1r': 'Rok' },
     smery: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
   },
 }[lang];
@@ -141,7 +141,7 @@ const T = {
   .meteo .tab th:first-child, .meteo .tab td:first-child { text-align: left; }
 
   @media (max-width: 67.5em) { .meteo .grid { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 43.75em) { .meteo .graf { padding: 14px 12px 8px; } .meteo .platno { height: 200px; } .meteo .platno.nizky { height: 150px; } }
+  @media (max-width: 43.75em) { .meteo .volby { gap: 6px; } .meteo .volby button { flex: 1 1 auto; padding: 0 7px; font-size: 0.9375rem; } .meteo .graf { padding: 14px 12px 8px; } .meteo .platno { height: 200px; } .meteo .platno.nizky { height: 150px; } }
   @media (min-width: 67.5625em) { .meteo .ted-v { zoom: .8333; } }
 </style>
 

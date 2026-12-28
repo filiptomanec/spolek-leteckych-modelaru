@@ -3,11 +3,14 @@ type Bod = [cas: number, teplota: number | null, tmin: number | null, tmax: numb
 type Historie = { ted: number; krok: number; ukazka?: boolean; body: Bod[] };
 type Mereni = { cas: number; teplota: number | null; vlhkost: number | null; rosny_bod: number | null; vitr: number | null; naraz: number | null; smer: number | null; baterie?: number | null };
 type Ted = { ted: number; interval?: number; ukazka?: boolean; mereni: Mereni | null };
-type Rozsah = '24h' | '7d' | '30d' | '1r';
+type Rozsah = '3h' | '24h' | '7d' | '30d' | '1r';
 
 const PRAHA = 'Europe/Prague';
 const NS = 'http://www.w3.org/2000/svg';
-const DELKA: Record<Rozsah, number> = { '24h': 86400, '7d': 7 * 86400, '30d': 30 * 86400, '1r': 366 * 86400 };
+const DELKA: Record<Rozsah, number> = { '3h': 3 * 3600, '24h': 86400, '7d': 7 * 86400, '30d': 30 * 86400, '1r': 366 * 86400 };
+
+/** Krátká období ukazují přímo pětiminutová měření, delší hodinové nebo denní souhrny. */
+const kratke = (r: Rozsah) => r === '3h' || r === '24h';
 
 export function spust() {
   const sekce = document.getElementById('meteostanice');
@@ -80,9 +83,10 @@ export function spust() {
   /** Značky na ose x na hranicích místních hodin, dnů nebo měsíců. */
   const znacky = (od: number, doo: number, r: Rozsah, uzke: boolean): [number, string][] => {
     const v: [number, string][] = [];
-    const krok = r === '1r' ? 86400 : 3600;
+    const krok = r === '1r' ? 86400 : r === '3h' && !uzke ? 1800 : 3600;
     for (let c = Math.ceil(od / krok) * krok; c <= doo; c += krok) {
       if (r === '1r') { if (denHodina(c).den === 1 && (!uzke || new Date(c * 1000).getUTCMonth() % 2 === 0)) v.push([c, mesic(c)]); continue; }
+      if (r === '3h') { v.push([c, hhmm(c)]); continue; }
       const { den, hod } = denHodina(c);
       if (r === '24h' ? hod % (uzke ? 6 : 3) === 0 : hod === 0 && (r === '7d' ? true : (den - 1) % (uzke ? 10 : 5) === 0 && den < 31)) v.push([c, r === '24h' ? hhmm(c) : denMes(c)]);
     }
@@ -108,10 +112,10 @@ export function spust() {
     return d;
   };
 
-  /** Osa napětí má vždy aspoň 1 V, ať drobné kolísání nevypadá jako velký pokles. */
-  const rozpetiV = (v: number[]): [number, number] => {
-    if (!v.length) return [12, 14];
-    const a = Math.min(...v), b = Math.max(...v), chybi = Math.max(0, 1 - (b - a)) / 2;
+  /** Osa má vždy aspoň dané rozpětí, ať drobné kolísání nevypadá jako velká změna. */
+  const rozpeti = (v: number[], nejmene: number, prazdna: [number, number]): [number, number] => {
+    if (!v.length) return prazdna;
+    const a = Math.min(...v), b = Math.max(...v), chybi = Math.max(0, nejmene - (b - a)) / 2;
     return [a - chybi, b + chybi];
   };
 
@@ -127,7 +131,7 @@ export function spust() {
     const doo = h.ted, od = doo - DELKA[r];
     const body = h.body.filter((b) => b[0] >= od);
     const hodnoty = body.flatMap((b) => (jmeno === 'vitr' ? [b[5], b[6]] : jmeno === 'baterie' ? [b[8]] : [b[1], b[2], b[3]])).filter((v): v is number => v !== null && v !== undefined);
-    const o = jmeno === 'vitr' ? osa(0, Math.max(5, ...hodnoty)) : jmeno === 'baterie' ? osa(...rozpetiV(hodnoty)) : osa(hodnoty.length ? Math.min(...hodnoty) - 0.5 : 0, hodnoty.length ? Math.max(...hodnoty) + 0.5 : 10);
+    const o = jmeno === 'vitr' ? osa(0, Math.max(5, ...hodnoty)) : jmeno === 'baterie' ? osa(...rozpeti(hodnoty, 1, [12, 14])) : osa(...rozpeti(hodnoty, 4, [0, 10]));
     const x = (c: number) => L + ((c - od) / (doo - od)) * (W - L - P);
     const y = (v: number) => N + (1 - (v - o.a) / (o.b - o.a)) * (H - N - D);
     const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' });
@@ -143,7 +147,7 @@ export function spust() {
     const rada = (i: 1 | 5 | 6 | 8, barva: string) => el('path', {
       d: cara(body.map((b) => [b[0], b[i] ?? null]), mezera, x, y), fill: 'none', stroke: `var(${barva})`, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round',
     });
-    if (jmeno === 'teplota' && r !== '24h') { // pásmo nejnižší až nejvyšší, po souvislých úsecích
+    if (jmeno === 'teplota' && !kratke(r)) { // pásmo nejnižší až nejvyšší, po souvislých úsecích
       let usek: Bod[] = [];
       const uzavri = () => {
         if (usek.length > 1) svg.append(el('path', { fill: 'rgba(31,107,58,.18)', d: 'M' + [...usek.map((b) => `${x(b[0]).toFixed(1)} ${y(b[3]!).toFixed(1)}`), ...usek.slice().reverse().map((b) => `${x(b[0]).toFixed(1)} ${y(b[2]!).toFixed(1)}`)].join('L') + 'Z' }));
@@ -157,6 +161,11 @@ export function spust() {
       uzavri();
     }
     svg.append(...(jmeno === 'vitr' ? [rada(6, '--g-naraz'), rada(5, '--g-vitr')] : jmeno === 'baterie' ? [rada(8, '--g-baterie')] : [rada(1, '--g-teplota')]));
+    if (r === '3h') { // měření je málo, ať jsou vidět jednotlivě
+      for (const [i, barva] of ({ vitr: [[6, '--g-naraz'], [5, '--g-vitr']], teplota: [[1, '--g-teplota']], baterie: [[8, '--g-baterie']] } as const)[jmeno]) {
+        for (const b of body) { const v = b[i]; if (v !== null && v !== undefined) svg.append(el('circle', { cx: x(b[0]).toFixed(1), cy: y(v).toFixed(1), r: 2.5, fill: `var(${barva})` })); }
+      }
+    }
     const zamerovac = el('line', { y1: N, y2: H - D, stroke: 'rgba(11,46,27,.55)', 'stroke-width': 1, visibility: 'hidden' });
     svg.append(zamerovac);
     kam.append(svg);
@@ -180,8 +189,8 @@ export function spust() {
       cas.textContent = r === '1r' ? denMes(b[0]) : plne(b[0]);
       bublina.replaceChildren(cas, ...(jmeno === 'vitr'
         ? [radek(des(b[5], ' m/s'), T.prumer.toLowerCase()), radek(des(b[6], ' m/s'), T.naraz.toLowerCase()), radek(smerText(b[5], b[7]), '')]
-        : jmeno === 'baterie' ? [radek(volty(b[8], ' V'), r === '24h' ? '' : T.nejnizsi.toLowerCase())]
-        : [radek(des(b[1], ' °C'), r === '24h' ? '' : T.prumer.toLowerCase()), ...(r === '24h' ? [] : [radek(`${des(b[2])} – ${des(b[3])} °C`, '')])]));
+        : jmeno === 'baterie' ? [radek(volty(b[8], ' V'), kratke(r) ? '' : T.nejnizsi.toLowerCase())]
+        : [radek(des(b[1], ' °C'), kratke(r) ? '' : T.prumer.toLowerCase()), ...(kratke(r) ? [] : [radek(`${des(b[2])} – ${des(b[3])} °C`, '')])]));
       bublina.hidden = false;
       const vlevo = px / W > 0.55;
       bublina.style.left = vlevo ? 'auto' : `${(px / W) * 100 + 2}%`;
@@ -223,21 +232,22 @@ export function spust() {
 
   const vse = () => { kresli('vitr'); kresli('teplota'); kresli('baterie'); tabulka(); };
   let zadost = 0;
-  const vyber = async (r: Rozsah) => {
+  const vyber = async (r: Rozsah, potichu = false) => {
     const moje = ++zadost;
     sekce.querySelectorAll<HTMLButtonElement>('[data-rozsah]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.rozsah === r)));
-    f('grafy').classList.add('nacita');
+    if (!potichu) f('grafy').classList.add('nacita');
     try {
-      const h = await nacti<Historie>(r);
+      const h = await nacti<Historie>(r === '3h' ? '24h' : r);
       if (moje !== zadost) return;
       if (!Array.isArray(h.body)) throw new Error('data');
+      if (r === '3h') h.body = h.body.filter((b) => b[0] >= h.ted - DELKA['3h']);
       data = { r, h };
-      f('legendaT').hidden = f('legendaB').hidden = r === '24h';
+      f('legendaT').hidden = f('legendaB').hidden = kratke(r);
       f('stavGrafu').hidden = h.body.length > 0;
       f('stavGrafu').textContent = h.body.length ? '' : T.bezDat;
       vse();
     } catch {
-      if (moje !== zadost) return;
+      if (moje !== zadost || potichu) return;
       f('stavGrafu').textContent = T.chyba;
       f('stavGrafu').hidden = false;
     } finally {
@@ -255,6 +265,7 @@ export function spust() {
     try {
       const mam = vypisTed(await nacti<Ted>('ted'));
       if (mam && !data) await vyber('24h');
+      else if (mam && data && kratke(data.r) && posledni!.cas > (data.h.body.at(-1)?.[0] ?? 0)) await vyber(data.r, true); // přibylo měření
     } catch {
       if (!posledni) { f('stav').textContent = T.chyba; f('stav').hidden = false; }
     }
