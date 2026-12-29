@@ -282,7 +282,7 @@ export function spust() {
     bub.hidden = f('zamer').hidden = false;
     f('zamer').style.left = `${px}px`;
     const napravo = px + 16 + bub.offsetWidth < zapis.clientWidth;
-    bub.style.left = `${napravo ? px + 16 : Math.max(4, px - 16 - bub.offsetWidth)}px`;
+    bub.style.marginLeft = `${napravo ? px + 16 : Math.max(4, px - 16 - bub.offsetWidth)}px`;
   };
   const najdi = (e: PointerEvent) => {
     if (!data?.h.body.length) return;

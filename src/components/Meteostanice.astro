@@ -121,7 +121,7 @@ const obrys = 'M168 1300V574C168 494 0 508 0 400V86C0 38 26 24 74 19C240 4 430 0
           <div class="pas"><div class="popis"><h3>{T.baterie}</h3><p class="leg" data-f="rozpetiBaterie"></p><p class="leg" data-f="legNejnizsi" hidden>{T.nejnizsi}</p></div><div class="platno" data-graf="baterie"></div><div class="casy uzky"></div></div>
           <div class="osa dole siroky"><span></span><div class="casy"></div></div>
           <div class="zamer" data-f="zamer" hidden></div>
-          <div class="bublina" data-f="bublina" hidden aria-live="polite"></div>
+          <div class="vrstva"><div class="bublina" data-f="bublina" hidden aria-live="polite"></div></div>
         </div>
         <details class="tab"><summary><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l6 6 6-6" /></svg><span>{T.tabulka}</span></summary><div class="tab-in" data-f="tabulka"></div></details>
       </div>
@@ -218,7 +218,9 @@ const obrys = 'M168 1300V574C168 494 0 508 0 400V86C0 38 26 24 74 19C240 4 430 0
   .meteo .platno .sm svg { display: block; }
   .meteo .platno .smt { top: 64px; transform: translateX(-50%); text-align: center; background: #fff; padding: 0 2px; }
   .meteo .zamer { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(11, 46, 27, .6); pointer-events: none; }
-  .meteo .bublina { position: absolute; top: 48px; z-index: 2; padding: 10px 14px; background: var(--deep); color: var(--paper); border-radius: var(--r); font-size: 1rem; line-height: 1.5; white-space: nowrap; pointer-events: none; }
+  /* Bublina se při posouvání stránky drží u horního okraje obrazovky, aby byla vidět i u spodních grafů. */
+  .meteo .vrstva { position: absolute; inset: 0; z-index: 2; padding: 48px 0 12px; pointer-events: none; }
+  .meteo .bublina { position: sticky; top: 12px; width: max-content; padding: 10px 14px; background: var(--deep); color: var(--paper); border-radius: var(--r); font-size: 1rem; line-height: 1.5; white-space: nowrap; pointer-events: none; }
   .meteo .bublina b { font-weight: 600; }
   .meteo .bublina div { display: flex; justify-content: space-between; gap: 18px; }
   .meteo .bublina div span:first-child { color: var(--mint); }
