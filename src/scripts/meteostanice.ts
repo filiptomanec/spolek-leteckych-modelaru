@@ -300,10 +300,11 @@ export function spust() {
     if (e.key === 'Escape') skryj();
   });
 
+  /** Tabulka se plní spolu s grafem, i když je zavřená: na některých telefonech událost toggle po otevření nepřišla a zůstala prázdná. */
   const tabulka = () => {
     const kam = f('tabulka');
     kam.replaceChildren();
-    if (!data || !(kam.parentElement as HTMLDetailsElement).open) return;
+    if (!data) return;
     const t = document.createElement('table'), hl = t.createTHead().insertRow(), tb = t.createTBody(), { r } = data;
     for (const [n, j] of [[T.cas, ''], [T.vitr, 'm/s'], [T.narazy, 'm/s'], [T.smer, ''], [T.teplota, '°C'], [T.vlhkost, '%'], [T.baterie, 'V']]) { const th = document.createElement('th'); th.scope = 'col'; th.append(n, ...(j ? [document.createElement('br'), j] : [])); hl.append(th); }
     for (const b of data.h.body.slice().reverse()) {
@@ -346,7 +347,6 @@ export function spust() {
   sekce.querySelectorAll<HTMLButtonElement>('[data-rozsah]').forEach((b) => b.addEventListener('click', () => void vyber(b.dataset.rozsah as Rozsah)));
   sekce.querySelector('details')!.addEventListener('toggle', (e) => {
     const d = e.currentTarget as HTMLDetailsElement;
-    tabulka();
     // Odkaz bývá při klepnutí u dolního okraje obrazovky a tabulka by se otevřela pod ním, mimo dohled.
     if (d.open) d.scrollIntoView({ block: 'nearest', behavior: bezPohybu() ? 'instant' : 'smooth' });
   });
