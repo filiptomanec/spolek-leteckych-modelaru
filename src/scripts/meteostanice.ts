@@ -172,6 +172,8 @@ export function spust() {
 
   const svg = (n: string, a: Record<string, string | number>) => { const e = document.createElementNS(NS, n); for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v)); return e; };
   const span = (trida: string, text: string, styl: Partial<CSSStyleDeclaration>) => { const s = document.createElement('span'); s.className = trida; s.textContent = text; Object.assign(s.style, styl); return s; };
+  /** Text do append() jen jako uzel: některá rozšíření Safari append() obalují a na holém textu spadnou. */
+  const text = (t: string) => document.createTextNode(t);
   /** Čára s mezerou všude, kde data chybí. */
   const cara = (body: [number, number | null | undefined][], mezera: number, x: (c: number) => number, y: (h: number) => number) => {
     let d = '', pred = -Infinity;
@@ -241,7 +243,7 @@ export function spust() {
         g.append(svg('path', { d: 'M0 16V-12', stroke: '#fff', 'stroke-width': 8 }), svg('path', { d: 'M0 16V-12', stroke: '#0B2E1B', 'stroke-width': 2.5 }), svg('path', { d: 'M0 -16L6.5 -5H-6.5Z', fill: '#0B2E1B' }));
         s.append(g); e.append(s); kam.append(e);
         const t = span('smt', T.smery[smer(a)], { left: `${px}px` });
-        if (r === '3h') { t.append(document.createElement('br'), `${a || 360}°`); }
+        if (r === '3h') { t.append(document.createElement('br'), text(`${a || 360}°`)); }
         kam.append(t);
       } }
 
@@ -300,13 +302,12 @@ export function spust() {
     if (e.key === 'Escape') skryj();
   });
 
-  /** Tabulka se plní spolu s grafem, i když je zavřená: na některých telefonech událost toggle po otevření nepřišla a zůstala prázdná. */
   const tabulka = () => {
     const kam = f('tabulka');
     kam.replaceChildren();
-    if (!data) return;
+    if (!data || !(kam.parentElement as HTMLDetailsElement).open) return;
     const t = document.createElement('table'), hl = t.createTHead().insertRow(), tb = t.createTBody(), { r } = data;
-    for (const [n, j] of [[T.cas, ''], [T.vitr, 'm/s'], [T.narazy, 'm/s'], [T.smer, ''], [T.teplota, '°C'], [T.vlhkost, '%'], [T.baterie, 'V']]) { const th = document.createElement('th'); th.scope = 'col'; th.append(n, ...(j ? [document.createElement('br'), j] : [])); hl.append(th); }
+    for (const [n, j] of [[T.cas, ''], [T.vitr, 'm/s'], [T.narazy, 'm/s'], [T.smer, ''], [T.teplota, '°C'], [T.vlhkost, '%'], [T.baterie, 'V']]) { const th = document.createElement('th'); th.scope = 'col'; th.append(text(n), ...(j ? [document.createElement('br'), text(j)] : [])); hl.append(th); }
     for (const b of data.h.body.slice().reverse()) {
       const tr = tb.insertRow(), th = document.createElement('th');
       th.scope = 'row'; th.textContent = r === '1r' ? datumCele(b[0]) : kratke(r) ? plne(b[0]) : kdy(b[0], r, data.h.ted); tr.append(th);
@@ -347,6 +348,7 @@ export function spust() {
   sekce.querySelectorAll<HTMLButtonElement>('[data-rozsah]').forEach((b) => b.addEventListener('click', () => void vyber(b.dataset.rozsah as Rozsah)));
   sekce.querySelector('details')!.addEventListener('toggle', (e) => {
     const d = e.currentTarget as HTMLDetailsElement;
+    tabulka();
     // Odkaz bývá při klepnutí u dolního okraje obrazovky a tabulka by se otevřela pod ním, mimo dohled.
     if (d.open) d.scrollIntoView({ block: 'nearest', behavior: bezPohybu() ? 'instant' : 'smooth' });
   });
