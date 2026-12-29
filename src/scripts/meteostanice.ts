@@ -344,7 +344,12 @@ export function spust() {
   let sirka = 0;
   new ResizeObserver(() => { const s = platno('vitr').clientWidth; if (s && s !== sirka) { sirka = s; if (data?.h.body.length) kresli(); } }).observe(zapis);
   sekce.querySelectorAll<HTMLButtonElement>('[data-rozsah]').forEach((b) => b.addEventListener('click', () => void vyber(b.dataset.rozsah as Rozsah)));
-  sekce.querySelector('details')!.addEventListener('toggle', tabulka);
+  sekce.querySelector('details')!.addEventListener('toggle', (e) => {
+    const d = e.currentTarget as HTMLDetailsElement;
+    tabulka();
+    // Odkaz bývá při klepnutí u dolního okraje obrazovky a tabulka by se otevřela pod ním, mimo dohled.
+    if (d.open) d.scrollIntoView({ block: 'nearest', behavior: bezPohybu() ? 'instant' : 'smooth' });
+  });
 
   const obnov = async () => {
     let d: Ted;
