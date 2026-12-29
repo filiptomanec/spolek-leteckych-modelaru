@@ -476,7 +476,8 @@ export function uvod(area) {
     if (v.ground) {
       sync(el.gnd, v.ground.gnd, 'path', (p, q) => setA(p, { d: q.d, fill: q.f, stroke: q.s, 'stroke-width': q.w, 'stroke-dasharray': q.da, opacity: q.o }));
       sync(el.txt, v.ground.txt, 'text', (x, q) => {
-        if (!x.firstChild) { x.append('', document.createElementNS(NS, 'tspan')); setA(x, { 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#F2F4EE' }); setA(x.lastChild, { dy: 4, 'font-size': 11 }); }
+        // text jen jako uzel: některá rozšíření Safari append() obalují a na holém textu spadnou
+        if (!x.firstChild) { x.append(document.createTextNode(''), document.createElementNS(NS, 'tspan')); setA(x, { 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#F2F4EE' }); setA(x.lastChild, { dy: 4, 'font-size': 11 }); }
         x.firstChild.nodeValue = q.t; x.lastChild.textContent = q.sb;
         setA(x, { transform: q.m, opacity: q.o, 'font-family': q.st[0], 'font-size': q.st[1], 'font-weight': q.st[2], 'letter-spacing': q.st[3] });
       });
