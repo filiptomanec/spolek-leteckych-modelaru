@@ -81,7 +81,7 @@ export function spust() {
 
   let posledni: { cas: number; interval: number; posun: number } | null = null;
   let den: Historie | null = null; // posledních 24 hodin, i když je v grafu jiné období: kvůli paměťové ručičce nárazů
-  const NULA: Record<Exclude<Druh, 'smer'>, number> = { vitr: 0, narazy: 0, teplota: -20, vlhkost: 0, baterie: 11 };
+  const NULA: Record<Exclude<Druh, 'smer'>, number> = { vitr: 0, narazy: 0, teplota: -20, vlhkost: 0, baterie: 14 };
   for (const [k, v] of Object.entries(NULA)) nastav(k as Rucka, uhel(k as Exclude<Druh, 'smer'>, v), null);
   nastav('pamet', uhel('narazy', 0), null); nastav('smer', 0, null);
 
@@ -231,7 +231,7 @@ export function spust() {
     graf('teplota', osa(...rozpeti(tep, 5, [0, 20]), 4), [[1, 'var(--cara)']], { nahore: 34, dole: 34, pasmo: !kratke(r), popisky: tmin && tmax ? [{ ...tmin, text: des(tmin.v, '°C'), pod: true, barva: 'var(--cara)' }, ...(tmax.v > tmin.v ? [{ ...tmax, text: des(tmax.v, '°C'), barva: 'var(--cara)' }] : [])] : [] });
     const [va, vb] = rozpeti(vlh, 20, [0, 100]);
     graf('vlhkost', osa(Math.max(0, va), Math.min(100, vb), 4, [5, 10, 20, 25]), [[4, 'var(--cara)']]);
-    graf('baterie', osa(...rozpeti(bat, 0.4, [12, 14]), 4), [[8, 'var(--cara)']]);
+    graf('baterie', osa(...rozpeti(bat, 0.4, [18, 22]), 4), [[8, 'var(--cara)']]);
 
     // Směr větru: vektorový průměr v dílcích, šipka ukazuje kam, písmena odkud.
     { const { kam } = zaklad('smer'), minut = r === '3h' ? (mobil.matches ? 1800 : 900) : 0, n = minut ? DELKA['3h'] / minut : Math.min(24, Math.floor(W / (mobil.matches ? 34 : 38))), sirka = W / n;

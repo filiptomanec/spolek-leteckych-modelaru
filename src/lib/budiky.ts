@@ -11,7 +11,7 @@ export const STUPNICE: Record<Exclude<Druh, 'smer'>, Stupnice> = {
   narazy: { lo: 0, hi: 15, rozsah: 118, hlavni: 5, stredni: 1, vedlejsi: 0.2 },
   teplota: { lo: -20, hi: 40, rozsah: 117, hlavni: 10, stredni: 5, vedlejsi: 1 },
   vlhkost: { lo: 0, hi: 100, rozsah: 117, hlavni: 20, stredni: 10, vedlejsi: 2 },
-  baterie: { lo: 11, hi: 15, rozsah: 117, hlavni: 1, stredni: 0.5, vedlejsi: 0.1 },
+  baterie: { lo: 14, hi: 24, rozsah: 117, hlavni: 2, stredni: 1, vedlejsi: 0.2 },
 };
 /** Úhel ručičky. Mimo stupnici se opře o doraz těsně za krajní ryskou, přesnou hodnotu vždy ukazuje okénko. */
 export const uhel = (druh: Exclude<Druh, 'smer'>, v: number) => {

@@ -38,7 +38,7 @@ export const VELICINY = [
   ['vitr', 0, 600],
   ['naraz', 0, 750],
   ['smer', 1, 360],
-  ['baterie', 2500, 16500],
+  ['baterie', 2500, 36000], // 36 V je nejvíc, co stanice přes svůj dělič 1:11 změří
 ];
 
 /**

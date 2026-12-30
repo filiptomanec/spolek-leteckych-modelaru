@@ -40,6 +40,11 @@ test('řádky: platné, null, meze, časy', () => {
   assert.equal(zkontrolujRadky(undefined, TED).radky.length, 0);
   assert.equal(zkontrolujRadky(Array.from({ length: 30 }, (_, i) => [1798440000 + i * 300, 1, 1, 1, 1, 1, 13000]), TED).radky.length, 24);
 });
+test('napětí: baterie nad 20 V projde, nesmysl ne', () => {
+  const u = (mv) => zkontrolujRadky([[1798452000, 1, 1, 1, 1, 1, mv]], TED);
+  for (const mv of [11288, 20475, 25200, 36000]) { assert.equal(u(mv).radky[0].baterie, mv); assert.equal(u(mv).chyby.length, 0); }
+  for (const mv of [0, 2499, 36001]) { assert.equal(u(mv).radky[0].baterie, null); assert.equal(u(mv).chyby.length, 1); }
+});
 test('rosný bod', () => {
   assert.equal(rosnyBod(25, 10), -8.8);
   assert.equal(rosnyBod(19.4, 47.3), 7.9);
