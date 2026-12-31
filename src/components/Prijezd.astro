@@ -1,28 +1,11 @@
 ---
 import { jazyk, slovnik, texty } from '../i18n';
+import { trasy } from '../lib/prijezd';
 const lang = jazyk(Astro.url);
 const t = slovnik(lang);
 const { prijezd, kontakt } = texty(lang);
 
-// Poslední položka popisu cesty („Přes Novou Ves“) je společný konec obou tras.
-// Text se rozdělí na kroky po větách; data zůstávají stejná jako v CMS.
-// Krátké věty („Jste na místě.“) se připojí k sousední, aby kroky odpovídaly úsekům cesty.
-const kroky = (t: string) => {
-  const vety = t.split(/(?<=\.)\s+(?=[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽĄĆĘŁŃŚŹŻ])/).map((s) => s.trim()).filter(Boolean);
-  const out: string[] = [];
-  let cekajici = '';
-  vety.forEach((v, i) => {
-    const veta = cekajici ? `${cekajici} ${v}` : v;
-    cekajici = '';
-    if (veta.length < 30 && i < vety.length - 1) cekajici = veta;
-    else if (veta.length < 30 && out.length) out[out.length - 1] += ` ${veta}`;
-    else out.push(veta);
-  });
-  if (cekajici) out.push(cekajici);
-  return out;
-};
-const spolecne = prijezd.length > 1 ? kroky(prijezd[prijezd.length - 1].text) : [];
-const trasy = (prijezd.length > 1 ? prijezd.slice(0, -1) : prijezd).map((p) => ({ title: p.title, steps: [...kroky(p.text), ...spolecne] }));
+const seznam = trasy(prijezd);
 const { id = 'cesta' } = Astro.props as { id?: string };
 // Bod letiště (z odkazu na Mapy.com v CMS: center=lon,lat). Odkazy jen ukazují místo, nenavigují:
 // navigace Google i Mapy.com vede kvůli chybě v mapových datech přes D1 a Polsko (ověřeno 16. 12. 2026).
@@ -31,18 +14,18 @@ const [lon, lat] = (new URL(kontakt.mapUrl).searchParams.get('center') ?? '18.37
 
 <div class="prijezd" data-prijezd>
   <div class="tabs" role="group" aria-label={t.odkud}>
-    {trasy.map((t, i) => (
+    {seznam.map((t, i) => (
       <button type="button" class="tab" aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`${id}-${i}`} data-tab={i}>{t.title}</button>
     ))}
   </div>
-  {trasy.map((t, i) => (
+  {seznam.map((t, i) => (
     <div class="panel" id={`${id}-${i}`} data-panel={i}>
       <p class="panel-title">{t.title}</p>
       <ol>{t.steps.map((s) => <li>{s}</li>)}</ol>
     </div>
   ))}
   <div class="misto">
-    <p class="gps">GPS {kontakt.gps}</p>
+    <p class="gps">GPS <span data-pole="kontakt.gps">{kontakt.gps}</span></p>
     <p class="odkazy">
       <a class="more" href={kontakt.mapUrl} target="_blank" rel="noopener">{t.mapyCom}</a>
       <a class="more" href={`https://www.google.com/maps/search/?api=1&query=${lat}%2C${lon}`} target="_blank" rel="noopener">{t.googleMaps}</a>

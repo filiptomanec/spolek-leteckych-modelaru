@@ -22,7 +22,7 @@ function upravitCestinu(CMS: any) {
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
-    await Promise.all([import('./poloha'), import('./misto'), import('./fotky'), import('./nahled'), import('./nasazeni').catch(console.error)]);
+    await Promise.all([import('./poloha'), import('./misto'), import('./fotky'), import('./nahled'), import('./nahled-webu'), import('./nasazeni').catch(console.error)]);
     try { upravitCestinu(okno.CMS); } catch (e) { console.error(e); } // při chybě zůstane původní text
     okno.CMS.init();
     import('./uloziste').catch(console.error); // stejně jako nasazeni jen doplněk, bez kterého správa webu funguje dál

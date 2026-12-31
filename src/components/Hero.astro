@@ -11,9 +11,9 @@ const [h1a, h1b, h1c] = t.heroH1;
 <section class="hero stripes">
   <div class="wrap grid">
     <div class="copy">
-      <p class="mono in">{label}</p>
+      <p class="mono in" data-pole="hero.label">{label}</p>
       <h1 class:list={['in', { dlouhy: h1a.length > 10 }]}>{h1a} <span>{h1b}</span> {h1c}</h1>
-      <p class="text in">{text}</p>
+      <p class="text in" data-pole="hero.text">{text}</p>
       <div class="actions in">
         <a class="btn btn--yellow" href={odkaz(lang, '/akce/')}>{t.kalendarAkci}</a>
         <a class="btn btn--line" href="#cesta">{t.jakSeDostat}</a>

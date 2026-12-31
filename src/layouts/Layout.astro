@@ -92,6 +92,8 @@ const year = new Date().getFullYear();
         window.nastavRezim();
       } catch (e) {}
     </script>
+    {/* Náhled ve správě webu ukazuje tuhle stránku v rámu (src/cms/nahled-webu.ts): do návštěvnosti se nepočítá. */}
+    <script is:inline>if(window!==window.top)window.webAnalyticsBeforeSend=function(){return null}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
@@ -188,18 +190,18 @@ const year = new Date().getFullYear();
         </div>
         <div class="foot-grid">
           <div>
-            <p>{web.kontakt.address}</p>
-            <p>{t.ico} {web.kontakt.ico} · {t.ucet} {web.kontakt.account}</p>
-            <p class="foot-legal">{t.rejstrik} {web.kontakt.rejstrik}</p>
+            <p data-pole="kontakt.address">{web.kontakt.address}</p>
+            <p>{t.ico} <span data-pole="kontakt.ico">{web.kontakt.ico}</span> · {t.ucet} <span data-pole="kontakt.account">{web.kontakt.account}</span></p>
+            <p class="foot-legal">{t.rejstrik} <span data-pole="kontakt.rejstrik">{web.kontakt.rejstrik}</span></p>
             {web.kontakt.facebook && <p class="foot-fb"><a class="btn btn--line btn--small" href={web.kontakt.facebook} target="_blank" rel="noopener"><FbIkona size={18} />{t.fbSpolku} ↗</a></p>}
           </div>
           <div class="foot-contact">
-            <a class="lk" href={`tel:${web.kontakt.phone.replace(/\s/g, '')}`}>{web.kontakt.phone.replace(/ /g, '\u00a0')}</a>
-            <a class="lk" href={`mailto:${web.kontakt.email}`}>{web.kontakt.email}</a>
+            <a class="lk" data-pole="kontakt.phone" href={`tel:${web.kontakt.phone.replace(/\s/g, '')}`}>{web.kontakt.phone.replace(/ /g, '\u00a0')}</a>
+            <a class="lk" data-pole="kontakt.email" href={`mailto:${web.kontakt.email}`}>{web.kontakt.email}</a>
           </div>
         </div>
         <div class="foot-bottom">
-          <span>© {web.kontakt.name} 1997–{year} · {t.registrace}: {web.kontakt.registration}</span>
+          <span>© <span data-pole="kontakt.name">{web.kontakt.name}</span> 1997–{year} · {t.registrace}: <span data-pole="kontakt.registration">{web.kontakt.registration}</span></span>
           <span class="foot-links">
             <button type="button" class="motion-toggle" aria-pressed="false" data-motion data-stop={t.animaceStop} data-start={t.animaceStart}><span class="ico" aria-hidden="true"></span><span data-motion-label>{t.animaceStop}</span></button>
             <a class="lk" href={odkaz(lang, '/ochrana-osobnich-udaju/')}>{t.ochrana}</a>

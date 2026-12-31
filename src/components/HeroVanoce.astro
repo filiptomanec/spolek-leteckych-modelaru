@@ -39,10 +39,10 @@ const darky = [
 
 <section class="hero-v v-jen" data-let={program}>
   <div class="wrap copy" data-snih-text>
-    <p class="mono in">{label}</p>
+    <p class="mono in" data-pole="hero.label">{label}</p>
     {/* Hlavní <h1> s názvem spolku je v Hero.astro; tady jen stejná role pro čtečky. */}
     <p class="titul in" role="heading" aria-level="1">{h1a} <span>{h1b}</span> {h1c}</p>
-    {prani && <p class="text in">{prani}</p>}
+    <p class="text in" data-pole="vanoce.prani" hidden={!prani}>{prani}</p>
     <div class="actions in">
       <a class="btn btn--yellow" href={odkaz(lang, '/akce/')}>{t.kalendarAkci}</a>
       <a class="btn btn--line" href="#cesta">{t.jakSeDostat}</a>

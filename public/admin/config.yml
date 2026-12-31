@@ -223,8 +223,6 @@ collections:
 
   - name: nastaveni
     label: Nastavení webu
-    editor:
-      preview: false
     files:
       - name: web
         label: Úvodní stránka a kontakty

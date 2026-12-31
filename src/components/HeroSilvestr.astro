@@ -16,11 +16,11 @@ const { textSilvestr, textNovyRok } = web.silvestr;
 
 <section class="hero-s s-jen" data-stary={stary} data-novy={novy}>
   <div class="wrap copy">
-    <p class="mono in">{label}</p>
+    <p class="mono in" data-pole="hero.label">{label}</p>
     {/* Hlavní <h1> s názvem spolku je v Hero.astro; tady jen stejná role pro čtečky. */}
     <div class="pred">
       <p class="titul in" role="heading" aria-level="1">{t.silvestrH1[0]} <br /><span><SRokem text={t.silvestrH1[1]} /></span></p>
-      {textSilvestr && <p class="text in"><SRokem text={textSilvestr} /></p>}
+      <p class="text in" data-pole="silvestr.textSilvestr" hidden={!textSilvestr}><SRokem text={textSilvestr ?? ''} /></p>
       <div class="odpocet in" role="timer" aria-label={t.doPulnoci}>
         {t.odpocet.map((j) => <div><b data-odpocet>00</b><span>{j}</span></div>)}
       </div>
@@ -31,7 +31,7 @@ const { textSilvestr, textNovyRok } = web.silvestr;
     </div>
     <div class="po">
       <p class="titul in" role="heading" aria-level="1">{t.novyRokH1[0]} <br /><span>{t.novyRokH1[1]}</span> <br />{t.novyRokH1[2]}</p>
-      {textNovyRok && <p class="text in"><SRokem text={textNovyRok} /></p>}
+      <p class="text in" data-pole="silvestr.textNovyRok" hidden={!textNovyRok}><SRokem text={textNovyRok ?? ''} /></p>
       <div class="actions in">
         <a class="btn btn--yellow" href="#cesta">{t.jakSeDostat}</a>
         <a class="btn btn--line" href={odkaz(lang, '/akce/')}>{t.kalendarAkci}</a>

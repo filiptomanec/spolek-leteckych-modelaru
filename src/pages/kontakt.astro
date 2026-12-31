@@ -17,11 +17,11 @@ const k = texty(lang).kontakt;
   <section class="wrap cards">
     <div class="box box--yellow">
       <p class="mono">{t.telefon}</p>
-      <a class="big" href={`tel:${k.phone.replace(/\s/g, '')}`}>{k.phone.replace(/ /g, '\u00a0')}</a>
+      <a class="big" data-pole="kontakt.phone" href={`tel:${k.phone.replace(/\s/g, '')}`}>{k.phone.replace(/ /g, '\u00a0')}</a>
     </div>
     <div class="box">
       <p class="mono">{t.email}</p>
-      <a class="big mail" href={`mailto:${k.email}`}>{k.email}</a>
+      <a class="big mail" data-pole="kontakt.email" href={`mailto:${k.email}`}>{k.email}</a>
     </div>
     {k.facebook && (
       <div class="box">
@@ -32,18 +32,18 @@ const k = texty(lang).kontakt;
     <div class="box">
       <p class="mono">{t.spolek}</p>
       <dl>
-        <dt>{t.sidlo}</dt><dd>{k.address}</dd>
-        <dt>{t.ico}</dt><dd>{k.ico}</dd>
-        <dt>{t.spolkovyRejstrik}</dt><dd>{k.rejstrik}</dd>
-        <dt>{t.registracniCislo}</dt><dd>{k.registration}</dd>
-        <dt>{t.bankovniSpojeni}</dt><dd>{k.account}</dd>
+        <dt>{t.sidlo}</dt><dd data-pole="kontakt.address">{k.address}</dd>
+        <dt>{t.ico}</dt><dd data-pole="kontakt.ico">{k.ico}</dd>
+        <dt>{t.spolkovyRejstrik}</dt><dd data-pole="kontakt.rejstrik">{k.rejstrik}</dd>
+        <dt>{t.registracniCislo}</dt><dd data-pole="kontakt.registration">{k.registration}</dd>
+        <dt>{t.bankovniSpojeni}</dt><dd data-pole="kontakt.account">{k.account}</dd>
       </dl>
     </div>
     {k.webPhone && (
       <div class="box">
         <p class="mono">{t.spravceWebu}</p>
-        {k.webName && <p class="jmeno">{k.webName}</p>}
-        <a class="big mail" href={`tel:${k.webPhone.replace(/\s/g, '')}`}>{k.webPhone.replace(/ /g, '\u00a0')}</a>
+        {k.webName && <p class="jmeno" data-pole="kontakt.webName">{k.webName}</p>}
+        <a class="big mail" data-pole="kontakt.webPhone" href={`tel:${k.webPhone.replace(/\s/g, '')}`}>{k.webPhone.replace(/ /g, '\u00a0')}</a>
       </div>
     )}
   </section>

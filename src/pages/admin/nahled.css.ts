@@ -40,6 +40,9 @@ const navic = `
   color: var(--paper); font: 600 0.875rem/1.2 var(--sans); cursor: pointer;
 }
 .n-lista button[aria-pressed='true'] { background: var(--yellow); border-color: var(--yellow); color: var(--deep); }
+/* Nastavení webu: skutečná stránka v rámu (src/cms/nahled-webu.ts). */
+.n-web { display: flex; flex-direction: column; height: 100vh; }
+.n-web iframe { flex: 1; min-height: 0; width: 100%; border: 0; background: var(--deep); }
 .n-karta { margin-top: 64px; padding-top: 24px; border-top: 2px solid var(--line-light); }
 .n-karta > .mono { margin-bottom: 16px; }
 .n-karta > div { max-width: 520px; }

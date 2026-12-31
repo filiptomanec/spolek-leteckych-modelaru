@@ -114,7 +114,7 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
           <h2 class="h2">{t.oKlubu}</h2>
         </div>
         <div class="about-text">
-          <p>{web.letiste.text}</p>
+          <p data-pole="letiste.text">{web.letiste.text}</p>
           <a class="more lk" href={o('/letiste/')}>{t.historieOdkaz}</a>
         </div>
       </div>
@@ -135,11 +135,11 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
       <div class="sec-head sv">
         <div>
           <span class="marker" aria-hidden="true"></span>
-          <h2 class="h2">{web.pilot.title}</h2>
+          <h2 class="h2" data-pole="pilot.title">{web.pilot.title}</h2>
         </div>
         <a class="more lk" href={o('/pravidla/')}>{t.celaPravidla}</a>
       </div>
-      <ol class="rules">
+      <ol class="rules" data-pole="pilot.items">
         {web.pilot.items.map((t, i) => (
           <li class="sv"><span class="num" aria-hidden="true">{dvoj(i + 1)}</span><p>{t}</p></li>
         ))}
@@ -157,14 +157,14 @@ const dvoj = (n: number) => String(n).padStart(2, '0');
       <div class="side">
         <div class="kcard sv">
           <h3>{t.kontakt}</h3>
-          <a class="lk phone" href={`tel:${k.phone.replace(/\s/g, '')}`}>{k.phone.replace(/ /g, '\u00a0')}</a>
-          <a class="lk mail" href={`mailto:${k.email}`}>{k.email}</a>
+          <a class="lk phone" data-pole="kontakt.phone" href={`tel:${k.phone.replace(/\s/g, '')}`}>{k.phone.replace(/ /g, '\u00a0')}</a>
+          <a class="lk mail" data-pole="kontakt.email" href={`mailto:${k.email}`}>{k.email}</a>
           <dl>
-            <dt>GPS</dt><dd>{k.gps}</dd>
-            <dt>{t.bankovniSpojeni}</dt><dd>{k.account}</dd>
-            <dt>{t.registracniCislo}</dt><dd>{k.registration}</dd>
-            <dt>{t.sidlo}</dt><dd>{k.address}</dd>
-            <dt>{t.ico}</dt><dd>{k.ico}</dd>
+            <dt>GPS</dt><dd data-pole="kontakt.gps">{k.gps}</dd>
+            <dt>{t.bankovniSpojeni}</dt><dd data-pole="kontakt.account">{k.account}</dd>
+            <dt>{t.registracniCislo}</dt><dd data-pole="kontakt.registration">{k.registration}</dd>
+            <dt>{t.sidlo}</dt><dd data-pole="kontakt.address">{k.address}</dd>
+            <dt>{t.ico}</dt><dd data-pole="kontakt.ico">{k.ico}</dd>
           </dl>
           {k.facebook && <a class="btn btn--line fb" href={k.facebook} target="_blank" rel="noopener"><FbIkona />{t.fbSpolku} ↗</a>}
         </div>
