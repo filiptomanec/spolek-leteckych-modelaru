@@ -14,12 +14,12 @@
   "vanoce": {
     "rezim": "auto",
     "program": "stridat",
-    "prani": "Krásné Vánoce všem modelářům i fanouškům. Na dráze se potkáme hned na Nový rok."
+    "prani": "Krásné Vánoce všem modelářům i fanouškům. Potkáme se hned na Nový rok."
   },
   "silvestr": {
     "rezim": "auto",
     "textSilvestr": "Raketa stojí na dráze a doutnák hoří. O půlnoci to vypukne!",
-    "textNovyRok": "Raketa odpálena, rok {rok} je ve vzduchu. Dnes ve 13:00 se potkáme v tělocvičně ZŠ Beneše v Bohumíně."
+    "textNovyRok": "Raketa odpálena, rok {rok} je ve vzduchu."
   },
   "letiste": {
     "title": "Současný stav",
