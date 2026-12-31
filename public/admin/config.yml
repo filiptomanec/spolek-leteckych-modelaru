@@ -280,7 +280,7 @@ collections:
                   - { label: Automaticky každý rok 31. 12. a 1. 1., value: auto }
                   - { label: Vypnuto, value: vypnuto }
               - { name: textSilvestr, label: Text 31. 12., widget: text, required: false }
-              - { name: textNovyRok, label: Text 1. 1., hint: "Místo {rok} se doplní nový rok. Čas a místo setkání sem nepište, ukazuje je žlutý pruh Nejbližší akce hned pod tím.", widget: text, required: false }
+              - { name: textNovyRok, label: Text 1. 1., hint: "Místo {rok} se doplní nový rok. Čas a místo setkání sem nepište, ukazuje je žlutý pruh Nejbližší akce hned pod tím. Když se setkání nekoná, větu o něm smažte.", widget: text, required: false }
           - name: letiste
             label: Blok Letiště
             widget: object
@@ -342,7 +342,7 @@ collections:
             widget: object
             fields:
               - { name: textSilvestr, label: Text 31. 12., widget: text, required: false }
-              - { name: textNovyRok, label: Text 1. 1., hint: "Místo {rok} se doplní nový rok. Čas a místo setkání sem nepište, ukazuje je žlutý pruh Nejbližší akce hned pod tím.", widget: text, required: false }
+              - { name: textNovyRok, label: Text 1. 1., hint: "Místo {rok} se doplní nový rok. Čas a místo setkání sem nepište, ukazuje je žlutý pruh Nejbližší akce hned pod tím. Když se setkání nekoná, větu o něm smažte.", widget: text, required: false }
           - name: letiste
             label: Blok O klubu
             widget: object
