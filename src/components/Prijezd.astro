@@ -46,16 +46,18 @@ const [lon, lat] = (new URL(kontakt.mapUrl).searchParams.get('center') ?? '18.37
 </div>
 
 <script>
-  // Bez JavaScriptu jsou vidět obě trasy pod sebou; se skriptem se přepínají tlačítky.
+  // Bez JavaScriptu jsou vidět všechny trasy pod sebou; se skriptem se přepínají tlačítky.
   document.querySelectorAll<HTMLElement>('[data-prijezd]').forEach((box) => {
-    const tabs = [...box.querySelectorAll<HTMLButtonElement>('[data-tab]')];
-    const panels = [...box.querySelectorAll<HTMLElement>('[data-panel]')];
+    // Trasy se hledají až při kliknutí, náhled ve správě webu je umí přidávat.
     const vyber = (i: number) => {
-      tabs.forEach((t, j) => t.setAttribute('aria-pressed', String(i === j)));
-      panels.forEach((p, j) => { p.hidden = i !== j; });
+      box.querySelectorAll('[data-tab]').forEach((t, j) => t.setAttribute('aria-pressed', String(i === j)));
+      box.querySelectorAll<HTMLElement>('[data-panel]').forEach((p, j) => { p.hidden = i !== j; });
     };
     box.classList.add('js');
-    tabs.forEach((t, i) => t.addEventListener('click', () => vyber(i)));
+    box.addEventListener('click', (e) => {
+      const tab = (e.target as Element).closest<HTMLElement>('[data-tab]');
+      if (tab) vyber(Number(tab.dataset.tab));
+    });
     vyber(0);
   });
 </script>

@@ -286,11 +286,29 @@ collections:
                 field: { name: text, label: Bod, widget: text }
           - name: prijezd
             label: Jak se k nám dostat
-            label_singular: Úsek cesty
-            widget: list
+            widget: object
             fields:
-              - { name: title, label: Odkud, widget: string }
-              - { name: text, label: Popis cesty, widget: text }
+              - name: trasy
+                label: Trasy
+                label_singular: Trasa
+                widget: list
+                summary: "{{fields.title}}"
+                fields:
+                  - { name: title, label: Odkud, widget: string }
+                  - name: body
+                    label: Body
+                    label_singular: Bod
+                    widget: list
+                    collapsed: false
+                    field: { name: bod, label: Bod, widget: text }
+              - name: konec
+                label: Body společného konce cesty
+                label_singular: Bod
+                hint: Tyto body se na webu připojí na konec každé trasy.
+                widget: list
+                required: false
+                collapsed: false
+                field: { name: bod, label: Bod, widget: text }
           - name: kontakt
             label: Kontakty
             widget: object
@@ -347,11 +365,29 @@ collections:
                 field: { name: text, label: Bod, widget: text }
           - name: prijezd
             label: Jak se k nám dostat
-            label_singular: Úsek cesty
-            widget: list
+            widget: object
             fields:
-              - { name: title, label: Odkud, widget: string }
-              - { name: text, label: Popis cesty, widget: text }
+              - name: trasy
+                label: Trasy
+                label_singular: Trasa
+                widget: list
+                summary: "{{fields.title}}"
+                fields:
+                  - { name: title, label: Odkud, widget: string }
+                  - name: body
+                    label: Body
+                    label_singular: Bod
+                    widget: list
+                    collapsed: false
+                    field: { name: bod, label: Bod, widget: text }
+              - name: konec
+                label: Body společného konce cesty
+                label_singular: Bod
+                hint: Tyto body se na webu připojí na konec každé trasy.
+                widget: list
+                required: false
+                collapsed: false
+                field: { name: bod, label: Bod, widget: text }
           - name: kontakt
             label: Kontakty
             widget: object

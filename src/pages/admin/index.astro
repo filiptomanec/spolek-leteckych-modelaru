@@ -11,6 +11,8 @@
     <title>Správa webu · Spolek leteckých modelářů</title>
     <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    {/* Body cesty: Decap dává textu nejméně pět řádků, tady stačí tři. */}
+    <style is:inline>textarea[id^="bod-field"]{max-height:103px}</style>
   </head>
   <body>
     {/* Musí být před Decap CMS, viz src/cms/start.ts. */}

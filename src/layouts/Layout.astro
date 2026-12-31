@@ -60,7 +60,10 @@ const year = new Date().getFullYear();
 <!doctype html>
 <html lang={lang}>
   <head>
-    <script is:inline>if(window.CSS&&CSS.supports&&CSS.supports('selector(:is(a))'))document.documentElement.classList.add('js');try{if(localStorage.getItem('animace')==='vyp')document.documentElement.classList.add('pauza')}catch(e){}</script>
+    <script is:inline>if(window.CSS&&CSS.supports&&CSS.supports('selector(:is(a))'))document.documentElement.classList.add('js')</script>
+    {/* Zastavené animace. V náhledu ve správě webu (stránka v rámu) stojí, dokud je tam člověk nespustí; pamatuje si to
+        zvlášť (sessionStorage), aby to nezměnilo volbu na webu samotném. */}
+    <script is:inline>(function(){var ram=window!==window.top,v=null;try{v=(ram?sessionStorage:localStorage).getItem('animace')}catch(e){}if(ram?v!=='zap':v==='vyp')document.documentElement.classList.add('pauza')})()</script>
     <meta charset="utf-8" />
     {/* Kolečko načítání (.nacita, viz global.css) zmizí, jakmile se fotka stáhne nebo selže. Musí být před fotkami, aby žádnou událost neprošvihlo. */}
     <script is:inline>['load','error'].forEach(function(u){document.addEventListener(u,function(e){var o=e.target;if(o.tagName==='IMG'&&o.closest){var n=o.closest('.nacita');if(n)n.classList.remove('nacita')}},true)})</script>
@@ -436,7 +439,7 @@ const year = new Date().getFullYear();
       if (l) l.textContent = text;
       if (b.classList.contains('motion-toggle--ico')) b.title = text;
     });
-    try { localStorage.setItem('animace', vyp ? 'vyp' : 'zap'); } catch {}
+    try { (window !== window.top ? sessionStorage : localStorage).setItem('animace', vyp ? 'vyp' : 'zap'); } catch {}
   };
   nastavit(document.documentElement.classList.contains('pauza'));
   tlacitka.forEach((b) => b.addEventListener('click', () => nastavit(!document.documentElement.classList.contains('pauza'))));

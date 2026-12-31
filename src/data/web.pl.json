@@ -22,20 +22,38 @@
       "Pilot ma zawarte ubezpieczenie od odpowiedzialności cywilnej za szkody wyrządzone eksploatacją modelu latającego."
     ]
   },
-  "prijezd": [
-    {
-      "title": "Z Ostrawy",
-      "text": "Jedźcie autostradą D1 w kierunku Polski, Bohumína. Zjedźcie z autostrady ostatnim zjazdem przed Polską na Nový Bohumín (za KFC, stacją EuroOil). Na rondzie jedźcie trzecim zjazdem na Rychvald i Karwinę. Jedźcie prosto aż do kolejnego ronda. Tu ponownie wybierzcie trzeci zjazd na Bohumín - Nová Ves."
-    },
-    {
-      "title": "Z Karwiny, Orłowej",
-      "text": "Z Karwiny i Orłowej jedźcie główną trasą na Bohumín. Jedźcie drogą główną przez Dolní Lutyně, Skřečoň. Wjedźcie na most w Skřečoniu nad linią kolejową. Jedźcie prosto, nie zjeżdżajcie. Po lewej stronie miniecie aquacentrum i pensjonat w wieży. Cały czas jedźcie prosto. Dojedziecie do ronda. Tu wybierzcie pierwszy zjazd na Bohumín - Nová Ves."
-    },
-    {
-      "title": "Przez Nová Ves",
-      "text": "Jedźcie dalej przez Nová Ves. Po prawej stronie będziecie mieć gospodę, naprzeciwko przystanek autobusowy. Jedźcie ok. 50 m prosto. Droga będzie skręcać lekko w prawo, a wy skręćcie w lewo w boczną uliczkę między domami. Przed gospodarstwem skręćcie w lewo na drogę polną. Jedźcie prosto na most (przejedziecie nad autostradą). Jesteście na miejscu."
-    }
-  ],
+  "prijezd": {
+    "trasy": [
+      {
+        "title": "Z Ostrawy",
+        "body": [
+          "Jedźcie autostradą D1 w kierunku Polski, Bohumína.",
+          "Zjedźcie z autostrady ostatnim zjazdem przed Polską na Nový Bohumín (za KFC, stacją EuroOil).",
+          "Na rondzie jedźcie trzecim zjazdem na Rychvald i Karwinę.",
+          "Jedźcie prosto aż do kolejnego ronda.",
+          "Tu ponownie wybierzcie trzeci zjazd na Bohumín - Nová Ves."
+        ]
+      },
+      {
+        "title": "Z Karwiny, Orłowej",
+        "body": [
+          "Z Karwiny i Orłowej jedźcie główną trasą na Bohumín.",
+          "Jedźcie drogą główną przez Dolní Lutyně, Skřečoň.",
+          "Wjedźcie na most w Skřečoniu nad linią kolejową.",
+          "Jedźcie prosto, nie zjeżdżajcie.",
+          "Po lewej stronie miniecie aquacentrum i pensjonat w wieży.",
+          "Cały czas jedźcie prosto. Dojedziecie do ronda.",
+          "Tu wybierzcie pierwszy zjazd na Bohumín - Nová Ves."
+        ]
+      }
+    ],
+    "konec": [
+      "Jedźcie dalej przez Nová Ves. Po prawej stronie będziecie mieć gospodę, naprzeciwko przystanek autobusowy.",
+      "Jedźcie ok. 50 m prosto. Droga będzie skręcać lekko w prawo, a wy skręćcie w lewo w boczną uliczkę między domami.",
+      "Przed gospodarstwem skręćcie w lewo na drogę polną.",
+      "Jedźcie prosto na most (przejedziecie nad autostradą). Jesteście na miejscu."
+    ]
+  },
   "kontakt": {
     "rejstrik": "L 19062, Sąd Okręgowy w Ostrawie"
   }

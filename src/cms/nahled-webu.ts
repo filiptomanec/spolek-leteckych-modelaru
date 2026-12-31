@@ -3,7 +3,7 @@
 // Vánoce a Silvestr se zapínají stejnými parametry v adrese jako na webu (viz Layout.astro).
 import type { Jazyk } from '../i18n';
 import { odkaz } from '../i18n';
-import { trasy, type Usek } from '../lib/prijezd';
+import { trasy, type Cesta } from '../lib/prijezd';
 
 declare const CMS: any, createClass: any, h: any;
 
@@ -57,22 +57,28 @@ function seznam(rodic: Element, pocet: number, vyplnit: (e: HTMLElement, i: numb
   });
 }
 
-function dosaditCestu(doc: Document, useky: Usek[]) {
-  const nove = trasy(useky.map((u) => ({ title: text(u?.title), text: text(u?.text) })));
+/** Trasy jdou přidávat i mazat. Ukáže se trasa „vybrana“, jinak zůstane ta, kterou má stránka zapnutou. */
+function dosaditCestu(doc: Document, cesta: Cesta, vybrana?: number) {
+  const nove = trasy(cesta);
+  if (!nove.length) return;
   doc.querySelectorAll('[data-prijezd]').forEach((box) => {
-    const tlacitka = box.querySelectorAll<HTMLElement>('[data-tab]');
-    box.querySelectorAll<HTMLElement>('[data-panel]').forEach((panel, i) => {
-      const trasa = nove[i];
-      if (tlacitka[i]) { tlacitka[i].style.display = trasa ? '' : 'none'; tlacitka[i].textContent = trasa?.title ?? ''; }
-      if (!trasa) return;
-      panel.querySelector('.panel-title')!.textContent = trasa.title;
-      seznam(panel.querySelector('ol')!, trasa.steps.length, (li, j) => { li.textContent = trasa.steps[j]; });
+    const panely = () => [...box.querySelectorAll<HTMLElement>('[data-panel]')];
+    while (panely().length < nove.length) panely().at(-1)!.after(panely()[0].cloneNode(true));
+    panely().slice(0, nove.length).forEach((panel, i) => {
+      panel.querySelector('.panel-title')!.textContent = nove[i].title;
+      seznam(panel.querySelector('ol')!, nove[i].steps.length, (li, j) => { li.textContent = nove[i].steps[j]; });
     });
+    const tlacitka = box.querySelector('.tabs')!;
+    const zapnuta = [...tlacitka.children].findIndex((t) => t.getAttribute('aria-pressed') === 'true');
+    seznam(tlacitka, nove.length, (t, i) => { t.dataset.tab = String(i); t.textContent = nove[i].title; });
+    (tlacitka.children[Math.min(vybrana ?? Math.max(zapnuta, 0), nove.length - 1)] as HTMLElement).click();
   });
 }
 
+const seznamTextu = (v: unknown) => (Array.isArray(v) ? v.map(text) : []);
+
 /** Dosadí rozepsané texty do stránky. Pole, které v souboru vůbec není (kontakty v polštině), zůstane podle webu. */
-function dosadit(okno: Window, vse: Hodnoty) {
+function dosadit(okno: Window, vse: Hodnoty, trasa?: number) {
   const doc = okno.document;
   const cas = okno.casWebu?.() ?? new Date().toISOString();
   const rok = String(Number(cas.slice(0, 4)) + (cas.slice(5, 7) === '12' ? 1 : 0));
@@ -92,19 +98,30 @@ function dosadit(okno: Window, vse: Hodnoty) {
     e.textContent = /phone$/i.test(pole) ? t.replace(/ /g, '\u00a0') : t;
     e.hidden = !t;
   });
-  if (Array.isArray(vse.prijezd) && vse.prijezd.length) dosaditCestu(doc, vse.prijezd as Usek[]);
+  const cesty = vse['prijezd.trasy'];
+  if (Array.isArray(cesty)) dosaditCestu(doc, {
+    trasy: cesty.map((c) => ({ title: text(c?.title), body: seznamTextu(c?.body) })),
+    konec: seznamTextu(vse['prijezd.konec']),
+  }, trasa);
 }
 
 const nahled = (lang: Jazyk) => createClass({
   getInitialState: () => ({ pohled: 'bezne' as Pohled }),
   /** Naposledy upravené pole; stránka se k němu posune. */
   upravene: '',
+  /** Kterou trasu z „Jak se k nám dostat“ člověk právě upravil. */
+  trasa: undefined as number | undefined,
   componentDidUpdate(pred: any) {
     if (pred.entry === this.props.entry) return;
     const stare = hodnoty(pred.entry), nove = hodnoty(this.props.entry);
     const pole = Object.keys(nove).find((k) => JSON.stringify(nove[k]) !== JSON.stringify(stare[k]));
     if (!pole) return;
     this.upravene = pole;
+    if (pole === 'prijezd.trasy') {
+      const [a, b] = [stare[pole], nove[pole]].map((x) => (Array.isArray(x) ? x : []).map((t) => JSON.stringify(t)));
+      this.trasa = b.findIndex((t, i) => t !== a[i]);
+      if (this.trasa < 0) this.trasa = undefined; // smazaná poslední trasa
+    }
     const pohled = pohledPro(pole, this.state.pohled);
     if (pohled !== this.state.pohled) this.setState({ pohled }); // texty se dosadí po načtení stránky
     else this.obnovit();
@@ -113,14 +130,15 @@ const nahled = (lang: Jazyk) => createClass({
     const okno: Window | null | undefined = this.ram?.contentWindow;
     try {
       if (!okno?.document?.querySelector('[data-pole]')) return; // stránka se ještě načítá
-      dosadit(okno, hodnoty(this.props.entry));
+      dosadit(okno, hodnoty(this.props.entry), this.trasa);
+      this.trasa = undefined;
       this.ukazat(okno);
     } catch (e) { console.error(e); }
   },
   /** Posune stránku k upravenému místu, když není vidět. scrollIntoView by posouval i správu webu kolem. */
   ukazat(okno: Window) {
     if (!this.upravene) return;
-    const cil = this.upravene === 'prijezd' ? '[data-prijezd]' : `[data-pole="${this.upravene}"]`;
+    const cil = this.upravene.startsWith('prijezd.') ? '[data-prijezd]' : `[data-pole="${this.upravene}"]`;
     const e = [...okno.document.querySelectorAll<HTMLElement>(cil)].find((x) => x.getClientRects().length);
     if (!e) return;
     const r = e.getBoundingClientRect();

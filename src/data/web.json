@@ -25,20 +25,38 @@
       "Pilot má uzavřené pojištění odpovědnosti za škodu způsobenou provozováním leteckého modelu."
     ]
   },
-  "prijezd": [
-    {
-      "title": "Z Ostravy",
-      "text": "Jeďte po dálnici D1 směrem na Polsko, Bohumín. Sjeďte z dálnice posledním exitem před Polskem na Nový Bohumín (za KFC, stanicí EuroOil). Na kruhovém objezdu pokračujte třetím sjezdem na Rychvald a Karvinou. Pokračujte rovně až na další kruhový objezd. Zde opět použijte třetí výjezd na Bohumín - Nová Ves."
-    },
-    {
-      "title": "Z Karviné, Orlové",
-      "text": "Z Karviné i Orlové se dejte hlavním tahem na Bohumín. Jeďte po hlavní silnici přes Dolní Lutyni, Skřečoň. Najeďte na skřečoňský most přes železniční trať. Pokračujte rovně, nesjíždějte. Po levé straně minete aquacentrum a penzion ve věži. Stále pokračujte rovně. Dojedete na kruhový objezd. Zde použijte první výjezd na Bohumín - Nová Ves."
-    },
-    {
-      "title": "Přes Novou Ves",
-      "text": "Pokračujte přes Novou Ves. Po pravé straně budete mít hospodu, naproti autobusová zastávka. Pokračujte cca 50 m rovně. Silnice se bude stáčet mírně doprava a vy se dáte doleva do boční uličky mezi domy. Před statkem se dáte na polní cestu doleva. Pokračujte rovně na most (přejedete přes dálnici). Jste na místě."
-    }
-  ],
+  "prijezd": {
+    "trasy": [
+      {
+        "title": "Z Ostravy",
+        "body": [
+          "Jeďte po dálnici D1 směrem na Polsko, Bohumín.",
+          "Sjeďte z dálnice posledním exitem před Polskem na Nový Bohumín (za KFC, stanicí EuroOil).",
+          "Na kruhovém objezdu pokračujte třetím sjezdem na Rychvald a Karvinou.",
+          "Pokračujte rovně až na další kruhový objezd.",
+          "Zde opět použijte třetí výjezd na Bohumín - Nová Ves."
+        ]
+      },
+      {
+        "title": "Z Karviné, Orlové",
+        "body": [
+          "Z Karviné i Orlové se dejte hlavním tahem na Bohumín.",
+          "Jeďte po hlavní silnici přes Dolní Lutyni, Skřečoň.",
+          "Najeďte na skřečoňský most přes železniční trať.",
+          "Pokračujte rovně, nesjíždějte.",
+          "Po levé straně minete aquacentrum a penzion ve věži.",
+          "Stále pokračujte rovně. Dojedete na kruhový objezd.",
+          "Zde použijte první výjezd na Bohumín - Nová Ves."
+        ]
+      }
+    ],
+    "konec": [
+      "Pokračujte přes Novou Ves. Po pravé straně budete mít hospodu, naproti autobusová zastávka.",
+      "Pokračujte cca 50 m rovně. Silnice se bude stáčet mírně doprava a vy se dáte doleva do boční uličky mezi domy.",
+      "Před statkem se dáte na polní cestu doleva.",
+      "Pokračujte rovně na most (přejedete přes dálnici). Jste na místě."
+    ]
+  },
   "kontakt": {
     "name": "Spolek leteckých modelářů",
     "address": "Těšínská 138, 735 14 Orlová – Poruba",

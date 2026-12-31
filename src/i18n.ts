@@ -25,7 +25,7 @@ export function texty(lang: Jazyk) {
     silvestr: { ...web.silvestr, ...webPl.silvestr },
     letiste: { ...web.letiste, ...webPl.letiste },
     pilot: { ...web.pilot, ...webPl.pilot },
-    prijezd: webPl.prijezd?.length ? webPl.prijezd : web.prijezd,
+    prijezd: webPl.prijezd?.trasy?.length ? webPl.prijezd : web.prijezd,
     kontakt: { ...web.kontakt, rejstrik: webPl.kontakt?.rejstrik || web.kontakt.rejstrik },
   };
 }
