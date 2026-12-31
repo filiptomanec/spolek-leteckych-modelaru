@@ -1,15 +1,7 @@
 {
   "hero": {
     "label": "RC LETIŠTĚ · BOHUMÍN – NOVÁ VES",
-    "title": "Sezóna 2027 začíná. Poletíte s námi?",
-    "text": "Letadla, vrtulníky a vše, co létá. Od května do října (včetně) pořádáme každý měsíc akci pro modeláře a snažíme se k tomuto tech. sportu přitáhnout mládež.",
-    "waypoints": [
-      "OTVÍRÁNÍ NEBE · IV",
-      "MÁJOVÉ LÉTÁNÍ · V",
-      "LÉTÁNÍ BEZ HRANIC · VI",
-      "GROBLE OPEN · VIII",
-      "ZAVÍRÁNÍ NEBE · X"
-    ]
+    "text": "Letadla, vrtulníky a vše, co létá. Od května do října (včetně) pořádáme každý měsíc akci pro modeláře a snažíme se k tomuto tech. sportu přitáhnout mládež."
   },
   "vanoce": {
     "rezim": "auto",
@@ -22,7 +14,6 @@
     "textNovyRok": "Raketa odpálena, rok {rok} je ve vzduchu. Zveme vás na Novoroční setkání, čas a místo najdete níže."
   },
   "letiste": {
-    "title": "Současný stav",
     "text": "V současné době máme vybudované parkoviště pro osobní auta, odvodňovací příkop, stožár s kamerama a větrným rukávem. Plochu si udržujeme svépomocně vlastním traktorem. Plocha letiště činí 50 x 252 m (1,25 Ha). Počet členů ke konci roku 2024 činí 40."
   },
   "pilot": {

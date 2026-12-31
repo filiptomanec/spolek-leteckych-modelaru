@@ -177,8 +177,7 @@ collections:
         label: Letiště a historie
         file: src/content/stranky/o-spolku.md
         preview_path: /letiste/
-        fields:
-          - { name: title, label: Název, widget: string }
+        fields: # nadpis stránky je daný v src/i18n.ts
           - { name: body, label: Text, widget: markdown }
       - name: pravidla
         label: Pravidla
@@ -203,8 +202,7 @@ collections:
         label: Letiště a historie (polsky)
         file: src/content/stranky/pl/o-spolku.md
         preview_path: /pl/letiste/
-        fields:
-          - { name: title, label: Název, widget: string }
+        fields: # nadpis stránky je daný v src/i18n.ts
           - { name: body, label: Text, widget: markdown }
       - name: pravidla-pl
         label: Pravidla (polsky)
@@ -230,18 +228,11 @@ collections:
         format: json
         fields:
           - name: hero
-            label: Úvod (velký box s mapou)
+            label: Úvod
             widget: object
             fields:
               - { name: label, label: Malý nadpis nad titulkem, widget: string }
-              - { name: title, label: Titulek, widget: string }
               - { name: text, label: Text pod titulkem, widget: text }
-              - name: waypoints
-                label: Zastávky na trase (přesně 5, zleva doprava)
-                widget: list
-                min: 5
-                max: 5
-                field: { name: text, label: Zastávka, widget: string }
           - name: vanoce
             label: Vánoční vzhled
             widget: object
@@ -280,10 +271,9 @@ collections:
               - { name: textSilvestr, label: Text 31. 12., widget: text, required: false }
               - { name: textNovyRok, label: Text 1. 1., hint: "Místo {rok} se doplní nový rok. Čas a místo setkání sem nepište, ukazuje je žlutý pruh Nejbližší akce hned pod tím. Když se setkání nekoná, větu o něm smažte.", widget: text, required: false }
           - name: letiste
-            label: Blok Letiště
+            label: Blok O klubu
             widget: object
             fields:
-              - { name: title, label: Nadpis, widget: string }
               - { name: text, label: Text, widget: text }
           - name: pilot
             label: Tmavý blok s pravidly
