@@ -17,4 +17,6 @@ images:
   - src: /media/uploads/novorocni-litani-2027-myd4gelg-11.jpg
   - src: /media/uploads/novorocni-litani-2027-myd4gelg-12.jpg
   - src: /media/uploads/novorocni-litani-2027-myd4gelg-13.jpg
+  - src: /media/uploads/novorocni-litani-2027-myd8kz2y-01.jpg
+  - src: /media/uploads/novorocni-litani-2027-myd8kz2y-02.jpg
 ---
